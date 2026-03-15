@@ -651,6 +651,11 @@ const translations: Record<Language, Record<string, string>> = {
     "player.bitrate": "Bitrate",
     "player.language": "Idioma",
     "player.noStreamInfo": "Sin información del stream o Radio Browser",
+    "tester.modalTitle": "¡Un regalo para nuestros valiosos testers! 🎁",
+    "tester.modalMessage": "Para agradecerles por su ayuda en la versión beta, les ofrecemos acceso Premium de por vida mediante un código promocional de Google Play. Simplemente envíenos un email a info@radiosphere.be para recibir su código único a canjear en la Store.",
+    "tester.sendEmail": "Enviar un email",
+    "tester.close": "Cerrar",
+    "tester.menuButton": "MENSAJE PARA TESTERS",
   },
   de: {
     "nav.home": "Startseite",

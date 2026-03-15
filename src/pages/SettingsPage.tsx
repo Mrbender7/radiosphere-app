@@ -459,7 +459,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
               className="w-full h-12 text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-black hover:from-amber-500 hover:to-orange-600 rounded-lg shadow-lg shadow-amber-500/30 gap-2"
             >
               <Crown className="w-4 h-4" />
-              {t("premium.buyLifetime")} — 9,99 €
+              {t("premium.buyLifetime")}
             </Button>
             <p className="text-[9px] text-muted-foreground text-center">{t("premium.priceNote")}</p>
           </div>

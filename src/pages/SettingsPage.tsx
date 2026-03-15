@@ -121,9 +121,8 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const premiumFeatures = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Disc, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
-    { icon: Car, title: t("premium.androidAuto"), desc: t("premium.androidAutoDesc") },
-    { icon: Cast, title: t("premium.chromecast"), desc: t("premium.chromecastDesc") },
   ];
+  const [showTesterModal, setShowTesterModal] = useState(false);
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-4">

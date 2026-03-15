@@ -4,7 +4,8 @@ import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, Car, Cast, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, KeyRound, Heart, Download, Upload, ExternalLink, ShieldCheck, RotateCcw, Sparkles, Trash2, RefreshCw, Disc } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Disc, Gift } from "lucide-react";
+import { TesterThankYouModal } from "@/components/TesterThankYouModal";
 import { Switch } from "@/components/ui/switch";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
 import {
@@ -121,9 +122,8 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const premiumFeatures = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Disc, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
-    { icon: Car, title: t("premium.androidAuto"), desc: t("premium.androidAutoDesc") },
-    { icon: Cast, title: t("premium.chromecast"), desc: t("premium.chromecastDesc") },
   ];
+  const [showTesterModal, setShowTesterModal] = useState(false);
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-4">
@@ -503,6 +503,19 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
             {t("premium.restorePurchases")}
           </Button>
         </div>
+
+        {/* Tester message button */}
+        <div className="mt-3 pt-3 border-t border-border">
+          <Button
+            onClick={() => setShowTesterModal(true)}
+            variant="outline"
+            size="sm"
+            className="w-full rounded-lg text-xs gap-1.5 border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+          >
+            <Gift className="w-3.5 h-3.5" />
+            {t("tester.menuButton")}
+          </Button>
+        </div>
       </CollapsibleSection>
 
       {/* User Guide */}
@@ -707,6 +720,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Tester thank you modal */}
+      <TesterThankYouModal open={showTesterModal} onOpenChange={setShowTesterModal} />
     </div>
   );
 }

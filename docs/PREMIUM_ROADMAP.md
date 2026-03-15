@@ -14,33 +14,30 @@
 
 ---
 
-## Fonctionnalités Premium (4)
+## Fonctionnalités Premium (3)
 
 ### 1. 💤 Sleep Timer (Minuterie)
 - **Statut** : ✅ Terminé
 - **Description** : Minuterie d'arrêt automatique avec options prédéfinies (15 min, 30 min, 45 min, 1h, 1h30, 2h). Affichage du décompte en temps réel dans les réglages. Pause automatique de la lecture à expiration
 - **Fichiers concernés** : `src/contexts/SleepTimerContext.tsx`, `src/pages/SettingsPage.tsx`
 
-### 2. 🎙️ Enregistrement & Time-shift (Magnéto)
+### 2. 🎙️ Enregistrement & Time-shift (Magnéto / TimeBack Machine)
 - **Statut** : ✅ Terminé (v2.5.0)
 - **Description** : Buffer circulaire de 5 minutes permettant de remonter dans le temps (scrub-back) sur le flux en cours. Enregistrement de segments jusqu'à 10 minutes, exportés en MP3 sur le téléphone ou partagés. Animation cassette rétro pendant l'enregistrement.
 - **Fichiers concernés** : `src/contexts/StreamBufferContext.tsx`, `src/components/CassetteAnimation.tsx`, `src/components/FullScreenPlayer.tsx`
 
-### 3. 🚗 Android Auto
-- **Statut** : ✅ Terminé (v2.5.2)
-- **Description** : Intégration complète Android Auto avec browse tree (Favoris, Récents, Genres), recherche vocale, lecture native ExoPlayer, artwork plein écran, navigation next/previous dans les favoris
-- **Fichiers concernés** : `src/plugins/RadioAutoPlugin.ts`, `android-auto/*`, `src/contexts/FavoritesContext.tsx`, `src/contexts/PlayerContext.tsx`
-
-### 4. 📺 Chromecast
+### 3. ⏪ TimeBack Machine (5 min)
 - **Statut** : ✅ Terminé (v2.5.0)
-- **Description** : Diffusion du flux audio sur Chromecast, Android TV ou tout appareil compatible Google Cast. Bouton Cast intégré dans le player, receiver custom.
-- **Fichiers concernés** : `src/hooks/useCast.ts`, `src/components/CastButton.tsx`, `public/cast-receiver.html`, `android-auto/CastPlugin.java`, `android-auto/CastOptionsProvider.java`
+- **Description** : Rembobinage jusqu'à 5 minutes en arrière sur le flux en cours via un buffer circulaire.
+- **Note** : Fait partie du même système que l'enregistrement (StreamBufferContext)
 
 ---
 
 ## Fonctionnalités gratuites (base)
 
 - 📖 **Mode d'emploi intégré** : Guide utilisateur accessible depuis les réglages, modal avec sections accordéon. Bilingue FR/EN.
+- 🚗 **Android Auto** : Intégration complète (gratuit — trop instable pour le premium)
+- 📺 **Chromecast** : Diffusion sur appareils Google Cast (gratuit — trop instable pour le premium)
 
 ---
 

@@ -14,12 +14,13 @@ import { SettingsPage } from "@/pages/SettingsPage";
 import { WelcomePage } from "@/pages/WelcomePage";
 import { ExitConfirmDialog } from "@/components/ExitConfirmDialog";
 import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
+import { TesterThankYouModal } from "@/components/TesterThankYouModal";
 import { useBackButton } from "@/hooks/useBackButton";
 import type { Language } from "@/i18n/translations";
 import { clearNativeAppData } from "@/plugins/RadioAutoPlugin";
 
 const ONBOARDING_KEY = "radiosphere_onboarded";
-
+const TESTER_MODAL_KEY = "radiosphere_tester_modal_v1.1";
 function hasCompletedOnboarding(): boolean {
   try {
     return localStorage.getItem(ONBOARDING_KEY) === "true";
@@ -33,6 +34,9 @@ const Index = () => {
   const [selectedGenre, setSelectedGenre] = useState<string | undefined>();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showWelcome, setShowWelcome] = useState(!hasCompletedOnboarding());
+  const [showTesterModal, setShowTesterModal] = useState(() => {
+    try { return localStorage.getItem(TESTER_MODAL_KEY) !== "true"; } catch { return false; }
+  });
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();
@@ -102,6 +106,17 @@ const Index = () => {
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
           <FullScreenPlayer onTagClick={handleTagClick} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
+          {!showWelcome && (
+            <TesterThankYouModal
+              open={showTesterModal}
+              onOpenChange={(open) => {
+                setShowTesterModal(open);
+                if (!open) {
+                  try { localStorage.setItem(TESTER_MODAL_KEY, "true"); } catch {}
+                }
+              }}
+            />
+          )}
         </div>
       </SleepTimerProvider>
     </PremiumProvider>

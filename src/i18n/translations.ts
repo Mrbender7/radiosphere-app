@@ -707,7 +707,7 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.androidAutoDesc": "Steuere Radio Sphere direkt über Android Auto",
     "premium.chromecast": "Chromecast",
     "premium.chromecastDesc": "Streame deine Sender auf deinen Fernseher oder Lautsprecher über Chromecast",
-    "premium.recorder": "Rekorder",
+    "premium.recorder": "TimeBack Machine",
     "premium.recorderDesc": "Nimm deine Sendungen als MP3 auf und spule bis zu 5 Minuten zurück",
     "premium.monthly": "Einmalkauf — 9,99€",
     "premium.buyLifetime": "Für immer freischalten",

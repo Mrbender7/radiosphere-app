@@ -4,7 +4,8 @@ import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, Car, Cast, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, KeyRound, Heart, Download, Upload, ExternalLink, ShieldCheck, RotateCcw, Sparkles, Trash2, RefreshCw, Disc } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Disc, Gift } from "lucide-react";
+import { TesterThankYouModal } from "@/components/TesterThankYouModal";
 import { Switch } from "@/components/ui/switch";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
 import {

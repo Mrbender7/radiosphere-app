@@ -246,13 +246,8 @@ dependencies {
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
 "@
     $GradleContent = $GradleContent -replace 'dependencies \{', $DepsBlock
-
-    # --- VersionCode / VersionName pour Google Play ---
-    Write-Host ">>> Gradle: versionCode=$VersionCode, versionName=$VersionName..." -ForegroundColor Yellow
-    $GradleContent = $GradleContent -replace '(versionCode\s+)\d+', "`${1}$VersionCode"
-    $GradleContent = $GradleContent -replace '(versionName\s+)"[^"]*"', "`${1}`"$VersionName`""
-
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $GradleAppPath), $GradleContent, $UTF8NoBOM)
+}
 }
 
 # ===================================================================

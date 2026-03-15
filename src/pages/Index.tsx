@@ -20,7 +20,7 @@ import type { Language } from "@/i18n/translations";
 import { clearNativeAppData } from "@/plugins/RadioAutoPlugin";
 
 const ONBOARDING_KEY = "radiosphere_onboarded";
-
+const TESTER_MODAL_KEY = "radiosphere_tester_modal_v1.1";
 function hasCompletedOnboarding(): boolean {
   try {
     return localStorage.getItem(ONBOARDING_KEY) === "true";

@@ -3,7 +3,7 @@
 ## Modèle de tarification
 
 ### Achat unique (One-Shot) — **Premium Lifetime**
-- **Prix** : 9,99€ (achat unique, accès à vie)
+- **Prix** : 3,99€ HT (achat unique, accès à vie — le prix final varie selon le pays et les taxes)
 - Débloque toutes les fonctionnalités premium actuelles et futures (basées sur Radio Browser)
 - Pas d'abonnement, pas de renouvellement
 

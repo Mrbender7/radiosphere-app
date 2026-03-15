@@ -720,6 +720,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Tester thank you modal */}
+      <TesterThankYouModal open={showTesterModal} onOpenChange={setShowTesterModal} />
     </div>
   );
 }

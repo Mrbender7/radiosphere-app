@@ -11,8 +11,6 @@ export function PremiumPage() {
   const features = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Disc, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
-    { icon: Car, title: t("premium.androidAuto"), desc: t("premium.androidAutoDesc") },
-    { icon: Cast, title: t("premium.chromecast"), desc: t("premium.chromecastDesc") },
   ];
 
   const handlePurchase = async () => {

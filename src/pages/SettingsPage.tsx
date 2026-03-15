@@ -503,6 +503,19 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
             {t("premium.restorePurchases")}
           </Button>
         </div>
+
+        {/* Tester message button */}
+        <div className="mt-3 pt-3 border-t border-border">
+          <Button
+            onClick={() => setShowTesterModal(true)}
+            variant="outline"
+            size="sm"
+            className="w-full rounded-lg text-xs gap-1.5 border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+          >
+            <Gift className="w-3.5 h-3.5" />
+            {t("tester.menuButton")}
+          </Button>
+        </div>
       </CollapsibleSection>
 
       {/* User Guide */}

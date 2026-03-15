@@ -577,7 +577,7 @@ import java.util.List;
 @CapacitorPlugin(name = "BillingPlugin")
 public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
-    private static final String PRODUCT_ID = "premium_lifetime";
+    private static final String PRODUCT_ID = "rs_premium_lifetime";
     private BillingClient billingClient;
     private PluginCall pendingPurchaseCall;
 

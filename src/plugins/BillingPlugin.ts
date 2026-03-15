@@ -8,7 +8,7 @@ export interface BillingPluginInterface {
   queryPurchases(): Promise<{ isPremium: boolean }>;
 
   /**
-   * Launch the Google Play billing flow for the "premium_lifetime" product.
+   * Launch the Google Play billing flow for the "rs_premium_lifetime" product.
    * Returns { purchased: boolean }
    */
   purchasePremium(): Promise<{ purchased: boolean }>;

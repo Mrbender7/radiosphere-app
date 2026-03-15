@@ -923,7 +923,7 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.androidAutoDesc": "Android Autoから直接Radio Sphereを操作できます",
     "premium.chromecast": "Chromecast",
     "premium.chromecastDesc": "Chromecastを使ってテレビやスマートスピーカーにストリーミング",
-    "premium.recorder": "レコーダー",
+    "premium.recorder": "TimeBack Machine",
     "premium.recorderDesc": "番組をMP3で録音し、最大5分前まで巻き戻し可能",
     "premium.monthly": "買い切り — €9.99",
     "premium.buyLifetime": "永久にアンロック",

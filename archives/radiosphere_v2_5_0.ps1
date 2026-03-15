@@ -1,11 +1,6 @@
 # radiosphere_v2_5_0.ps1
 # v2.5.1 -- Fixes: ICY metadata stripping, real seek-back with blob swap, onValueCommit slider,
 #            watchdog bypass for blob: playback, unified export via Cache+Share, storage permission removed
-# =====================================================================
-# GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
-# =====================================================================
-$VersionCode = 2
-$VersionName = "2.5.1"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "remix-of-radio-sphere"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
@@ -251,13 +246,8 @@ dependencies {
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
 "@
     $GradleContent = $GradleContent -replace 'dependencies \{', $DepsBlock
-
-    # --- VersionCode / VersionName pour Google Play ---
-    Write-Host ">>> Gradle: versionCode=$VersionCode, versionName=$VersionName..." -ForegroundColor Yellow
-    $GradleContent = $GradleContent -replace '(versionCode\s+)\d+', "`${1}$VersionCode"
-    $GradleContent = $GradleContent -replace '(versionName\s+)"[^"]*"', "`${1}`"$VersionName`""
-
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $GradleAppPath), $GradleContent, $UTF8NoBOM)
+}
 }
 
 # ===================================================================

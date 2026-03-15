@@ -34,6 +34,9 @@ const Index = () => {
   const [selectedGenre, setSelectedGenre] = useState<string | undefined>();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showWelcome, setShowWelcome] = useState(!hasCompletedOnboarding());
+  const [showTesterModal, setShowTesterModal] = useState(() => {
+    try { return localStorage.getItem(TESTER_MODAL_KEY) !== "true"; } catch { return false; }
+  });
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();

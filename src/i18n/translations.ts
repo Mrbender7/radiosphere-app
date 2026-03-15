@@ -1083,6 +1083,11 @@ const translations: Record<Language, Record<string, string>> = {
     "player.bitrate": "ビットレート",
     "player.language": "言語",
     "player.noStreamInfo": "ストリームまたはRadio Browserからの情報なし",
+    "tester.modalTitle": "テスターの皆様への贈り物！🎁",
+    "tester.modalMessage": "ベータ版のテストにご協力いただいた感謝の気持ちとして、Google Playプロモーションコードによる永久プレミアムアクセスをプレゼントいたします。info@radiosphere.be までメールをお送りいただければ、Storeで引き換え可能な固有コードをお届けします。",
+    "tester.sendEmail": "メールを送信",
+    "tester.close": "閉じる",
+    "tester.menuButton": "テスターへのメッセージ",
   },
 };
 

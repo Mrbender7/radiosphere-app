@@ -106,6 +106,17 @@ const Index = () => {
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
           <FullScreenPlayer onTagClick={handleTagClick} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
+          {!showWelcome && (
+            <TesterThankYouModal
+              open={showTesterModal}
+              onOpenChange={(open) => {
+                setShowTesterModal(open);
+                if (!open) {
+                  try { localStorage.setItem(TESTER_MODAL_KEY, "true"); } catch {}
+                }
+              }}
+            />
+          )}
         </div>
       </SleepTimerProvider>
     </PremiumProvider>

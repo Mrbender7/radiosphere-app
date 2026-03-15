@@ -59,7 +59,7 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.androidAutoDesc": "Contrôlez Radio Sphere directement depuis Android Auto",
     "premium.chromecast": "Chromecast",
     "premium.chromecastDesc": "Diffusez vos stations sur votre TV ou enceinte connectée via Chromecast",
-    "premium.recorder": "Magnétophone",
+    "premium.recorder": "TimeBack Machine",
     "premium.recorderDesc": "Enregistrez vos émissions en MP3 et rembobinez jusqu'à 5 minutes en arrière",
     "premium.monthly": "Achat unique — 9,99€",
     "premium.buyLifetime": "Débloquer à vie",

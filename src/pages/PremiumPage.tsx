@@ -1,4 +1,4 @@
-import { Crown, Moon, Car, CheckCircle, Disc, Cast, RefreshCw, Loader2 } from "lucide-react";
+import { Crown, Moon, CheckCircle, Disc, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";

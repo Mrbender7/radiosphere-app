@@ -1620,6 +1620,7 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **station_placeholder** | Image fallback obligatoire dans `res/drawable/` pour Android Auto | §15.2 Affichage |
 | **Unicode escapes** | `\u00e9` pour é, `\u00e8` pour è — évite les carrés □ sur écrans véhicule | §15.2 Affichage dynamique |
 | **Unknown Sources** | Paramètre développeur Android Auto requis pour APK sideloadés | §15.3 Contrôles, §8 Android Auto |
+| **vehicleDisconnected** | Event Capacitor émis à la déconnexion BT/USB → force silence total dans React | §15.11 Déconnexion véhicule |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

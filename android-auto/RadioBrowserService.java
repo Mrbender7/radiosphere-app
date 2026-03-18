@@ -45,6 +45,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 
 /**
  * RadioBrowserService - Unified media service for RadioSphere.
@@ -52,7 +54,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Handles BOTH Android Auto (browse tree + ExoPlayer) AND standard notification
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
- * v2.5.2: Fixed onPlayFromMediaId fallback + static updateFavorites for live sync.
+ * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
  */
 public class RadioBrowserService extends MediaBrowserServiceCompat {
 

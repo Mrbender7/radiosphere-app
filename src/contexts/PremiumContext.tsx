@@ -113,6 +113,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   return (
     <PremiumContext.Provider value={{ isPremium, isLoading, purchasePremium, restorePurchases, unlockWithPassword, lockPremium }}>
       {children}
+      <PurchaseSuccessModal open={showSuccessModal} onOpenChange={setShowSuccessModal} />
     </PremiumContext.Provider>
   );
 }

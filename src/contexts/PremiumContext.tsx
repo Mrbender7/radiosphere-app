@@ -58,6 +58,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         if (purchased) {
           setIsPremium(true);
           try { localStorage.setItem("radiosphere_premium", PREMIUM_HASH); } catch {}
+          setShowSuccessModal(true);
         }
       } catch (err) {
         console.error("BillingPlugin.purchasePremium error:", err);
@@ -67,6 +68,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       // Web fallback: toggle for testing
       setIsPremium(true);
       try { localStorage.setItem("radiosphere_premium", PREMIUM_HASH); } catch {}
+      setShowSuccessModal(true);
     }
   }, []);
 

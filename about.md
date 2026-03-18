@@ -732,6 +732,648 @@ android-auto/
 
 ---
 
+## 15. Troubleshooting & Known Native Issues (The Gotchas)
+
+> **Master Reference** — Cette section capitalise sur tous les problèmes natifs difficiles rencontrés et résolus.
+> Format : **Problème** → **Cause technique** → **Solution implémentée**.
+> Réutilisable tel quel pour toute app sœur (Podcast Sphere, NightSphere, etc.).
+
+---
+
+### 15.1 Android Auto — Synchronisation des états
+
+#### Problème : L'état play/pause sur l'écran du véhicule ne correspond pas à l'état réel du lecteur
+**Cause** : `MediaSessionCompat` et `ExoPlayer` ont chacun leur propre notion d'état. Si `updatePlaybackState()` n'est pas appelé à chaque transition (play, pause, buffering, error, stop), l'UI du véhicule affiche un état périmé. De plus, `onIsPlayingChanged()` peut fire avant `onPlaybackStateChanged()`, créant un flicker.
+
+**Solution** :
+```java
+// Appeler updatePlaybackState() à CHAQUE transition ExoPlayer
+private final Player.Listener playerListener = new Player.Listener() {
+    @Override
+    public void onPlaybackStateChanged(int playbackState) {
+        switch (playbackState) {
+            case Player.STATE_BUFFERING:
+                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+                startBufferingTimeout(); // Timeout 8s → protocol fallback
+                break;
+            case Player.STATE_READY:
+                cancelBufferingTimeout();
+                if (player.isPlaying()) {
+                    updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                    startAsForeground(currentStation.name, true); // Mise à jour notif
+                }
+                break;
+            case Player.STATE_ENDED:
+                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                break;
+        }
+    }
+    @Override
+    public void onIsPlayingChanged(boolean isPlaying) {
+        // Redondant mais NÉCESSAIRE : certains véhicules ne réagissent qu'à ça
+        updatePlaybackState(isPlaying ? STATE_PLAYING : STATE_PAUSED);
+        startAsForeground(currentStation.name, isPlaying);
+    }
+};
+```
+
+**Leçon** : Toujours implémenter BOTH `onPlaybackStateChanged` ET `onIsPlayingChanged`. Certains systèmes d'infodivertissement ne réagissent qu'à l'un des deux.
+
+---
+
+#### Problème : Changement de station = gel de l'interface pendant 5-10 secondes
+**Cause** : Le player ExoPlayer précédent est encore en train de bufferer quand on lance une nouvelle station. Les callbacks de l'ancien flux interfèrent avec le nouveau.
+
+**Solution** : Cycle de nettoyage forcé + identifiant de séquence :
+```java
+private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
+
+private void playStation(StationData station) {
+    final int requestSeq = playbackRequestSeq.incrementAndGet();
+    
+    // CRITIQUE : Nettoyer l'ancien flux AVANT de lancer le nouveau
+    forceResetPlayerForSwitch(); // stop + clearMediaItems + cancel timeout
+    
+    new Thread(() -> {
+        String resolvedUrl = resolveStreamUrlSafely(station.streamUrl);
+        handler.post(() -> {
+            // Ignorer si une requête plus récente a été faite
+            if (requestSeq != playbackRequestSeq.get()) return;
+            
+            forceResetPlayerForSwitch(); // Double nettoyage par sécurité
+            player.setMediaItem(MediaItem.fromUri(resolvedUrl));
+            player.prepare();
+            player.play();
+        });
+    }).start();
+}
+
+private void forceResetPlayerForSwitch() {
+    cancelBufferingTimeout();
+    player.setPlayWhenReady(false);
+    player.pause();
+    player.stop();
+    player.clearMediaItems();
+}
+```
+
+**Leçon** : `player.stop()` seul ne suffit PAS. Il faut `clearMediaItems()` puis re-`prepare()`. Et le `playbackRequestSeq` est indispensable pour ignorer les résultats de résolutions asynchrones obsolètes.
+
+---
+
+#### Problème : AudioFocus — la reprise automatique après un appel téléphonique relance la mauvaise source
+**Cause** : `AUDIOFOCUS_GAIN` dans le listener relance automatiquement `player.play()`, même si l'utilisateur avait mis en pause manuellement avant l'appel.
+
+**Solution** : Dans RadioBrowserService, on relance toujours (c'est le comportement attendu en voiture). Mais côté WebView (`PlayerContext.tsx`), on utilise un garde temporel :
+```typescript
+// pausedAtRef stocke le timestamp de la dernière pause manuelle
+const pausedAtRef = useRef<number>(0);
+
+// Dans keepAlive (visibilitychange) :
+const recentPause = Date.now() - pausedAtRef.current < 2000;
+if (isPlayingRef.current && !recentPause) {
+    audio.play(); // Reprendre seulement si pas de pause manuelle récente
+}
+```
+
+**Leçon** : Le côté natif (voiture) et le côté WebView ont des stratégies AudioFocus DIFFÉRENTES. En voiture, la reprise est toujours souhaitée. Sur le téléphone, il faut respecter l'intention de l'utilisateur.
+
+---
+
+### 15.2 Android Auto — Affichage du contenu dynamique
+
+#### Problème : Les caractères accentués français (é, è, ê, à, ç) s'affichent comme des carrés □ sur certains écrans de véhicule
+**Cause** : Le compilateur Java encode les chaînes littérales selon le charset du fichier source. Si le fichier `.java` n'est pas en UTF-8, ou si le pipeline de build re-encode, les caractères non-ASCII sont corrompus.
+
+**Solution** : Utiliser systématiquement des séquences d'échappement Unicode :
+```java
+// ❌ NE JAMAIS FAIRE
+items.add(buildBrowsableItem(RECENTS_ID, "Récents", "Dernières stations écoutées"));
+
+// ✅ TOUJOURS FAIRE
+items.add(buildBrowsableItem(RECENTS_ID, "R\u00e9cents", "Derni\u00e8res stations \u00e9cout\u00e9es"));
+// \u00e9 = é, \u00e8 = è, \u00e0 = à, \u00ea = ê, \u00f4 = ô, \u00e7 = ç
+```
+
+**Table de référence rapide** :
+| Caractère | Escape | Caractère | Escape |
+|-----------|--------|-----------|--------|
+| é | `\u00e9` | è | `\u00e8` |
+| ê | `\u00ea` | ë | `\u00eb` |
+| à | `\u00e0` | â | `\u00e2` |
+| ô | `\u00f4` | î | `\u00ee` |
+| ù | `\u00f9` | û | `\u00fb` |
+| ç | `\u00e7` | — | — |
+
+---
+
+#### Problème : Icône brisée (carré blanc ou croix) à côté des dossiers dans le browse tree
+**Cause** : Certains systèmes d'infodivertissement tentent de charger l'URI d'icône même si elle est `null` ou vide, ce qui provoque un crash silencieux de l'élément.
+
+**Solution** : Ne PAS mettre d'icône sur les éléments de type `FLAG_BROWSABLE` (dossiers) :
+```java
+private MediaBrowserCompat.MediaItem buildBrowsableItem(String mediaId, String title, String subtitle) {
+    MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder()
+        .setMediaId(mediaId)
+        .setTitle(title)
+        .setSubtitle(subtitle)
+        // PAS de .setIconUri() — intentionnellement omis
+        .build();
+    return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE);
+}
+```
+
+Pour les éléments `FLAG_PLAYABLE` (stations), toujours fournir un fallback :
+```java
+Uri artworkUri;
+if (station.logo != null && !station.logo.isEmpty()) {
+    artworkUri = Uri.parse(station.logo.replace("http://", "https://"));
+} else {
+    artworkUri = Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
+}
+```
+
+---
+
+#### Problème : Les métadonnées (titre, artiste) ne se mettent pas à jour sur l'écran du véhicule lors d'un changement de station
+**Cause** : `mediaSession.setMetadata()` doit être appelé AVANT `updatePlaybackState()` pour que l'UI du véhicule capte les nouvelles métadonnées. Certains systèmes ignorent les métadonnées si l'état est déjà `PLAYING`.
+
+**Solution** : Ordre strict dans `playStation()` :
+```java
+// 1. D'abord les métadonnées
+mediaSession.setMetadata(metadata);
+// 2. Puis l'état (BUFFERING d'abord, PLAYING quand prêt)
+updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+// 3. L'état passera à PLAYING dans onPlaybackStateChanged(STATE_READY)
+```
+
+---
+
+### 15.3 Android Auto — Contrôles physiques et tactiles
+
+#### Problème : Les boutons play/pause du volant ou de l'écran tactile ne font rien
+**Cause** : Le `MediaSessionCompat.Callback` ne déclare pas les actions supportées dans le `PlaybackStateCompat`. Android Auto affiche les boutons selon le bitmask `actions` du PlaybackState.
+
+**Solution** : Déclarer explicitement TOUTES les actions supportées :
+```java
+private void updatePlaybackState(int state) {
+    long actions = PlaybackStateCompat.ACTION_PLAY
+        | PlaybackStateCompat.ACTION_PAUSE
+        | PlaybackStateCompat.ACTION_STOP
+        | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+        | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+        | PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH
+        | PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID;
+
+    mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
+        .setActions(actions)
+        .setState(state, PLAYBACK_POSITION_UNKNOWN, 1.0f)
+        .build());
+}
+```
+
+**Et implémenter les callbacks correspondants** :
+```java
+private final MediaSessionCompat.Callback mediaSessionCallback = new MediaSessionCompat.Callback() {
+    @Override public void onPlay() { /* requestAudioFocus + player.play() */ }
+    @Override public void onPause() { /* player.pause() */ }
+    @Override public void onStop() { /* player.stop() + abandonAudioFocus() */ }
+    @Override public void onSkipToNext() { /* ... */ }
+    @Override public void onSkipToPrevious() { /* ... */ }
+    @Override public void onPlayFromSearch(String query, Bundle extras) { /* ... */ }
+    @Override public void onPlayFromMediaId(String mediaId, Bundle extras) { /* ... */ }
+};
+```
+
+**Piège** : Si `onPlay()` ne fait pas `requestAudioFocus()` AVANT `player.play()`, certains véhicules n'émettent aucun son (le focus reste sur le système Bluetooth/FM).
+
+---
+
+#### Problème : L'app n'apparaît pas dans la liste Android Auto
+**Cause** : Pour les APK sideloadés (non Google Play), Android Auto bloque par défaut les sources inconnues.
+
+**Solution en dev/test** :
+1. Ouvrir l'app Android Auto sur le téléphone
+2. Aller dans Paramètres → taper 10x sur la version pour activer le mode développeur
+3. Menu "⋮" en haut → Paramètres du développeur → activer **"Sources inconnues"**
+4. Redémarrer l'app Android Auto ou le service
+
+**Note** : Ce problème n'existe PAS pour les APK signés et publiés sur Google Play.
+
+---
+
+#### Problème : Le foreground service crash sur Android 14+ (API 34)
+**Cause** : Android 14 exige `FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK` dans l'appel à `startForeground()`. Sans le flag, le système tue le service.
+
+**Solution** :
+```java
+// AndroidManifest.xml
+<service android:name=".RadioBrowserService"
+    android:foregroundServiceType="mediaPlayback" ... />
+
+// Java — Appel conditionnel
+if (Build.VERSION.SDK_INT >= 34) {
+    startForeground(NOTIFICATION_ID, notification,
+        android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+} else {
+    startForeground(NOTIFICATION_ID, notification);
+}
+```
+
+**Piège** : `startForeground()` DOIT être appelé AVANT `requestAudioFocus()`, sinon Android 14 peut tuer le service avant même qu'il ne commence à jouer.
+
+---
+
+### 15.4 Chromecast — Découverte d'appareils
+
+#### Problème : Aucun Chromecast trouvé sur Android 13+ (API 33)
+**Cause** : Android 13 a ajouté la permission `NEARBY_WIFI_DEVICES` comme requirement pour le scan mDNS. Sans elle, le Cast SDK ne découvre aucun appareil, même avec les permissions de localisation.
+
+**Solution** : Demander les DEUX permissions simultanément :
+```java
+// AndroidManifest.xml
+<uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
+    android:usesPermissionFlags="neverForLocation" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+// Runtime check (CastPlugin.java)
+private boolean hasDiscoveryPermissions() {
+    if (Build.VERSION.SDK_INT >= 33) {
+        boolean nearby = checkSelfPermission("NEARBY_WIFI_DEVICES") == GRANTED;
+        boolean fine = checkSelfPermission("ACCESS_FINE_LOCATION") == GRANTED;
+        return nearby && fine; // Les DEUX sont nécessaires !
+    }
+    return checkSelfPermission("ACCESS_FINE_LOCATION") == GRANTED
+        || checkSelfPermission("ACCESS_COARSE_LOCATION") == GRANTED;
+}
+```
+
+**Piège critique** : `neverForLocation` dans le manifest ne dispense PAS de demander `ACCESS_FINE_LOCATION`. Le Cast SDK utilise les deux en interne pour le scan mDNS.
+
+---
+
+#### Problème : Le Cast SDK n'est pas initialisé quand React monte
+**Cause** : Le script `cast_sender.js` est chargé en `async`. Si React monte avant la fin du chargement, `window.cast` est `undefined`.
+
+**Solution** : Bridge script dans `index.html` + triple détection dans `useCast.ts` :
+```html
+<!-- index.html — AVANT le script React -->
+<script>
+  window.__castSdkReady = false;
+  window['__onGCastApiAvailable'] = function(isAvailable) {
+    window.__castSdkReady = true;
+    window.dispatchEvent(new Event('castSdkReady'));
+  };
+</script>
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" async></script>
+```
+
+```typescript
+// useCast.ts — Triple vérification
+// 1. SDK déjà disponible au mount ?
+if (window.cast?.framework || window.__castSdkReady) {
+    initWebCastContext();
+}
+// 2. Callback standard du Cast SDK
+window.__onGCastApiAvailable = (isAvailable) => { ... };
+// 3. Event DOM custom du bridge
+window.addEventListener("castSdkReady", handleBridgeEvent);
+// 4. Safety timeout (10s) → mode fallback
+setTimeout(() => { if (!webInitDone) setCastUiMode("fallback"); }, 10000);
+```
+
+---
+
+### 15.5 Chromecast — Synchronisation lecteur React ↔ récepteur Cast
+
+#### Problème : Le son sort du téléphone ET du Chromecast simultanément
+**Cause** : Quand une session Cast démarre, l'audio local (`globalAudio`) n'est pas automatiquement suspendu.
+
+**Solution** : Suspension explicite dans `PlayerContext.play()` :
+```typescript
+if (isCasting) {
+    const audio = audioRef.current;
+    audio.pause();           // Stopper l'audio local
+    stopSilentLoop();        // Stopper le keep-alive
+    stopHeartbeat();         // Stopper le watchdog
+    
+    // Envoyer au Cast uniquement
+    castLoadMedia(station);
+    
+    // MAIS mettre à jour l'UI comme si on jouait
+    setState(s => ({ ...s, isPlaying: true }));
+    updateMediaSession(station, true); // Lock screen montre toujours l'info
+    return; // ← CRUCIAL : ne PAS continuer vers la lecture locale
+}
+```
+
+Et côté natif, le `CastPlugin` émet des événements `localAudioControl` :
+```java
+// Session Cast démarre → pauseLocal
+JSObject data = new JSObject();
+data.put("action", "pauseLocal");
+notifyListeners("localAudioControl", data);
+
+// Session Cast termine → resumeLocal
+data.put("action", "resumeLocal");
+notifyListeners("localAudioControl", data);
+```
+
+---
+
+#### Problème : Le Chromecast ne peut pas lire les URLs `.m3u` ou `.pls`
+**Cause** : Le récepteur Cast (même le Default Media Receiver) ne sait pas parser les fichiers playlist. Il attend une URL de flux audio directe.
+
+**Solution** : Résolution côté natif AVANT l'envoi au Cast SDK :
+```java
+// CastPlugin.loadMedia() — Thread background
+new Thread(() -> {
+    // 1. Suivre les redirections (jusqu'à 5)
+    String resolved = followRedirects(streamUrl, 5);
+    
+    // 2. HEAD request pour Content-Type
+    String contentType = headRequest(resolved);
+    
+    // 3. Si c'est un playlist, parser pour extraire l'URL
+    if (isM3u(contentType, resolved)) {
+        resolved = parseM3uPlaylist(resolved); // Première ligne non-commentaire
+    } else if (isPls(contentType, resolved)) {
+        resolved = parsePlsPlaylist(resolved); // File1=...
+    }
+    
+    // 4. Détecter le MIME type pour le Cast
+    String mime = detectMimeType(resolved);
+    // audio/mpeg, audio/aac, audio/ogg, application/x-mpegurl
+    
+    // 5. Envoyer au Cast avec timeout de 8s sur la résolution
+    MediaInfo mediaInfo = new MediaInfo.Builder(resolved)
+        .setStreamType(STREAM_TYPE_LIVE)
+        .setContentType(mime) // PAS "audio/*" générique
+        .build();
+}).start();
+```
+
+**Piège** : Ne JAMAIS utiliser `audio/*` comme MIME type. Certains récepteurs Cast le rejettent. Toujours détecter le type réel.
+
+---
+
+### 15.6 Bridge Capacitor — Désynchronisation DOM React ↔ Contrôles natifs
+
+#### Problème : Le bouton pause de la notification Android ne fait rien, ou relance la lecture au lieu de la mettre en pause
+**Cause** : Le `BroadcastReceiver` de la notification (`MediaToggleReceiver`) envoie un signal "toggle" générique. Mais `isPlayingRef.current` dans React n'est pas synchronisé si le state a été mis à jour via `setState()` sans mettre à jour la ref.
+
+**Solution** : `isPlayingRef` est mis à jour de façon SYNCHRONE dans les handlers, pas dans un `useEffect` :
+```typescript
+const handlePlay = useCallback(() => {
+    isPlayingRef.current = true;  // ← Synchrone, avant tout
+    audio.play();
+    setState(s => ({ ...s, isPlaying: true }));
+    notifyNativePlaybackState(station, true);
+    updateMediaSession(station, true); // ← Oblige la notif à se rafraîchir
+}, []);
+
+const handlePause = useCallback(() => {
+    isPlayingRef.current = false;  // ← Synchrone, avant tout
+    pausedAtRef.current = Date.now(); // ← Garde temporel anti-reprise
+    audio.pause();
+    setState(s => ({ ...s, isPlaying: false }));
+    notifyNativePlaybackState(station, false);
+    updateMediaSession(station, false);
+    // Nettoyer les retry timers pour empêcher une reprise automatique
+    if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+    }
+}, []);
+```
+
+**Piège majeur** : Si `isPlayingRef` est mis à jour dans un `useEffect(() => { isPlayingRef.current = state.isPlaying }, [state.isPlaying])`, il y a un délai d'un render cycle. Pendant ce délai, un toggle natif peut lire le mauvais état et faire l'inverse de ce qu'on veut.
+
+---
+
+#### Problème : Le bouton play de la notification semble cliquable mais ne réagit pas
+**Cause** : Le `PendingIntent` du bouton pointe vers un `BroadcastReceiver` qui n'a pas de listener enregistré, OU le listener a été garbage collecté.
+
+**Solution** : Architecture avec `RadioAutoPlugin` comme singleton statique :
+```java
+// RadioAutoPlugin.java
+private static RadioAutoPlugin activeInstance;
+
+@Override
+public void load() {
+    activeInstance = this; // Référence statique
+}
+
+public void notifyToggleFromNotification() {
+    // Émet un event JS que PlayerContext écoute
+    notifyListeners("mediaToggle", new JSObject());
+}
+
+// MediaToggleReceiver.java (appelé par le broadcast de la notif)
+@Override
+public void onReceive(Context context, Intent intent) {
+    RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+    if (plugin != null) {
+        plugin.notifyToggleFromNotification();
+    }
+}
+```
+
+```typescript
+// PlayerContext.tsx — Enregistrement du listener
+RadioAutoPlugin.addListener('mediaToggle', () => {
+    if (isPlayingRef.current) {
+        handlePause();
+    } else {
+        handlePlay();
+    }
+});
+```
+
+---
+
+#### Problème : `navigator.mediaSession` disparaît après mise en background prolongée
+**Cause** : Le garbage collector d'Android WebView peut nettoyer les handlers MediaSession si l'activité est en arrière-plan trop longtemps.
+
+**Solution** : Re-register les handlers à chaque retour au premier plan, et mettre à jour explicitement `playbackState` :
+```typescript
+const keepAlive = () => {
+    if (document.visibilityState === 'visible') {
+        setTimeout(() => {
+            if (isPlayingRef.current && !recentPause) {
+                audio.play().catch(() => {});
+                startSilentLoop();
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.playbackState = 'playing';
+                    // Les handlers sont réenregistrés via useEffect
+                }
+            }
+        }, 500); // 500ms de délai : la WebView a besoin de temps pour se restaurer
+    }
+};
+document.addEventListener('visibilitychange', keepAlive);
+```
+
+---
+
+### 15.7 Background Audio — Maintenir la boucle JS active
+
+#### Problème : L'audio s'arrête après ~30 secondes en arrière-plan sur Android
+**Cause** : Android WebView suspends JavaScript execution quand l'app passe en arrière-plan, ce qui tue le heartbeat, le silent loop, et les retry handlers.
+
+**Solution** : Trois mécanismes combinés (un seul ne suffit pas) :
+
+**1. Silent Audio Loop** — Trompe le système en faisant croire qu'il y a une lecture active :
+```typescript
+const SILENCE_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBI...";
+const silentAudio = new Audio();
+silentAudio.loop = true;
+silentAudio.volume = 0.01;  // 1% — inaudible mais actif
+silentAudio.src = SILENCE_DATA_URI;
+// Démarré avec la lecture, arrêté sur pause
+```
+
+**2. WakeLock API** — Empêche la mise en veille de l'écran :
+```typescript
+wakeLockRef.current = await navigator.wakeLock.request('screen');
+// Relâché sur pause
+```
+
+**3. Foreground Service natif** — `RadioBrowserService` avec `FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK` maintient le process Android vivant. La notification est obligatoire.
+
+**Piège** : Le Silent Audio Loop DOIT être un fichier WAV base64 inline, pas une URL réseau. Si c'est une URL, le navigateur pourrait la dropper en mode économie de données.
+
+---
+
+### 15.8 Problèmes de notification Android
+
+#### Problème : Impossible de personnaliser la police ou d'ajouter un marquee (défilement) sur le titre de la notification
+**Cause** : Les notifications Android standard via `NotificationCompat` ne supportent qu'un layout prédéfini. La personnalisation de police ou l'ajout d'un défilement carousel n'est techniquement pas possible sans un `RemoteViews` custom avec un layout XML natif.
+
+**Solution** : Accepter la limitation. Utiliser `MediaStyle` qui gère automatiquement l'affichage :
+```java
+.setStyle(new MediaStyle()
+    .setMediaSession(mediaSession.getSessionToken())
+    .setShowActionsInCompactView(0)) // Index du bouton toggle
+```
+
+Les boutons d'action s'affichent obligatoirement SOUS le contenu (c'est une contrainte système Android, pas un bug).
+
+---
+
+#### Problème : La notification de lecture disparaît après quelques minutes
+**Cause** : `navigator.mediaSession.playbackState` n'est pas mis à jour côté JS, donc Android considère la session comme inactive et retire la notification.
+
+**Solution** : Mettre à jour `playbackState` dans TOUS les handlers :
+```typescript
+// Dans handlePlay :
+navigator.mediaSession.playbackState = 'playing';
+// Dans handlePause :
+navigator.mediaSession.playbackState = 'paused';
+// Dans updateMediaSession :
+navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+```
+
+Et masquer les contrôles non pertinents pour éviter la confusion :
+```typescript
+navigator.mediaSession.setActionHandler('seekbackward', null);
+navigator.mediaSession.setActionHandler('seekforward', null);
+navigator.mediaSession.setActionHandler('previoustrack', null);
+navigator.mediaSession.setActionHandler('nexttrack', null);
+```
+
+---
+
+### 15.9 Streams Radio — Résolution et protocoles
+
+#### Problème : ~30% des stations ne jouent pas
+**Cause** (v2.5.3) : Le code forçait HTTPS sur toutes les URLs de flux (`url.replace('http://', 'https://')`). Beaucoup de serveurs radio ne supportent PAS HTTPS.
+
+**Solution** (v2.5.4) : Supprimer TOUT forçage HTTPS sur les URLs audio. Ne forcer HTTPS que pour les images (logos) :
+```typescript
+// ❌ JAMAIS
+const streamUrl = station.streamUrl.replace('http://', 'https://');
+
+// ✅ TOUJOURS
+const streamUrl = station.streamUrl; // Tel quel
+const logoUrl = station.logo?.replace('http://', 'https://'); // Images seulement
+```
+
+Et dans `network_security_config.xml`, autoriser le trafic clair :
+```xml
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors><certificates src="system" /></trust-anchors>
+    </base-config>
+</network-security-config>
+```
+
+---
+
+#### Problème : Le stream buffere indéfiniment sur certaines stations
+**Cause** : L'URL fournie est un playlist `.m3u` ou `.pls`, pas un flux audio direct. Ni ExoPlayer ni le Cast SDK ne savent les parser automatiquement dans tous les cas.
+
+**Solution** : Résolution en 4 étapes avec timeout de 8 secondes :
+1. Suivre les redirections HTTP (max 5, avec `User-Agent: RadioSphere/1.0`)
+2. HEAD request pour détecter le `Content-Type`
+3. Si playlist → parser et extraire la première URL
+4. Si timeout → fallback sur l'URL brute
+
+Si ça buffere encore après 8s → tenter le protocole alternatif (HTTP ↔ HTTPS).
+
+---
+
+### 15.10 Divers — Pièges spécifiques à Capacitor
+
+#### Problème : `registerPlugin()` appelé deux fois = crash silencieux
+**Cause** : Si le plugin est importé dans deux fichiers différents avec chacun un `registerPlugin()`, Capacitor crée deux instances et les événements sont routés vers la mauvaise.
+
+**Solution** : Toujours utiliser un singleton lazy :
+```typescript
+let CastPluginInstance: CastPluginInterface | null = null;
+function getCastPlugin(): CastPluginInterface {
+    if (!CastPluginInstance) {
+        CastPluginInstance = registerPlugin<CastPluginInterface>("CastPlugin");
+    }
+    return CastPluginInstance;
+}
+```
+
+---
+
+#### Problème : Les appels plugin fonctionnent en dev mais pas en prod (APK)
+**Cause** : Le plugin n'est pas enregistré dans `MainActivity.java` / `MainActivity.kt`.
+
+**Solution** : Toujours enregistrer dans `onCreate()` :
+```kotlin
+// MainActivity.kt
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    registerPlugin(RadioAutoPlugin::class.java)
+    registerPlugin(CastPlugin::class.java)
+}
+```
+
+---
+
+#### Problème : Les gardes `isCapacitorAndroid()` empêchent le test en browser
+**Cause** : Tous les appels natifs sont wrappés dans `if (!isCapacitorAndroid()) return;`, ce qui est correct en prod mais empêche de tester la logique en dev.
+
+**Solution** : C'est le comportement voulu. Les fonctions native retournent silencieusement en browser (pas d'erreur). Le log `[RadioAuto] ... not available (expected in browser)` confirme que c'est normal. Ne jamais retirer ces gardes.
+
+```typescript
+function isCapacitorAndroid(): boolean {
+    try {
+        return !!(window as any).Capacitor?.isNativePlatform?.() &&
+               (window as any).Capacitor?.getPlatform?.() === 'android';
+    } catch {
+        return false; // Sécurité : jamais de crash
+    }
+}
+```
+
+---
+
 ## Summary of Critical Lessons
 
 1. **Never force HTTPS on radio stream URLs** — ~30% of stations are HTTP-only
@@ -744,3 +1386,8 @@ android-auto/
 8. **8-second timeout on stream resolution** — some servers hang forever
 9. **Protocol fallback (HTTP ↔ HTTPS)** — if one fails after 8s buffering, try the other
 10. **radio-browser.info mirrors need validation** — always check for HTML/Cloudflare walls
+11. **isPlayingRef must be updated synchronously** — not in useEffect, or native toggles desync
+12. **startForeground() BEFORE requestAudioFocus()** — Android 14+ kills the service otherwise
+13. **Double forceResetPlayerForSwitch() on station change** — prevents ghost callbacks from old stream
+14. **playbackRequestSeq pattern** — ignore stale async results when user switches stations rapidly
+15. **pausedAtRef guard (2-3s)** — prevents keepAlive/stalled handlers from overriding intentional pause

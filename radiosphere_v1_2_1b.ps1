@@ -1002,9 +1002,35 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         } catch (Exception e) { return null; }
     }
 
+    /**
+     * v2.5.3: Notify JS/React layer that vehicle audio route disconnected.
+     * Sends current station metadata + isPlaying:false so React can sync state.
+     */
+    private void notifyJsVehicleDisconnected() {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) { Log.w(TAG, "notifyJsVehicleDisconnected: no active plugin instance"); return; }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        if (currentStation != null) {
+            data.put("stationId", currentStation.id);
+            data.put("name", currentStation.name);
+            data.put("logo", currentStation.logo != null ? currentStation.logo : "");
+            data.put("streamUrl", currentStation.streamUrl);
+            data.put("tags", currentStation.tags != null ? currentStation.tags : "");
+            data.put("country", currentStation.country != null ? currentStation.country : "");
+        }
+        data.put("isPlaying", false);
+        plugin.notifyListenersExternal("vehicleDisconnected", data);
+        Log.d(TAG, "vehicleDisconnected event sent to JS");
+    }
+
     @Override
     public void onDestroy() {
-        activeInstance = null; cancelBufferingTimeout(); playbackRequestSeq.incrementAndGet(); streamResolverExecutor.shutdownNow(); handler.removeCallbacksAndMessages(null);
+        activeInstance = null;
+        if (noisyReceiverRegistered && noisyReceiver != null) {
+            try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+            noisyReceiverRegistered = false;
+        }
+        cancelBufferingTimeout(); playbackRequestSeq.incrementAndGet(); streamResolverExecutor.shutdownNow(); handler.removeCallbacksAndMessages(null);
         abandonAudioFocus();
         if (foregroundStarted) { stopForeground(true); foregroundStarted = false; }
         player.release(); mediaSession.release();

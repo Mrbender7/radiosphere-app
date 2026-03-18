@@ -1566,3 +1566,265 @@ function isCapacitorAndroid(): boolean {
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |
+
+---
+
+## 17. Sister App Bootstrap Guide
+
+> Guide pas-à-pas pour créer une application sœur (ex: **PodcastSphere**, **NightSphere**) en réutilisant l'architecture RadioSphere. Conçu pour un projet Lovable + Capacitor Android.
+
+---
+
+### 17.1 Phase 1 — Scaffold du projet Lovable
+
+1. **Créer un nouveau projet Lovable** (vierge ou depuis un template React).
+2. **Copier la structure de base** depuis RadioSphere :
+
+| Copier tel quel | Adapter | Ne PAS copier |
+|---|---|---|
+| `src/components/ui/*` (shadcn) | `src/types/radio.ts` → renommer en `podcast.ts` / `nightlife.ts` | `src/services/RadioService.ts` (logique métier spécifique) |
+| `src/hooks/use-mobile.tsx` | `src/contexts/PlayerContext.tsx` (adapter le type de média) | `src/assets/genres/*` (images spécifiques radio) |
+| `src/hooks/useBackButton.ts` | `src/contexts/FavoritesContext.tsx` (adapter le modèle) | `archives/*` (historique PowerShell) |
+| `src/lib/utils.ts` | `src/components/MiniPlayer.tsx` (changer l'UI) | `radiosphere_*.ps1` |
+| `src/components/BottomNav.tsx` | `src/components/FullScreenPlayer.tsx` (adapter au contenu) | `android-auto/` (recréer from scratch) |
+| `src/components/ExitConfirmDialog.tsx` | `src/pages/Index.tsx` (point d'entrée, adapter les tabs) | |
+| `src/components/ScrollableRow.tsx` | `src/i18n/translations.ts` (nouvelles clés) | |
+| `src/contexts/LanguageContext.tsx` | `index.html` (meta, titre, Cast SDK si besoin) | |
+| `src/contexts/SleepTimerContext.tsx` | `tailwind.config.ts` + `src/index.css` (nouveau thème) | |
+
+3. **Installer les mêmes dépendances critiques** :
+```bash
+npm install @capacitor/core @capacitor/app @capacitor/browser framer-motion lucide-react
+npm install -D @capacitor/cli
+```
+
+---
+
+### 17.2 Phase 2 — Adapter le modèle de données
+
+**RadioSphere** utilise `RadioStation` comme type pivot. L'app sœur doit définir son propre type.
+
+```typescript
+// PodcastSphere — src/types/podcast.ts
+export interface Podcast {
+  id: string;
+  title: string;
+  author: string;
+  feedUrl: string;       // RSS feed (remplace streamUrl)
+  artworkUrl: string;    // Remplace logo
+  description: string;
+  categories: string[];  // Remplace tags
+  language: string;
+  episodeCount: number;
+}
+
+export interface Episode {
+  id: string;
+  podcastId: string;
+  title: string;
+  audioUrl: string;      // URL directe du MP3/AAC
+  duration: number;      // Secondes (les radios n'ont pas de durée)
+  publishDate: string;
+  description: string;
+}
+```
+
+**Différence clé** : Un podcast a une durée finie → le `PlayerContext` doit gérer `currentTime`, `duration`, `seekTo()`. RadioSphere n'a aucune de ces notions (flux infini).
+
+---
+
+### 17.3 Phase 3 — Adapter le PlayerContext
+
+Le `PlayerContext` est le cœur de l'app. Voici ce qui change :
+
+| Concept RadioSphere | Équivalent Podcast/Night | Action |
+|---|---|---|
+| `currentStation` | `currentEpisode` / `currentTrack` | Renommer |
+| `streamUrl` (flux infini) | `audioUrl` (fichier fini) | Ajouter seek, progress |
+| `isBuffering` | `isBuffering` | Identique |
+| `togglePlay()` | `togglePlay()` | Identique |
+| `openFullScreen()` | `openFullScreen()` | Identique |
+| Pas de `duration` | `duration` + `currentTime` | **Ajouter** |
+| Pas de `seekTo()` | `seekTo(seconds)` | **Ajouter** |
+| `audioRef.current.src = url` | Identique | Identique |
+| `silent audio loop` (keep-alive) | Idem si lecture background | **Copier tel quel** |
+| `isPlayingRef` (sync native) | Idem | **Copier tel quel** |
+| `pausedAtRef` (guard 2-3s) | Peut être simplifié (pas de flux live) | Adapter |
+
+**Code critique à conserver** (copier-coller) :
+- Le mécanisme `isPlayingRef.current` mis à jour de manière synchrone dans les handlers
+- Le silent audio loop (WAV base64) pour maintenir le process en background
+- La logique `visibilitychange` pour relancer l'audio au retour foreground
+- Le `WakeLock` request/release
+
+---
+
+### 17.4 Phase 4 — Nouveau thème visuel
+
+**Règle absolue** : Ne jamais réutiliser le même thème. Chaque app doit avoir une identité visuelle distincte.
+
+```css
+/* PodcastSphere — index.css */
+:root {
+  --primary: 24 95% 53%;        /* Orange chaud */
+  --primary-foreground: 0 0% 100%;
+  --accent: 24 30% 20%;
+  --background: 30 10% 6%;      /* Noir chaud */
+  --foreground: 30 10% 95%;
+}
+
+/* NightSphere — index.css */
+:root {
+  --primary: 270 80% 60%;       /* Violet néon */
+  --primary-foreground: 0 0% 100%;
+  --accent: 320 70% 50%;        /* Rose néon */
+  --background: 260 30% 5%;     /* Noir froid */
+  --foreground: 260 10% 95%;
+}
+```
+
+**Checklist thème** :
+- [ ] Toutes les couleurs dans `index.css` via tokens HSL
+- [ ] `tailwind.config.ts` étendu avec les mêmes tokens
+- [ ] Aucune couleur hardcodée dans les composants (`text-white` → `text-foreground`)
+- [ ] Dark mode par défaut (identique à RadioSphere)
+- [ ] Nouveau logo dans `src/assets/` (ne jamais réutiliser `radio-sphere-logo.png`)
+- [ ] Nouveau `favicon.ico` + `apple-touch-icon.png` dans `public/`
+
+---
+
+### 17.5 Phase 5 — Configuration Capacitor
+
+```bash
+npx cap init
+```
+
+**capacitor.config.ts** — Points d'attention :
+
+```typescript
+const config: CapacitorConfig = {
+  appId: 'com.fhm.podcastsphere',  // ⚠️ UNIQUE par app sur le Play Store
+  appName: 'PodcastSphere',
+  webDir: 'dist',
+  server: {
+    url: 'https://VOTRE-PREVIEW-ID.lovableproject.com?forceHideBadge=true',
+    cleartext: true,
+  },
+};
+```
+
+**⚠️ PIÈGE #1 — applicationId** :
+- Chaque app DOIT avoir un `appId` unique (`com.fhm.podcastsphere`, `com.fhm.nightsphere`)
+- Ce ID est **définitif** une fois publié sur le Play Store — impossible à changer
+- Il détermine l'arborescence Java : `android/app/src/main/java/com/fhm/podcastsphere/`
+
+**⚠️ PIÈGE #2 — Répertoire Java** :
+- Tous les fichiers `.java` / `.kt` natifs doivent refléter le package
+- `RadioBrowserService` → `PodcastBrowserService` (renommer classe ET fichier)
+- `CastOptionsProvider` → même nom mais package différent
+- Les `<service>` et `<receiver>` dans `AndroidManifest.xml` doivent pointer vers le bon package
+
+---
+
+### 17.6 Phase 6 — Plugins Capacitor natifs
+
+**Quoi réutiliser, quoi réécrire** :
+
+| Plugin RadioSphere | Réutilisable ? | Adaptation nécessaire |
+|---|---|---|
+| `RadioAutoPlugin.ts` (bridge JS) | ✅ Structure | Renommer en `PodcastAutoPlugin.ts`, adapter les méthodes |
+| `RadioAutoPlugin.java` (natif) | ⚠️ Partiel | Adapter les clés SharedPreferences, les types de données |
+| `BillingPlugin.ts` | ✅ Tel quel | Changer le product ID (`rs_premium_lifetime` → `ps_premium_lifetime`) |
+| `CastPlugin.java` | ✅ Presque tel quel | Changer le Cast App ID, adapter le receiver HTML |
+| `CastOptionsProvider.java` | ✅ Tel quel | Changer le package uniquement |
+| `MediaToggleReceiver.java` | ✅ Tel quel | Changer le package et l'action d'intent |
+
+**⚠️ PIÈGE #3 — Intent actions** :
+Les BroadcastReceiver utilisent des actions d'intent avec le package name :
+```java
+// RadioSphere
+"com.fhm.radiosphere.MEDIA_TOGGLE"
+
+// PodcastSphere — DOIT être différent
+"com.fhm.podcastsphere.MEDIA_TOGGLE"
+```
+Si deux apps partagent la même action, leurs BroadcastReceivers vont interférer.
+
+---
+
+### 17.7 Phase 7 — Android Auto (si applicable)
+
+**PodcastSphere** : Oui, Android Auto est pertinent (écoute de podcasts en voiture).
+**NightSphere** : Non, probablement pas nécessaire (app de vie nocturne).
+
+**Adaptation du MediaBrowserService** :
+
+```
+RadioBrowserService (Radio)          PodcastBrowserService (Podcast)
+├── ROOT                             ├── ROOT
+│   ├── __FAVORITES__                │   ├── __SUBSCRIPTIONS__
+│   ├── __RECENTS__                  │   ├── __IN_PROGRESS__
+│   ├── __GENRES__                   │   ├── __CATEGORIES__
+│   │   ├── rock                     │   │   ├── technology
+│   │   ├── jazz                     │   │   ├── comedy
+│   │   └── ...                      │   │   └── ...
+│   └── (search results)             │   └── (search results)
+```
+
+**Différence critique** : Un podcast a des épisodes. Le browse tree doit avoir un niveau supplémentaire :
+```
+__SUBSCRIPTIONS__ → [Podcast A] → [Episode 1, Episode 2, ...]
+```
+Cela nécessite un `onLoadChildren()` à deux niveaux au lieu d'un seul.
+
+---
+
+### 17.8 Phase 8 — Chromecast (si applicable)
+
+**Fichiers à adapter** :
+
+1. **`public/cast-receiver.html`** — Adapter pour le type de contenu :
+   - Radio : flux infini, pas de barre de progression
+   - Podcast : fichier fini, barre de progression, seek
+   - Night : probablement pas de Cast
+
+2. **Cast App ID** — Enregistrer un nouveau receiver sur la [Google Cast Developer Console](https://cast.google.com/publish/)
+
+3. **Résolution de playlist** — Si le service source utilise des `.m3u`/`.pls`, réutiliser la logique `resolveStreamUrl()` de RadioSphere **telle quelle**. C'est un piège récurrent.
+
+---
+
+### 17.9 Phase 9 — Checklist de validation finale
+
+Avant de builder l'APK :
+
+- [ ] **Package unique** : `appId` dans `capacitor.config.ts` ≠ RadioSphere
+- [ ] **Arborescence Java** : tous les fichiers dans `com/fhm/podcastsphere/` (pas `radiosphere`)
+- [ ] **AndroidManifest.xml** : toutes les références de package mises à jour
+- [ ] **Intent actions** : actions de broadcast uniques par app
+- [ ] **Product IDs** : IDs de facturation Google Play uniques
+- [ ] **Cast App ID** : receiver enregistré séparément
+- [ ] **Icônes** : launcher icon, notification icon, station_placeholder tous remplacés
+- [ ] **Thème** : aucune couleur RadioSphere résiduelle
+- [ ] **network_security_config.xml** : copié si l'app utilise des flux HTTP
+- [ ] **Foreground Service** : type déclaré dans le Manifest si lecture audio
+- [ ] **NEARBY_WIFI_DEVICES** : permission déclarée si Cast activé
+- [ ] **Silent audio loop** : inclus dans PlayerContext si lecture background requise
+- [ ] **`npx cap sync android`** exécuté après chaque modification
+
+---
+
+### 17.10 Pièges récurrents — Mémo rapide
+
+| # | Piège | Conséquence si ignoré | Temps perdu estimé |
+|---|---|---|---|
+| 1 | Même `appId` que RadioSphere | Rejet Play Store ou écrasement de l'app existante | 2-4h |
+| 2 | Oublier de renommer les intent actions | Les notifications d'une app contrôlent l'autre | 1-2h |
+| 3 | Copier `index.html` sans changer le Cast App ID | Cast se connecte au receiver RadioSphere | 30min |
+| 4 | Garder les couleurs HSL de RadioSphere | App visuellement identique, confusion utilisateur | 1h |
+| 5 | Ne pas copier `network_security_config.xml` | Tous les flux HTTP bloqués silencieusement | 2-3h |
+| 6 | Oublier `FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK` | Crash sur Android 14+ au démarrage du service | 1-2h |
+| 7 | `registerPlugin()` appelé deux fois | Crash silencieux, plugin inaccessible | 1h |
+| 8 | SharedPreferences avec les mêmes clés | Données croisées entre apps si installées sur le même appareil | 2h |
+| 9 | Oublier le silent audio loop | Audio coupé après 30s-2min en background | 1-2h |
+| 10 | Ne pas adapter le browse tree AA | Crash ou arbre vide dans Android Auto | 2-3h |

@@ -111,6 +111,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private boolean triedProtocolFallback = false;
     private final ExecutorService streamResolverExecutor = Executors.newSingleThreadExecutor();
     private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
+    private BroadcastReceiver noisyReceiver;
+    private boolean noisyReceiverRegistered = false;
 
     private static class StationData {
         final String id;

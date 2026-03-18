@@ -680,54 +680,158 @@ dependencies {
 
 ---
 
-## Quick Reference: File Map
+## Detailed Project Structure & Component Reference
+
+### Root-Level Architecture
 
 ```
 src/
-├── App.tsx                          # Provider tree + routing
-├── index.css                        # Design tokens + global styles
-├── main.tsx                         # Entry point
-├── pages/
-│   ├── Index.tsx                    # Main tab container
-│   ├── HomePage.tsx                 # Home feed
-│   ├── SearchPage.tsx               # Search + country/genre filters
-│   ├── LibraryPage.tsx              # Favorites + recents
-│   ├── SettingsPage.tsx             # Settings panel
-│   ├── PremiumPage.tsx              # Premium upsell
-│   └── WelcomePage.tsx              # First-launch onboarding
-├── contexts/
-│   ├── PlayerContext.tsx            # Audio engine + Cast integration
-│   ├── FavoritesContext.tsx         # Favorites + recents (localStorage)
-│   ├── LanguageContext.tsx          # i18n
-│   ├── StreamBufferContext.tsx      # TimeBack Machine
-│   ├── SleepTimerContext.tsx        # Sleep timer
-│   └── PremiumContext.tsx           # Premium state + billing
-├── services/
-│   └── RadioService.ts             # radio-browser.info API client
-├── hooks/
-│   ├── useCast.ts                   # Chromecast hook (web + native)
-│   ├── useFavorites.ts              # Favorites operations
-│   └── useWeeklyDiscoveries.ts      # Weekly station suggestions
-├── plugins/
-│   ├── RadioAutoPlugin.ts           # Android Auto bridge
-│   └── BillingPlugin.ts             # Google Play Billing bridge
-├── components/
-│   ├── FullScreenPlayer.tsx         # Expanded player view
-│   ├── MiniPlayer.tsx               # Bottom mini player bar
-│   ├── TimebackMachine.tsx          # Time-shift UI
-│   └── CastButton.tsx              # Chromecast button
-└── i18n/
-    └── translations.ts             # All translation strings
+├── main.tsx                 # Entry point — renders App into #root
+├── App.tsx                  # Provider tree + React Router setup
+├── App.css                  # Minimal overrides (body, scrollbar hiding)
+├── index.css                # Design system tokens (HSL variables), animations, global styles
+├── vite-env.d.ts            # Vite type declarations
+│
+├── pages/                   # Top-level views (one per tab or route)
+├── components/              # Reusable UI components
+├── contexts/                # React Contexts (global state)
+├── hooks/                   # Custom hooks
+├── services/                # External API clients
+├── plugins/                 # Capacitor plugin bridges (TS side)
+├── i18n/                    # Translation strings
+├── types/                   # TypeScript interfaces
+├── utils/                   # Utility functions
+└── assets/                  # Static images (logos, genre artwork, placeholders)
 
-android-auto/
-├── RadioBrowserService.java        # MediaBrowserService + ExoPlayer
-├── RadioAutoPlugin.java            # Capacitor plugin (sync data)
-├── CastPlugin.java                 # Capacitor plugin (Chromecast)
-├── CastOptionsProvider.java        # Cast SDK config
-├── MediaToggleReceiver.java        # Notification play/pause broadcast
-├── network_security_config.xml     # Allow HTTP cleartext
-├── res/xml/automotive_app_desc.xml # Android Auto declaration
-└── README-SETUP.md                 # Native setup guide
+android-auto/                # Native Java files (copied into Android project by deploy script)
+archives/                    # Historical PowerShell deploy scripts
+docs/                        # Privacy policy, Cast receiver HTML
+```
+
+---
+
+### Pages (`src/pages/`)
+
+| File | Role | Notes |
+|------|------|-------|
+| **`Index.tsx`** | Main tab container | Gère la navigation par onglets (Home, Search, Library, Settings). C'est la seule route React Router (`/`). Contient le `MiniPlayer`, le `BottomNav`, et le dialogue de confirmation de sortie. |
+| **`HomePage.tsx`** | Feed principal | Affiche les genres (cartes illustrées), les tendances, et les découvertes hebdomadaires. Utilise `ScrollableRow` pour le défilement horizontal. |
+| **`SearchPage.tsx`** | Recherche | Barre de recherche + filtres par pays et par genre. Résultats via `RadioService`. |
+| **`LibraryPage.tsx`** | Bibliothèque | Onglets Favoris / Récents. Liste des stations sauvegardées avec mode compact. |
+| **`SettingsPage.tsx`** | Paramètres | Langue, volume, guide utilisateur, réinitialisation des données, version de l'app. |
+| **`PremiumPage.tsx`** | Upsell Premium | Présentation des fonctionnalités premium (Sleep Timer, TimeBack Machine) + bouton d'achat via `BillingPlugin`. |
+| **`WelcomePage.tsx`** | Onboarding | Écran de bienvenue au premier lancement. Demande les permissions (notifications, localisation Cast). Affiché une seule fois (flag `localStorage`). |
+| **`NotFound.tsx`** | 404 | Page de fallback (rarement atteinte car route unique). |
+
+---
+
+### Components (`src/components/`)
+
+#### Lecteur Audio
+
+| Composant | Rôle | Détails techniques |
+|-----------|------|--------------------|
+| **`FullScreenPlayer.tsx`** | Lecteur plein écran | Affiché en overlay (`Sheet` Radix). Badge LIVE centré avec glow dynamique (vert en lecture, rouge à l'arrêt). Artwork réduit de 25% pour aérer. Le titre utilise un `ResizeObserver` pour déclencher un défilement marquee si le texte déborde. Contrôles : play/pause, favori, volume slider, Cast, Sleep Timer, TimeBack Machine. |
+| **`MiniPlayer.tsx`** | Barre de lecture compacte | Fixé en bas, au-dessus du `BottomNav`. Affiche artwork miniature + nom de station + bouton play/pause + visualiseur. Clic → ouvre le `FullScreenPlayer`. Visible uniquement si `currentStation !== null`. |
+| **`AudioVisualizer.tsx`** | Barres animées | Barres verticales avec animations CSS staggerées (durées et délais différents par barre). 3 tailles : `small` (4 barres, 16px), `medium` (5 barres, 24px), `large` (9 barres, 40px). Affiché uniquement quand `isPlaying === true`. |
+| **`CastButton.tsx`** | Bouton Chromecast | 3 modes d'affichage : `launcher` (élément `<google-cast-launcher>` du Cast SDK web), `native` (bouton custom pour Capacitor APK), `fallback` (icône grisée + tooltip pour navigateurs non-Chrome). Injecte du CSS dans le Shadow DOM du `<google-cast-launcher>`. |
+| **`TimebackMachine.tsx`** | Interface time-shift | Contrôles de seek-back (30s, 1min, 2min, 5min), indicateur Live/Time-shifted, bouton enregistrement avec animation cassette. Utilise `StreamBufferContext`. |
+| **`CassetteAnimation.tsx`** | Animation cassette | SVG animé d'une cassette avec bobines qui tournent (`isSpinning`), point rouge clignotant en enregistrement (`isRecording`). Affiche le logo de la station sur la cassette. Deux tailles : `small` et `large`. |
+| **`SleepTimerIndicator.tsx`** | Badge Sleep Timer | Pastille flottante en haut à droite avec icône lune pulsante + compte à rebours. Bouton ✕ pour annuler. Visible uniquement si le timer est actif. |
+
+#### Navigation & Layout
+
+| Composant | Rôle | Détails techniques |
+|-----------|------|--------------------|
+| **`BottomNav.tsx`** | Barre de navigation bas | 4 onglets (Home, Search, Library, Settings) avec icônes Lucide. L'onglet actif a un indicateur visuel (couleur primary). Émet `onTabChange(tabId)` vers `Index.tsx`. |
+| **`NavLink.tsx`** | Lien de navigation | Wrapper autour de `react-router-dom`'s `NavLink` avec support `activeClassName`. Utilisé en interne (pas dans la nav principale qui est tab-based). |
+| **`ScrollableRow.tsx`** | Ligne défilante horizontale | Conteneur avec détection de scroll (flèches gauche/droite visibles si contenu déborde). Utilisé pour les rangées de genres et de stations sur la HomePage. |
+
+#### Stations & Contenu
+
+| Composant | Rôle | Détails techniques |
+|-----------|------|--------------------|
+| **`StationCard.tsx`** | Carte de station | Deux modes : **normal** (carte carrée avec artwork, nom, pays, bouton favori) et **compact** (ligne horizontale avec artwork miniature). La carte active a un border `primary` et affiche l'`AudioVisualizer` au lieu du bouton play. |
+| **`SmartArtwork.tsx`** | Image de station | Composant image avec fallback automatique vers `station-placeholder.png` si l'URL de logo est invalide ou en erreur. Gère le `onError` de l'`<img>`. |
+| **`GenreAnimations.tsx`** | Map des images de genres | Export d'un objet `genreImageMap` associant chaque genre (rock, jazz, electronic, etc.) à son image importée depuis `src/assets/genres/`. 24 genres couverts. |
+
+#### Modales & Dialogues
+
+| Composant | Rôle | Détails techniques |
+|-----------|------|--------------------|
+| **`UserGuideModal.tsx`** | Mode d'emploi | Dialogue accordéon avec sections : Home, Search, Favoris, Settings, Permissions, Sleep Timer, Recorder, Android Auto, Cast. Inclut un bouton "Relancer l'écran d'accueil" et "Réinitialiser les permissions". Sections premium marquées avec badge 👑. |
+| **`ExitConfirmDialog.tsx`** | Confirmation de sortie | `AlertDialog` Radix demandant confirmation avant de quitter l'app via `Capacitor App.exitApp()`. Déclenché par le bouton retour Android. |
+| **`TesterThankYouModal.tsx`** | Remerciement testeurs | Dialogue affiché pour les beta testeurs avec lien `mailto:` pour demander un code premium gratuit. |
+| **`RadioSphereLogo.tsx`** | Logo SVG | Composant SVG inline du logo RadioSphere (sphère avec gradient + ondes radio). Utilise les CSS variables `--primary` pour s'adapter au thème. Paramètre `size` configurable. |
+
+---
+
+### Contexts (`src/contexts/`)
+
+| Context | Provider | Rôle | State clé |
+|---------|----------|------|-----------|
+| **`PlayerContext`** | `PlayerProvider` | Moteur audio global | `currentStation`, `isPlaying`, `isBuffering`, `volume`, `isFullScreen` + intégration Cast complète |
+| **`FavoritesContext`** | `FavoritesProvider` | Favoris & récents | `favorites[]`, `recents[]` + sync vers SharedPreferences Android via `RadioAutoPlugin` |
+| **`LanguageContext`** | `LanguageProvider` | Internationalisation | `language`, `t()` function, 5 langues (FR/EN/ES/DE/JA) |
+| **`StreamBufferContext`** | `StreamBufferProvider` | TimeBack Machine | `chunks[]`, `isBufferAvailable`, `isRecording`, `seekBack()`, `startRecording()` |
+| **`SleepTimerContext`** | `SleepTimerProvider` | Sleep Timer | `isActive`, `remainingSeconds`, `startTimer()`, `cancelTimer()` |
+| **`PremiumContext`** | `PremiumProvider` | Statut Premium | `isPremium`, `purchasePremium()`, `restorePurchases()` |
+
+---
+
+### Hooks (`src/hooks/`)
+
+| Hook | Rôle |
+|------|------|
+| **`useCast.ts`** | Gestion Chromecast complète (dual-path web/native). Retourne `isCasting`, `startCast()`, `stopCast()`, `loadMedia()`, `castUiMode`, `castInitState`. |
+| **`useFavorites.ts`** | Opérations favorites (toggle, check). Wrapper autour de `FavoritesContext`. |
+| **`useWeeklyDiscoveries.ts`** | Suggestions hebdomadaires basées sur les genres favoris. Cache localStorage avec TTL 7 jours. |
+| **`useBackButton.ts`** | Gestion du bouton retour Android (Capacitor `App.addListener('backButton')`). |
+| **`use-mobile.tsx`** | Détection viewport mobile via `matchMedia('(max-width: 768px)')`. |
+| **`use-toast.ts`** | Hook toast (Radix Toast). |
+
+---
+
+### Services, Plugins & Utils
+
+| Fichier | Rôle |
+|---------|------|
+| **`services/RadioService.ts`** | Client API radio-browser.info. Système de miroirs, rotation, blacklisting, timeout 5s, validation JSON. |
+| **`plugins/RadioAutoPlugin.ts`** | Bridge Capacitor → `RadioAutoPlugin.java`. Sync favoris/récents/playback vers SharedPreferences. |
+| **`plugins/BillingPlugin.ts`** | Bridge Capacitor → Billing Java. `purchasePremium()`, `queryPurchases()`, `restorePurchases()`. |
+| **`utils/permissions.ts`** | `requestAllPermissions()` — demande notifications + localisation (Cast) via Capacitor plugins. |
+| **`i18n/translations.ts`** | Objet `translations` avec toutes les clés pour 5 langues. |
+| **`types/radio.ts`** | Interface `RadioStation` (id, name, streamUrl, logo, country, tags, etc.). |
+
+---
+
+### Native Files (`android-auto/`)
+
+| Fichier | Rôle | Lignes |
+|---------|------|--------|
+| **`RadioBrowserService.java`** | MediaBrowserServiceCompat + ExoPlayer. Browse tree (Top/Favoris/Récents), voice search, résolution URL, protocol fallback, notification MediaStyle. Service dual-mode : Android Auto + miroir WebView. | ~1120 |
+| **`RadioAutoPlugin.java`** | Plugin Capacitor natif. Reçoit favoris/récents/état de lecture du WebView, stocke dans SharedPreferences, notifie le service. Singleton statique pour le bridge notification → JS. | ~150 |
+| **`CastPlugin.java`** | Plugin Capacitor natif. Initialise Cast SDK, gère permissions (NEARBY_WIFI_DEVICES), session listener, MediaRouter callback, résolution de flux avant envoi au Cast, détection MIME. | ~540 |
+| **`CastOptionsProvider.java`** | Configuration Cast SDK. Retourne `DEFAULT_MEDIA_RECEIVER_APPLICATION_ID`. Requis par le manifest. | ~26 |
+| **`MediaToggleReceiver.java`** | BroadcastReceiver pour le bouton play/pause de la notification. Route le signal vers `RadioAutoPlugin.notifyToggleFromNotification()` → event JS. | ~32 |
+| **`network_security_config.xml`** | Autorise le trafic HTTP cleartext (requis pour les flux radio non-HTTPS). | ~8 |
+| **`AndroidManifest-snippet.xml`** | Snippet à fusionner dans le manifest : permissions, services, receivers, meta-data. | ~90 |
+| **`res/xml/automotive_app_desc.xml`** | Déclaration Android Auto (media app capability). | ~3 |
+| **`res/drawable/station_placeholder.jpg`** | Image fallback pour les stations sans logo sur Android Auto. | — |
+
+---
+
+### Assets (`src/assets/`)
+
+```
+assets/
+├── genres/                      # 24 images de genres (512x512 PNG)
+│   ├── rock.png, jazz.png, electronic.png, ...
+│   └── 60s.png, 70s.png, 80s.png, 90s.png
+├── new-radio-logo.png           # Logo principal de l'app
+├── radio-sphere-logo.png        # Logo alternatif
+├── station-placeholder.png      # Placeholder pour stations sans artwork
+└── tbm-logo.png                 # Logo TimeBack Machine
 ```
 
 ---

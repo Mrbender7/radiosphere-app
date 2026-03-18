@@ -1497,3 +1497,72 @@ function isCapacitorAndroid(): boolean {
 13. **Double forceResetPlayerForSwitch() on station change** — prevents ghost callbacks from old stream
 14. **playbackRequestSeq pattern** — ignore stale async results when user switches stations rapidly
 15. **pausedAtRef guard (2-3s)** — prevents keepAlive/stalled handlers from overriding intentional pause
+
+---
+
+## Alphabetical Error & Keyword Index
+
+> Recherche rapide par mot-clé. Chaque entrée pointe vers la section concernée.
+
+| Mot-clé | Problème | Section |
+|---------|----------|---------|
+| **AbortController** | Timeout 5s sur les requêtes radio-browser.info | §4 Radio Data Source |
+| **ACCESS_FINE_LOCATION** | Requis en combinaison avec NEARBY_WIFI_DEVICES pour Cast sur Android 13+ | §15.4 Chromecast — Découverte |
+| **ACTION_SKIP_TO_NEXT** | Masqué côté JS (MediaSession null handler) mais actif côté service natif | §15.3 Contrôles physiques |
+| **AudioFocus** | Reprise automatique après appel téléphonique, conflit focus Bluetooth/FM | §15.1 Sync états, §15.3 Contrôles |
+| **audio/* (MIME)** | MIME générique rejeté par certains récepteurs Cast | §9 Chromecast, §15.5 Playlists Cast |
+| **background audio** | Audio coupé après ~30s en arrière-plan sur Android WebView | §5 Audio Engine, §15.7 Background |
+| **blob URL** | Heartbeat/error handler déclenchés par les URLs blob (TimeBack Machine) | §5 Audio Engine, §11 TimeBack |
+| **BroadcastReceiver** | Notification toggle ne fonctionne pas (listener non enregistré) | §15.6 Bridge Capacitor |
+| **buffering timeout** | Stream bloqué en buffering indéfiniment | §15.9 Streams, §8 Android Auto |
+| **Cast SDK race condition** | `window.cast` undefined au mount React | §9 Chromecast, §15.4 Découverte |
+| **castSdkReady** | Event DOM custom pour signaler la disponibilité du Cast SDK | §9 Chromecast |
+| **clearMediaItems()** | Nécessaire en plus de `stop()` pour éviter les ghost callbacks | §15.1 Sync états |
+| **cleartext HTTP** | Trafic HTTP bloqué par défaut sur Android 9+ | §13 Network Security |
+| **Cloudflare wall** | Miroir radio-browser retourne du HTML au lieu de JSON | §4 Radio Data Source |
+| **CORS** | Fetch streaming échoue sur certains serveurs radio (TimeBack Machine) | §11 TimeBack Machine |
+| **DEFAULT_MEDIA_RECEIVER** | App ID Cast `CC1AD845` pour tests universels | §9 Chromecast |
+| **detectMimeType()** | Détection du type audio par extension URL (.aac, .ogg, .mp3) | §9 Chromecast, §15.5 Cast |
+| **ducking** | Volume réduit à 0.2 pendant perte transitoire d'AudioFocus | §8 Android Auto |
+| **ExoPlayer** | Lecteur natif pour Android Auto (indépendant de la WebView) | §8 Android Auto |
+| **FLAG_BROWSABLE** | Éléments de dossier sans icône pour éviter les images brisées | §15.2 Affichage dynamique |
+| **followRedirects()** | Suivi manuel de 5 redirections HTTP avec User-Agent custom | §8, §9, §15.9 |
+| **FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK** | Obligatoire Android 14+ (API 34), crash sans le flag | §15.3 Foreground service |
+| **forceResetPlayerForSwitch()** | Double appel nécessaire pour éviter les callbacks fantômes | §15.1 Sync états |
+| **globalAudio** | Instance Audio créée hors React (module-level), survit aux re-renders | §5 Audio Engine |
+| **google-cast-launcher** | Custom element du Cast SDK web, injection CSS via Shadow DOM | CastButton.tsx |
+| **heartbeat watchdog** | Intervalle 10s vérifiant si le stream est mort | §5 Audio Engine |
+| **HTTPS forcing** | Cause #1 d'échec de lecture (~30% stations cassées en v2.5.3) | §13 Network Security, §15.9 |
+| **isCapacitorAndroid()** | Garde empêchant les appels natifs en browser (comportement voulu) | §7 Capacitor, §15.10 |
+| **isPlayingRef** | DOIT être mis à jour de façon synchrone (pas dans useEffect) | §15.6 Bridge Capacitor |
+| **keepAlive** | Handler visibilitychange avec délai 500ms et garde pausedAtRef 2s | §5 Audio Engine, §15.7 |
+| **m3u / pls** | Playlists non parsées → buffering infini sur Cast/ExoPlayer | §8, §9, §15.5, §15.9 |
+| **MediaBrowserServiceCompat** | Service Android Auto (browse tree + ExoPlayer) | §8 Android Auto |
+| **MediaMetadata** | Ordre strict : setMetadata() AVANT updatePlaybackState() | §15.2 Affichage dynamique |
+| **mediaSession.playbackState** | Doit être mis à jour dans TOUS les handlers (play, pause, stop) | §15.8 Notifications |
+| **MediaSession disappears** | GC de la WebView nettoie les handlers après background prolongé | §15.6 Bridge Capacitor |
+| **MediaStyle notification** | Layout non personnalisable (pas de marquee, boutons sous le contenu) | §15.8 Notifications |
+| **mediaToggle event** | Signal Capacitor du BroadcastReceiver vers PlayerContext JS | §15.6 Bridge Capacitor |
+| **mirror blacklisting** | Miroir radio-browser blacklisté 60s après échec | §4 Radio Data Source |
+| **NEARBY_WIFI_DEVICES** | Permission Android 13+ obligatoire pour scan mDNS/Cast | §9, §15.4 Chromecast |
+| **network_security_config.xml** | Autorise trafic cleartext HTTP pour flux radio | §13 Network Security |
+| **notifyChildrenChanged()** | Rafraîchit le browse tree Android Auto en temps réel | §8 Android Auto |
+| **notifyNativePlaybackState()** | Envoie l'état de lecture du JS vers le service natif | §7, §15.6 |
+| **onIsPlayingChanged** | Callback ExoPlayer parfois seul à déclencher l'UI du véhicule | §15.1 Sync états |
+| **pausedAtRef** | Garde temporel (2-3s) contre les reprises non sollicitées | §5, §15.1, §15.6 |
+| **PendingIntent** | Bouton notification pointe vers un BroadcastReceiver | §15.6, §15.8 |
+| **playbackRequestSeq** | Identifiant de séquence pour ignorer les résolutions de flux obsolètes | §15.1 Sync états |
+| **protocol fallback** | Bascule HTTP ↔ HTTPS après 8s de buffering | §8, §15.9 Streams |
+| **registerPlugin() double** | Crash silencieux si appelé deux fois → utiliser singleton lazy | §15.10 Capacitor |
+| **requestAudioFocus()** | DOIT être appelé APRÈS startForeground() sur Android 14+ | §15.3 Foreground |
+| **resolveStreamUrl()** | Résolution en 4 étapes : redirections → HEAD → parse playlist → fallback | §8, §9, §15.9 |
+| **retryTimerRef** | Timer de retry (stalled/ended) nettoyé sur chaque pause volontaire | §5 Audio Engine |
+| **SharedPreferences** | Pont de données WebView → service natif (favoris, récents, état) | §8 Android Auto |
+| **silent audio loop** | WAV base64 en boucle à 1% volume, maintient le process Android vivant | §5, §15.7 Background |
+| **startForeground()** | Doit inclure FOREGROUND_SERVICE_TYPE sur API 34+ | §15.3 Foreground |
+| **station_placeholder** | Image fallback obligatoire dans `res/drawable/` pour Android Auto | §15.2 Affichage |
+| **Unicode escapes** | `\u00e9` pour é, `\u00e8` pour è — évite les carrés □ sur écrans véhicule | §15.2 Affichage dynamique |
+| **Unknown Sources** | Paramètre développeur Android Auto requis pour APK sideloadés | §15.3 Contrôles, §8 Android Auto |
+| **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
+| **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
+| **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

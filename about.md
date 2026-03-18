@@ -22,6 +22,8 @@
 12. [Sleep Timer](#12-sleep-timer)
 13. [Network Security](#13-network-security)
 14. [Deployment](#14-deployment)
+15. [Project Structure & Component Reference](#detailed-project-structure--component-reference)
+16. [Troubleshooting & Known Native Issues](#15-troubleshooting--known-native-issues-the-gotchas)
 
 ---
 

@@ -24,15 +24,14 @@ function verifyPassword(input: string): boolean {
 
 export function PremiumProvider({ children }: { children: ReactNode }) {
   const [isPremium, setIsPremium] = useState(() => {
-    // On native, start false and let queryPurchases determine the real status
     if (isNative) return false;
-    // On web, check localStorage (debug mode)
     try {
       const stored = localStorage.getItem("radiosphere_premium");
       return stored === PREMIUM_HASH;
     } catch { return false; }
   });
   const [isLoading, setIsLoading] = useState(isNative);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // On mount (native only), check real purchase status
   useEffect(() => {

@@ -4,6 +4,8 @@ import BillingPlugin from "@/plugins/BillingPlugin";
 import { toast } from "@/hooks/use-toast";
 import { PurchaseSuccessModal } from "@/components/PurchaseSuccessModal";
 
+const PREMIUM_HASH = "a3f2b8c1d4e5";
+
 interface PremiumContextType {
   isPremium: boolean;
   isLoading: boolean;

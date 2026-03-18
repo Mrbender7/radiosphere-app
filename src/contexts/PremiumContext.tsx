@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 import { Capacitor } from "@capacitor/core";
 import BillingPlugin from "@/plugins/BillingPlugin";
 import { toast } from "@/hooks/use-toast";
+import { PurchaseSuccessModal } from "@/components/PurchaseSuccessModal";
 
 const PREMIUM_HASH = "a3f2b8c1d4e5";
 
@@ -25,15 +26,14 @@ function verifyPassword(input: string): boolean {
 
 export function PremiumProvider({ children }: { children: ReactNode }) {
   const [isPremium, setIsPremium] = useState(() => {
-    // On native, start false and let queryPurchases determine the real status
     if (isNative) return false;
-    // On web, check localStorage (debug mode)
     try {
       const stored = localStorage.getItem("radiosphere_premium");
       return stored === PREMIUM_HASH;
     } catch { return false; }
   });
   const [isLoading, setIsLoading] = useState(isNative);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // On mount (native only), check real purchase status
   useEffect(() => {
@@ -60,6 +60,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         if (purchased) {
           setIsPremium(true);
           try { localStorage.setItem("radiosphere_premium", PREMIUM_HASH); } catch {}
+          setShowSuccessModal(true);
         }
       } catch (err) {
         console.error("BillingPlugin.purchasePremium error:", err);
@@ -69,6 +70,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       // Web fallback: toggle for testing
       setIsPremium(true);
       try { localStorage.setItem("radiosphere_premium", PREMIUM_HASH); } catch {}
+      setShowSuccessModal(true);
     }
   }, []);
 
@@ -113,6 +115,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   return (
     <PremiumContext.Provider value={{ isPremium, isLoading, purchasePremium, restorePurchases, unlockWithPassword, lockPremium }}>
       {children}
+      <PurchaseSuccessModal open={showSuccessModal} onOpenChange={setShowSuccessModal} />
     </PremiumContext.Provider>
   );
 }

@@ -440,6 +440,14 @@ public class RadioAutoPlugin extends Plugin {
 
     public void notifyToggleFromNotification() { notifyListeners("mediaToggle", new com.getcapacitor.JSObject()); }
 
+    /**
+     * v2.5.3: Called by RadioBrowserService to emit events to JS from outside the plugin.
+     * Needed because notifyListeners is protected.
+     */
+    public void notifyListenersExternal(String eventName, com.getcapacitor.JSObject data) {
+        notifyListeners(eventName, data);
+    }
+
     @PluginMethod
     public void stopService(PluginCall call) {
         Context ctx = getContext();
@@ -700,8 +708,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioManager;
@@ -796,7 +806,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         StationData(String id, String name, String streamUrl, String logo, String country, String tags) {
             this.id = id; this.name = name; this.streamUrl = streamUrl;
             this.logo = logo; this.country = country; this.tags = tags;
-        }
+    }
+    private BroadcastReceiver noisyReceiver;
+    private boolean noisyReceiverRegistered = false;
     }
 
     public static void updateFavorites(String json) { if (activeInstance != null) activeInstance.notifyChildrenChanged(FAVORITES_ID); }
@@ -888,6 +900,23 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setActive(true);
         setSessionToken(mediaSession.getSessionToken());
         updatePlaybackState(PlaybackStateCompat.STATE_NONE);
+
+        // v2.5.3: Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect -> silence)
+        noisyReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+                    Log.d(TAG, "AUDIO_BECOMING_NOISY: vehicle/BT disconnected, pausing ExoPlayer");
+                    player.pause();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                    if (currentStation != null) updateMirrorNotification(currentStation.name, false, cachedMirrorArtwork);
+                    notifyJsVehicleDisconnected();
+                }
+            }
+        };
+        IntentFilter noisyFilter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        registerReceiver(noisyReceiver, noisyFilter);
+        noisyReceiverRegistered = true;
     }
 
     @Override
@@ -973,9 +1002,35 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         } catch (Exception e) { return null; }
     }
 
+    /**
+     * v2.5.3: Notify JS/React layer that vehicle audio route disconnected.
+     * Sends current station metadata + isPlaying:false so React can sync state.
+     */
+    private void notifyJsVehicleDisconnected() {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) { Log.w(TAG, "notifyJsVehicleDisconnected: no active plugin instance"); return; }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        if (currentStation != null) {
+            data.put("stationId", currentStation.id);
+            data.put("name", currentStation.name);
+            data.put("logo", currentStation.logo != null ? currentStation.logo : "");
+            data.put("streamUrl", currentStation.streamUrl);
+            data.put("tags", currentStation.tags != null ? currentStation.tags : "");
+            data.put("country", currentStation.country != null ? currentStation.country : "");
+        }
+        data.put("isPlaying", false);
+        plugin.notifyListenersExternal("vehicleDisconnected", data);
+        Log.d(TAG, "vehicleDisconnected event sent to JS");
+    }
+
     @Override
     public void onDestroy() {
-        activeInstance = null; cancelBufferingTimeout(); playbackRequestSeq.incrementAndGet(); streamResolverExecutor.shutdownNow(); handler.removeCallbacksAndMessages(null);
+        activeInstance = null;
+        if (noisyReceiverRegistered && noisyReceiver != null) {
+            try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+            noisyReceiverRegistered = false;
+        }
+        cancelBufferingTimeout(); playbackRequestSeq.incrementAndGet(); streamResolverExecutor.shutdownNow(); handler.removeCallbacksAndMessages(null);
         abandonAudioFocus();
         if (foregroundStarted) { stopForeground(true); foregroundStarted = false; }
         player.release(); mediaSession.release();

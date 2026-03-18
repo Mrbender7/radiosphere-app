@@ -1498,6 +1498,59 @@ function isCapacitorAndroid(): boolean {
 13. **Double forceResetPlayerForSwitch() on station change** — prevents ghost callbacks from old stream
 14. **playbackRequestSeq pattern** — ignore stale async results when user switches stations rapidly
 15. **pausedAtRef guard (2-3s)** — prevents keepAlive/stalled handlers from overriding intentional pause
+16. **AUDIO_BECOMING_NOISY + vehicleDisconnected** — forces total silence on vehicle disconnect, syncs station to React
+
+---
+
+### 15.11 Désynchronisation d'état à la déconnexion du véhicule (v2.5.3)
+
+#### Problème : Coupure moteur → le téléphone continue de jouer l'ancienne station dans la poche
+**Cause** : Lorsque la voiture se déconnecte (Bluetooth/USB), Android émet `ACTION_AUDIO_BECOMING_NOISY`. Sans interception, le flux ExoPlayer natif s'arrête mais la WebView React conserve son ancien état (`isPlaying: true` + ancienne station). Le `keepAlive` handler (visibilitychange) ou le heartbeat relancent alors l'audio HTML5 avec la station qui était active *avant* la connexion Android Auto.
+
+**Solution** — 3 couches synchronisées :
+
+**1. Native — BroadcastReceiver dans RadioBrowserService.onCreate()** :
+```java
+noisyReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+            player.pause();
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            updateMirrorNotification(currentStation.name, false, cachedMirrorArtwork);
+            notifyJsVehicleDisconnected(); // → event Capacitor
+        }
+    }
+};
+registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+```
+
+**2. Plugin bridge — RadioAutoPlugin.notifyListenersExternal()** :
+```java
+// Méthode publique car notifyListeners() est protected dans Capacitor Plugin
+public void notifyListenersExternal(String eventName, JSObject data) {
+    notifyListeners(eventName, data);
+}
+```
+
+**3. React — PlayerContext écoute `vehicleDisconnected`** :
+```typescript
+RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
+  audio.pause();           // Force HTML5 pause
+  stopSilentLoop();        // Arrête le WAV anti-kill
+  isPlayingRef.current = false;
+  pausedAtRef.current = Date.now(); // Bloque keepAlive/heartbeat
+
+  if (data?.stationId) {
+    // Sync la station venue de la voiture dans le state React
+    setState(s => ({ ...s, currentStation: syncedStation, isPlaying: false }));
+  }
+});
+```
+
+**Résultat** : Coupure moteur = silence total + interface React à jour avec la dernière station écoutée dans la voiture.
+
+**Piège associé** : Ne pas oublier `unregisterReceiver()` dans `onDestroy()`, sinon fuite de receiver et crash potentiel.
 
 ---
 
@@ -1511,6 +1564,7 @@ function isCapacitorAndroid(): boolean {
 | **ACCESS_FINE_LOCATION** | Requis en combinaison avec NEARBY_WIFI_DEVICES pour Cast sur Android 13+ | §15.4 Chromecast — Découverte |
 | **ACTION_SKIP_TO_NEXT** | Masqué côté JS (MediaSession null handler) mais actif côté service natif | §15.3 Contrôles physiques |
 | **AudioFocus** | Reprise automatique après appel téléphonique, conflit focus Bluetooth/FM | §15.1 Sync états, §15.3 Contrôles |
+| **AUDIO_BECOMING_NOISY** | Déconnexion BT/USB véhicule → doit forcer pause ExoPlayer + notifier JS | §15.11 Déconnexion véhicule |
 | **audio/* (MIME)** | MIME générique rejeté par certains récepteurs Cast | §9 Chromecast, §15.5 Playlists Cast |
 | **background audio** | Audio coupé après ~30s en arrière-plan sur Android WebView | §5 Audio Engine, §15.7 Background |
 | **blob URL** | Heartbeat/error handler déclenchés par les URLs blob (TimeBack Machine) | §5 Audio Engine, §11 TimeBack |
@@ -1548,6 +1602,8 @@ function isCapacitorAndroid(): boolean {
 | **NEARBY_WIFI_DEVICES** | Permission Android 13+ obligatoire pour scan mDNS/Cast | §9, §15.4 Chromecast |
 | **network_security_config.xml** | Autorise trafic cleartext HTTP pour flux radio | §13 Network Security |
 | **notifyChildrenChanged()** | Rafraîchit le browse tree Android Auto en temps réel | §8 Android Auto |
+| **notifyJsVehicleDisconnected()** | Envoie event `vehicleDisconnected` au JS lors de la déconnexion BT/USB | §15.11 Déconnexion véhicule |
+| **notifyListenersExternal()** | Wrapper public pour `notifyListeners()` (protected dans Capacitor Plugin) | §15.11 Déconnexion véhicule |
 | **notifyNativePlaybackState()** | Envoie l'état de lecture du JS vers le service natif | §7, §15.6 |
 | **onIsPlayingChanged** | Callback ExoPlayer parfois seul à déclencher l'UI du véhicule | §15.1 Sync états |
 | **pausedAtRef** | Garde temporel (2-3s) contre les reprises non sollicitées | §5, §15.1, §15.6 |
@@ -1564,6 +1620,7 @@ function isCapacitorAndroid(): boolean {
 | **station_placeholder** | Image fallback obligatoire dans `res/drawable/` pour Android Auto | §15.2 Affichage |
 | **Unicode escapes** | `\u00e9` pour é, `\u00e8` pour è — évite les carrés □ sur écrans véhicule | §15.2 Affichage dynamique |
 | **Unknown Sources** | Paramètre développeur Android Auto requis pour APK sideloadés | §15.3 Contrôles, §8 Android Auto |
+| **vehicleDisconnected** | Event Capacitor émis à la déconnexion BT/USB → force silence total dans React | §15.11 Déconnexion véhicule |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

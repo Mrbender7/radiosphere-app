@@ -1498,6 +1498,59 @@ function isCapacitorAndroid(): boolean {
 13. **Double forceResetPlayerForSwitch() on station change** — prevents ghost callbacks from old stream
 14. **playbackRequestSeq pattern** — ignore stale async results when user switches stations rapidly
 15. **pausedAtRef guard (2-3s)** — prevents keepAlive/stalled handlers from overriding intentional pause
+16. **AUDIO_BECOMING_NOISY + vehicleDisconnected** — forces total silence on vehicle disconnect, syncs station to React
+
+---
+
+### 15.11 Désynchronisation d'état à la déconnexion du véhicule (v2.5.3)
+
+#### Problème : Coupure moteur → le téléphone continue de jouer l'ancienne station dans la poche
+**Cause** : Lorsque la voiture se déconnecte (Bluetooth/USB), Android émet `ACTION_AUDIO_BECOMING_NOISY`. Sans interception, le flux ExoPlayer natif s'arrête mais la WebView React conserve son ancien état (`isPlaying: true` + ancienne station). Le `keepAlive` handler (visibilitychange) ou le heartbeat relancent alors l'audio HTML5 avec la station qui était active *avant* la connexion Android Auto.
+
+**Solution** — 3 couches synchronisées :
+
+**1. Native — BroadcastReceiver dans RadioBrowserService.onCreate()** :
+```java
+noisyReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+            player.pause();
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            updateMirrorNotification(currentStation.name, false, cachedMirrorArtwork);
+            notifyJsVehicleDisconnected(); // → event Capacitor
+        }
+    }
+};
+registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+```
+
+**2. Plugin bridge — RadioAutoPlugin.notifyListenersExternal()** :
+```java
+// Méthode publique car notifyListeners() est protected dans Capacitor Plugin
+public void notifyListenersExternal(String eventName, JSObject data) {
+    notifyListeners(eventName, data);
+}
+```
+
+**3. React — PlayerContext écoute `vehicleDisconnected`** :
+```typescript
+RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
+  audio.pause();           // Force HTML5 pause
+  stopSilentLoop();        // Arrête le WAV anti-kill
+  isPlayingRef.current = false;
+  pausedAtRef.current = Date.now(); // Bloque keepAlive/heartbeat
+
+  if (data?.stationId) {
+    // Sync la station venue de la voiture dans le state React
+    setState(s => ({ ...s, currentStation: syncedStation, isPlaying: false }));
+  }
+});
+```
+
+**Résultat** : Coupure moteur = silence total + interface React à jour avec la dernière station écoutée dans la voiture.
+
+**Piège associé** : Ne pas oublier `unregisterReceiver()` dans `onDestroy()`, sinon fuite de receiver et crash potentiel.
 
 ---
 

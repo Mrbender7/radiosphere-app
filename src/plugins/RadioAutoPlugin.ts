@@ -9,6 +9,16 @@ import { RadioStation } from '@/types/radio';
  * v1.1.3: Added stopService() for clean service termination.
  */
 
+export interface VehicleDisconnectedEvent {
+  stationId?: string;
+  name?: string;
+  logo?: string;
+  streamUrl?: string;
+  tags?: string;
+  country?: string;
+  isPlaying: boolean;
+}
+
 export interface RadioAutoPluginInterface {
   syncFavorites(options: { stations: string }): Promise<void>;
   syncRecents(options: { stations: string }): Promise<void>;
@@ -24,6 +34,7 @@ export interface RadioAutoPluginInterface {
     country: string;
   }): Promise<void>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
+  addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
 }
 
 export const RadioAutoPlugin = registerPlugin<RadioAutoPluginInterface>('RadioAutoPlugin');

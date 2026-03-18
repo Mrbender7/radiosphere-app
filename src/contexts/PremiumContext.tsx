@@ -2,8 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 import { Capacitor } from "@capacitor/core";
 import BillingPlugin from "@/plugins/BillingPlugin";
 import { toast } from "@/hooks/use-toast";
-
-const PREMIUM_HASH = "a3f2b8c1d4e5";
+import { PurchaseSuccessModal } from "@/components/PurchaseSuccessModal";
 
 interface PremiumContextType {
   isPremium: boolean;

@@ -1564,6 +1564,7 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **ACCESS_FINE_LOCATION** | Requis en combinaison avec NEARBY_WIFI_DEVICES pour Cast sur Android 13+ | §15.4 Chromecast — Découverte |
 | **ACTION_SKIP_TO_NEXT** | Masqué côté JS (MediaSession null handler) mais actif côté service natif | §15.3 Contrôles physiques |
 | **AudioFocus** | Reprise automatique après appel téléphonique, conflit focus Bluetooth/FM | §15.1 Sync états, §15.3 Contrôles |
+| **AUDIO_BECOMING_NOISY** | Déconnexion BT/USB véhicule → doit forcer pause ExoPlayer + notifier JS | §15.11 Déconnexion véhicule |
 | **audio/* (MIME)** | MIME générique rejeté par certains récepteurs Cast | §9 Chromecast, §15.5 Playlists Cast |
 | **background audio** | Audio coupé après ~30s en arrière-plan sur Android WebView | §5 Audio Engine, §15.7 Background |
 | **blob URL** | Heartbeat/error handler déclenchés par les URLs blob (TimeBack Machine) | §5 Audio Engine, §11 TimeBack |

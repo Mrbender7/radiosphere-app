@@ -558,7 +558,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     public void load() {
         billingClient = BillingClient.newBuilder(getContext())
             .setListener(this)
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build();
     }
 

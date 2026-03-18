@@ -45,6 +45,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 
 /**
  * RadioBrowserService - Unified media service for RadioSphere.
@@ -52,7 +54,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Handles BOTH Android Auto (browse tree + ExoPlayer) AND standard notification
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
- * v2.5.2: Fixed onPlayFromMediaId fallback + static updateFavorites for live sync.
+ * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
  */
 public class RadioBrowserService extends MediaBrowserServiceCompat {
 
@@ -109,6 +111,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private boolean triedProtocolFallback = false;
     private final ExecutorService streamResolverExecutor = Executors.newSingleThreadExecutor();
     private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
+    private BroadcastReceiver noisyReceiver;
+    private boolean noisyReceiverRegistered = false;
 
     private static class StationData {
         final String id;
@@ -288,6 +292,25 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setActive(true);
         setSessionToken(mediaSession.getSessionToken());
         updatePlaybackState(PlaybackStateCompat.STATE_NONE);
+
+        // Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect → silence)
+        noisyReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+                    Log.d(TAG, "AUDIO_BECOMING_NOISY: vehicle/BT disconnected, pausing ExoPlayer");
+                    player.pause();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                    updateMirrorSessionAndNotification(
+                        currentStation != null ? currentStation.name : "Radio Sphere",
+                        false, cachedMirrorArtwork);
+                    notifyJsVehicleDisconnected();
+                }
+            }
+        };
+        IntentFilter noisyFilter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        registerReceiver(noisyReceiver, noisyFilter);
+        noisyReceiverRegistered = true;
     }
 
     // --- Mirror Mode: onStartCommand (replaces MediaPlaybackService) ---
@@ -394,9 +417,38 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
     }
 
+    /**
+     * v2.5.3: Notify the JS/React layer that the vehicle audio route disconnected.
+     * Sends current station metadata + isPlaying:false so React can sync state.
+     */
+    private void notifyJsVehicleDisconnected() {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) {
+            Log.w(TAG, "notifyJsVehicleDisconnected: no active plugin instance");
+            return;
+        }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        if (currentStation != null) {
+            data.put("stationId", currentStation.id);
+            data.put("name", currentStation.name);
+            data.put("logo", currentStation.logo != null ? currentStation.logo : "");
+            data.put("streamUrl", currentStation.streamUrl);
+            data.put("tags", currentStation.tags != null ? currentStation.tags : "");
+            data.put("country", currentStation.country != null ? currentStation.country : "");
+        }
+        data.put("isPlaying", false);
+        plugin.notifyListenersExternal("vehicleDisconnected", data);
+        Log.d(TAG, "vehicleDisconnected event sent to JS");
+    }
+
     @Override
     public void onDestroy() {
         activeInstance = null;
+        // Unregister noisy receiver
+        if (noisyReceiverRegistered && noisyReceiver != null) {
+            try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+            noisyReceiverRegistered = false;
+        }
         cancelBufferingTimeout();
         playbackRequestSeq.incrementAndGet();
         streamResolverExecutor.shutdownNow();

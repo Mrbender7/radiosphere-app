@@ -300,8 +300,10 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   }, [handlePlay, handlePause]);
 
   // v2.2.9: Listen for MediaStyle notification toggle (native MediaPlaybackService)
+  // v2.5.3: Listen for vehicleDisconnected (BT/USB disconnect → force pause + sync station)
   useEffect(() => {
     let mediaToggleRemove: (() => void) | null = null;
+    let vehicleDisconnectRemove: (() => void) | null = null;
     const isNativeAndroid = !!(window as any).Capacitor?.isNativePlatform?.() &&
       (window as any).Capacitor?.getPlatform?.() === 'android';
 
@@ -311,25 +313,81 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
 
     import('@/plugins/RadioAutoPlugin')
       .then(({ RadioAutoPlugin }) => {
-        // Reuse the already-registered plugin instance (avoid double registration)
-        return RadioAutoPlugin.addListener('mediaToggle', () => {
+        // Media toggle listener (notification play/pause)
+        RadioAutoPlugin.addListener('mediaToggle', () => {
           console.log("[RadioSphere] mediaToggle event from native notification");
           if (isPlayingRef.current) {
             handlePause();
           } else {
             handlePlay();
           }
+        }).then((listener: { remove: () => void }) => {
+          mediaToggleRemove = () => listener.remove();
         });
-      })
-      .then((listener: { remove: () => void }) => {
-        mediaToggleRemove = () => listener.remove();
+
+        // Vehicle disconnect listener (BT/USB disconnection → silence + sync)
+        RadioAutoPlugin.addListener('vehicleDisconnected', (data: any) => {
+          console.log("[RadioSphere] vehicleDisconnected event — forcing silence", data);
+
+          // Force local audio pause immediately
+          const audio = audioRef.current;
+          audio.pause();
+          stopSilentLoop();
+          isPlayingRef.current = false;
+          pausedAtRef.current = Date.now();
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+
+          // Cancel any retry timers to prevent auto-restart
+          if (retryTimerRef.current) {
+            clearTimeout(retryTimerRef.current);
+            retryTimerRef.current = null;
+          }
+
+          // Sync station metadata from native if provided
+          if (data?.stationId && data?.name && data?.streamUrl) {
+            const syncedStation: RadioStation = {
+              id: data.stationId,
+              name: data.name,
+              logo: data.logo || '',
+              streamUrl: data.streamUrl,
+              tags: data.tags ? data.tags.split(',') : [],
+              country: data.country || '',
+              countryCode: '',
+              language: '',
+              codec: '',
+              bitrate: 0,
+              votes: 0,
+              homepage: '',
+            };
+            currentStationRef.current = syncedStation;
+            setState(s => ({
+              ...s,
+              currentStation: syncedStation,
+              isPlaying: false,
+              isBuffering: false,
+            }));
+            updateMediaSession(syncedStation, false);
+            notifyNativePlaybackState(syncedStation, false);
+            console.log("[RadioSphere] Station synced from vehicle:", syncedStation.name);
+          } else {
+            // No station data, just force pause state
+            setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
+            notifyNativePlaybackState(null, false);
+          }
+
+          releaseWakeLock();
+          stopHeartbeat();
+        }).then((listener: { remove: () => void }) => {
+          vehicleDisconnectRemove = () => listener.remove();
+        });
       })
       .catch(() => {});
 
     return () => {
       if (mediaToggleRemove) mediaToggleRemove();
+      if (vehicleDisconnectRemove) vehicleDisconnectRemove();
     };
-  }, [handlePlay, handlePause]);
+  }, [handlePlay, handlePause, updateMediaSession, releaseWakeLock, stopHeartbeat]);
 
   useEffect(() => {
     const audio = audioRef.current;

@@ -46,6 +46,14 @@ public class RadioAutoPlugin extends Plugin {
         notifyListeners("mediaToggle", new com.getcapacitor.JSObject());
     }
 
+    /**
+     * v2.5.3: Called by RadioBrowserService to emit events to JS from outside the plugin.
+     * Needed because notifyListeners is protected.
+     */
+    public void notifyListenersExternal(String eventName, com.getcapacitor.JSObject data) {
+        notifyListeners(eventName, data);
+    }
+
     @PluginMethod
     public void syncFavorites(PluginCall call) {
         String stations = call.getString("stations", "[]");

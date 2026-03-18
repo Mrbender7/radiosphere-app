@@ -1602,6 +1602,8 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **NEARBY_WIFI_DEVICES** | Permission Android 13+ obligatoire pour scan mDNS/Cast | §9, §15.4 Chromecast |
 | **network_security_config.xml** | Autorise trafic cleartext HTTP pour flux radio | §13 Network Security |
 | **notifyChildrenChanged()** | Rafraîchit le browse tree Android Auto en temps réel | §8 Android Auto |
+| **notifyJsVehicleDisconnected()** | Envoie event `vehicleDisconnected` au JS lors de la déconnexion BT/USB | §15.11 Déconnexion véhicule |
+| **notifyListenersExternal()** | Wrapper public pour `notifyListeners()` (protected dans Capacitor Plugin) | §15.11 Déconnexion véhicule |
 | **notifyNativePlaybackState()** | Envoie l'état de lecture du JS vers le service natif | §7, §15.6 |
 | **onIsPlayingChanged** | Callback ExoPlayer parfois seul à déclencher l'UI du véhicule | §15.1 Sync états |
 | **pausedAtRef** | Garde temporel (2-3s) contre les reprises non sollicitées | §5, §15.1, §15.6 |

@@ -292,6 +292,25 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setActive(true);
         setSessionToken(mediaSession.getSessionToken());
         updatePlaybackState(PlaybackStateCompat.STATE_NONE);
+
+        // Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect → silence)
+        noisyReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+                    Log.d(TAG, "AUDIO_BECOMING_NOISY: vehicle/BT disconnected, pausing ExoPlayer");
+                    player.pause();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                    updateMirrorSessionAndNotification(
+                        currentStation != null ? currentStation.name : "Radio Sphere",
+                        false, cachedMirrorArtwork);
+                    notifyJsVehicleDisconnected();
+                }
+            }
+        };
+        IntentFilter noisyFilter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        registerReceiver(noisyReceiver, noisyFilter);
+        noisyReceiverRegistered = true;
     }
 
     // --- Mirror Mode: onStartCommand (replaces MediaPlaybackService) ---

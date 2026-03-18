@@ -260,7 +260,7 @@ dependencies {
     implementation 'androidx.media:media:1.7.0'
     implementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
-    implementation 'com.android.billingclient:billing:6.1.0'
+    implementation 'com.android.billingclient:billing:7.1.0'
 "@
     $GradleContent = $GradleContent -replace 'dependencies \{', $DepsBlock
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $GradleAppPath), $GradleContent, $UTF8NoBOM)
@@ -558,7 +558,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     public void load() {
         billingClient = BillingClient.newBuilder(getContext())
             .setListener(this)
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build();
     }
 

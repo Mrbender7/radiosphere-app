@@ -24,6 +24,7 @@
 14. [Deployment](#14-deployment)
 15. [Project Structure & Component Reference](#detailed-project-structure--component-reference)
 16. [Troubleshooting & Known Native Issues](#15-troubleshooting--known-native-issues-the-gotchas)
+17. [Sister App Bootstrap Guide](#17-sister-app-bootstrap-guide)
 
 ---
 

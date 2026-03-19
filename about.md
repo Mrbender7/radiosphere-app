@@ -683,6 +683,47 @@ dependencies {
 
 ---
 
+### 15.14 Phantom Resume après déconnexion véhicule (v1.2.2)
+
+#### Problème : L'audio reprend sur le téléphone après avoir coupé le moteur
+**Symptôme** : En quittant Android Auto (moteur coupé, Bluetooth déconnecté), le téléphone relance automatiquement la dernière station locale — consommant données et batterie en arrière-plan.
+
+**Causes racines (2)** :
+
+1. **`RadioBrowserService.java` — `AUDIOFOCUS_GAIN`** : Quand le Bluetooth se déconnecte, Android rend l'audio focus au téléphone. Le handler appelait `player.play()` + `updatePlaybackState(PLAYING)`, relançant ExoPlayer automatiquement.
+
+2. **`PlayerContext.tsx` — handler `vehicleDisconnected`** : L'audio HTML5 était mis en pause (`audio.pause()`) mais la source (`src`) restait chargée. Plusieurs mécanismes pouvaient alors relancer la lecture :
+   - `keepAlive` (visibilitychange) — garde de 2s expire rapidement
+   - `stalled`/`ended` handlers — garde de 3s expire aussi
+   - `heartbeat` (10s interval) — peut déclencher `reloadStream`
+
+**Solution** :
+
+```java
+// RadioBrowserService.java — AUDIOFOCUS_GAIN
+case AudioManager.AUDIOFOCUS_GAIN:
+    player.setVolume(1.0f);
+    // v1.2.2: Do NOT auto-resume — prevents unwanted restart after vehicle disconnect
+    break;
+```
+
+```typescript
+// PlayerContext.tsx — vehicleDisconnected handler
+const audio = audioRef.current;
+audio.pause();
+audio.removeAttribute('src');  // Empêche keepAlive/heartbeat/stalled de relancer
+audio.load();                  // Force le reset du pipeline audio
+stopSilentLoop();
+```
+
+**Fichiers impactés** :
+- `android-auto/RadioBrowserService.java` (handler `AUDIOFOCUS_GAIN`)
+- `src/contexts/PlayerContext.tsx` (listener `vehicleDisconnected`)
+
+**Pourquoi `removeAttribute('src')` est nécessaire** : Sans cette ligne, l'élément `<audio>` conserve l'URL du flux. Tout appel à `.play()` (même involontaire via keepAlive ou heartbeat) relancerait immédiatement le streaming. En supprimant la source, ces mécanismes échouent silencieusement.
+
+---
+
 ## Detailed Project Structure & Component Reference
 
 ### Root-Level Architecture

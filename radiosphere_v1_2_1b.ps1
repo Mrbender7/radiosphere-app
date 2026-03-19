@@ -1,10 +1,10 @@
 # radiosphere_v1_2_1b.ps1
-# v1.2.1b -- Correctifs Android Auto (Play/Pause + Encodage) + Widget natif (5x1)
+# v1.2.1b -- Build complet: Android Auto (MA-1 + Phantom Resume) + Widget + Cast + Billing
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 4
-$VersionName = "1.2.2"
+$VersionCode = 5
+$VersionName = "1.2.3"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.1.0"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)

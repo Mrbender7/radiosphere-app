@@ -683,6 +683,47 @@ dependencies {
 
 ---
 
+### 15.14 Phantom Resume après déconnexion véhicule (v1.2.2)
+
+#### Problème : L'audio reprend sur le téléphone après avoir coupé le moteur
+**Symptôme** : En quittant Android Auto (moteur coupé, Bluetooth déconnecté), le téléphone relance automatiquement la dernière station locale — consommant données et batterie en arrière-plan.
+
+**Causes racines (2)** :
+
+1. **`RadioBrowserService.java` — `AUDIOFOCUS_GAIN`** : Quand le Bluetooth se déconnecte, Android rend l'audio focus au téléphone. Le handler appelait `player.play()` + `updatePlaybackState(PLAYING)`, relançant ExoPlayer automatiquement.
+
+2. **`PlayerContext.tsx` — handler `vehicleDisconnected`** : L'audio HTML5 était mis en pause (`audio.pause()`) mais la source (`src`) restait chargée. Plusieurs mécanismes pouvaient alors relancer la lecture :
+   - `keepAlive` (visibilitychange) — garde de 2s expire rapidement
+   - `stalled`/`ended` handlers — garde de 3s expire aussi
+   - `heartbeat` (10s interval) — peut déclencher `reloadStream`
+
+**Solution** :
+
+```java
+// RadioBrowserService.java — AUDIOFOCUS_GAIN
+case AudioManager.AUDIOFOCUS_GAIN:
+    player.setVolume(1.0f);
+    // v1.2.2: Do NOT auto-resume — prevents unwanted restart after vehicle disconnect
+    break;
+```
+
+```typescript
+// PlayerContext.tsx — vehicleDisconnected handler
+const audio = audioRef.current;
+audio.pause();
+audio.removeAttribute('src');  // Empêche keepAlive/heartbeat/stalled de relancer
+audio.load();                  // Force le reset du pipeline audio
+stopSilentLoop();
+```
+
+**Fichiers impactés** :
+- `android-auto/RadioBrowserService.java` (handler `AUDIOFOCUS_GAIN`)
+- `src/contexts/PlayerContext.tsx` (listener `vehicleDisconnected`)
+
+**Pourquoi `removeAttribute('src')` est nécessaire** : Sans cette ligne, l'élément `<audio>` conserve l'URL du flux. Tout appel à `.play()` (même involontaire via keepAlive ou heartbeat) relancerait immédiatement le streaming. En supprimant la source, ces mécanismes échouent silencieusement.
+
+---
+
 ## Detailed Project Structure & Component Reference
 
 ### Root-Level Architecture
@@ -1623,6 +1664,8 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **vehicleDisconnected** | Event Capacitor émis à la déconnexion BT/USB → force silence total dans React | §15.11 Déconnexion véhicule |
 | **willPauseWhenDucked** | Doit être `true` pour conformité Google — pause l'audio quand le micro est actif | §15.12 Driver Distraction |
 | **PendingPurchasesParams** | Builder obligatoire Billing Library v6+ — `enableOneTimeProducts()` requis | §15.13 Billing Library |
+| **Phantom Resume** | Audio qui reprend sur le téléphone après déconnexion véhicule — causé par AUDIOFOCUS_GAIN + src non vidée | §15.14 Phantom Resume |
+| **removeAttribute('src')** | Supprime la source audio HTML5 pour empêcher toute reprise involontaire par keepAlive/heartbeat | §15.14 Phantom Resume |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

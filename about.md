@@ -724,6 +724,74 @@ stopSilentLoop();
 
 ---
 
+### 15.15 Audit Android Auto App Quality (v1.2.2)
+
+Audit complet basé sur les [critères officiels Google](https://developer.android.com/docs/quality-guidelines/car-app-quality).
+
+#### Conception graphique et interaction utilisateur
+
+| ID | Critère | Status | Notes |
+|----|---------|--------|-------|
+| SA-1 | Pas d'éléments animés à l'écran | ✅ | Browse tree texte uniquement, pas de vidéo/graphismes animés |
+| AD-1 | Pas de publicités textuelles | ✅ | Aucune pub affichée |
+| IU-1 | Images limitées (pochette/icônes) | ✅ | Icônes de dossier retirées pour compatibilité max véhicules, pochette via `METADATA_KEY_ART_URI` uniquement |
+| PC-1 | Catégorie autorisée uniquement | ✅ | `android:appCategory="audio"`, catégorie multimédia |
+| VI-1 | Message si écran téléphone requis | ✅ | N/A — aucune interaction téléphone requise |
+| AC-1 | Max 5 écrans pour une tâche | ✅ | Root → Catégorie → Station = 3 écrans max |
+| ST-1 | Pas de texte défilant automatique | ✅ | Pas de marquee/scroll auto |
+| VC-1 | Commandes vocales Google Assistant | ✅ | `onPlayFromSearch()` + `onSearch()` implémentés dans `RadioBrowserService` |
+| DR-1 | Boutons répondent < 2 secondes | ✅ | Actions MediaSession synchrones |
+| DR-2 | Lancement < 10 secondes | ✅ | Service MediaBrowserService léger |
+| DR-3 | Contenu chargé < 10 secondes | ✅ | Timeout réseau 8s avec fallback API mirrors |
+| VD-1 | Icônes et couleurs conformes contraste | ✅ | UI système Android Auto, pas de couleurs custom |
+| VD-2 | Icônes blanches pour colorisation système | ✅ | Icônes de dossier retirées, icônes système utilisées |
+| VD-3 | Couleurs optimisables par le système | ✅ | Pas de couleurs forcées |
+| DO-1 | Compatible paysage et portrait | ✅ | `MediaBrowserServiceCompat` — UI gérée par le système |
+
+#### Fonctionnalité
+
+| ID | Critère | Status | Notes |
+|----|---------|--------|-------|
+| EP-1 | Fonctionnement conforme à la fiche Play Store | ✅ | Lecture radio en direct, favoris, récents, recherche |
+| EP-2 | État restauré au redémarrage | ✅ | `onPrepare()` restaure métadonnées sans autoplay (MA-1 fix) |
+| GB-1 | Boutons grisés non fonctionnels | ✅ | N/A — pas de boutons grisés |
+| DD-1 | Canal audio navigation réservé | ✅ | N/A — app multimédia, pas de navigation |
+| DD-2 | Vidéo arrêtée en conduite | ✅ | N/A — pas de vidéo |
+| MA-1 | Pas de lecture automatique au démarrage | ✅ | **Corrigé v1.2.2** — `onPrepare()` ne lance plus `onPlay()`, restaure uniquement les métadonnées + état PAUSED |
+| NA-1 | Pas de pubs via notifications | ✅ | Notification = contrôle lecture uniquement |
+| IN-1 | Notifications pertinentes uniquement | ✅ | Notification foreground service lecture uniquement |
+| SF-1 | Page d'accueil après connexion | ✅ | N/A — pas de login requis |
+| CP-1 | Compatible x86_64 et ARM | ⚠️ | ExoPlayer supporte nativement les deux — vérifier `abiFilters` dans `build.gradle` |
+
+#### Correctifs appliqués suite à l'audit
+
+**MA-1 — Lecture automatique (v1.2.2)** :
+```java
+// AVANT (non conforme) :
+@Override public void onPrepare() { onPlay(); }
+
+// APRÈS (conforme MA-1) :
+@Override public void onPrepare() {
+    if (currentStation != null) {
+        // Restaure métadonnées + notification sans lancer la lecture
+        mediaSession.setMetadata(...);
+        startAsForeground(currentStation.name, false);
+    }
+    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+}
+```
+
+**DD (Driver Distraction) — `willPauseWhenDucked` (v1.2.2)** : Voir §15.12.
+
+**Phantom Resume — déconnexion véhicule (v1.2.2)** : Voir §15.14.
+
+**Fichiers impactés** :
+- `android-auto/RadioBrowserService.java` (onPrepare, AUDIOFOCUS_GAIN)
+- `src/contexts/PlayerContext.tsx` (vehicleDisconnected handler)
+- `radiosphere_v1_2_1b.ps1` (synchronisé)
+
+---
+
 ## Detailed Project Structure & Component Reference
 
 ### Root-Level Architecture

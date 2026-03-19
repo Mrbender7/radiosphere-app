@@ -1086,7 +1086,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             List<StationData> recents = loadStations(KEY_RECENTS); for (int i = 0; i < recents.size(); i++) { if (recents.get(i).id.equals(stationId)) { currentStations = recents; currentIndex = i; playStation(recents.get(i)); return; } }
             new Thread(() -> { StationData station = fetchStationByUuid(stationId); if (station != null) { handler.post(() -> { currentStations = new ArrayList<>(); currentStations.add(station); currentIndex = 0; playStation(station); }); } }).start();
         }
-        @Override public void onPrepare() { onPlay(); }
+        @Override public void onPrepare() {
+            // MA-1: Do NOT auto-play — only restore metadata + PAUSED state
+            if (currentStation != null) {
+                Uri artUri = (currentStation.logo != null && !currentStation.logo.isEmpty()) ? Uri.parse(currentStation.logo.replace("http://", "https://")) : Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
+                mediaSession.setMetadata(new MediaMetadataCompat.Builder().putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, currentStation.id).putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentStation.name).putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere").putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live").putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artUri.toString()).putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
+                startAsForeground(currentStation.name, false);
+            }
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+        }
         
         @Override public void onPlay() {
             if (currentStation != null) {

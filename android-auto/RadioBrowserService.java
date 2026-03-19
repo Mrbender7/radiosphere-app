@@ -597,7 +597,27 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPrepare() {
-            onPlay();
+            // MA-1 compliance: Do NOT auto-play. Only restore metadata and set state to PAUSED.
+            // Some head units call onPrepare() automatically on connection.
+            if (currentStation != null) {
+                Uri artworkUri;
+                if (currentStation.logo != null && !currentStation.logo.isEmpty()) {
+                    artworkUri = Uri.parse(currentStation.logo.replace("http://", "https://"));
+                } else {
+                    artworkUri = Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
+                }
+                MediaMetadataCompat metadata = new MediaMetadataCompat.Builder()
+                    .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, currentStation.id)
+                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentStation.name)
+                    .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere")
+                    .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live")
+                    .putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artworkUri.toString())
+                    .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1)
+                    .build();
+                mediaSession.setMetadata(metadata);
+                startAsForeground(currentStation.name, false);
+            }
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
         }
 
         @Override

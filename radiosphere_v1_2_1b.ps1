@@ -801,14 +801,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private final ExecutorService streamResolverExecutor = Executors.newSingleThreadExecutor();
     private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
 
+    private BroadcastReceiver noisyReceiver;
+    private boolean noisyReceiverRegistered = false;
+
     private static class StationData {
         final String id, name, streamUrl, logo, country, tags;
         StationData(String id, String name, String streamUrl, String logo, String country, String tags) {
             this.id = id; this.name = name; this.streamUrl = streamUrl;
             this.logo = logo; this.country = country; this.tags = tags;
-    }
-    private BroadcastReceiver noisyReceiver;
-    private boolean noisyReceiverRegistered = false;
+        }
     }
 
     public static void updateFavorites(String json) { if (activeInstance != null) activeInstance.notifyChildrenChanged(FAVORITES_ID); }

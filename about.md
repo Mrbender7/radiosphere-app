@@ -1621,6 +1621,8 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **Unicode escapes** | `\u00e9` pour é, `\u00e8` pour è — évite les carrés □ sur écrans véhicule | §15.2 Affichage dynamique |
 | **Unknown Sources** | Paramètre développeur Android Auto requis pour APK sideloadés | §15.3 Contrôles, §8 Android Auto |
 | **vehicleDisconnected** | Event Capacitor émis à la déconnexion BT/USB → force silence total dans React | §15.11 Déconnexion véhicule |
+| **willPauseWhenDucked** | Doit être `true` pour conformité Google — pause l'audio quand le micro est actif | §15.12 Driver Distraction |
+| **PendingPurchasesParams** | Builder obligatoire Billing Library v6+ — `enableOneTimeProducts()` requis | §15.13 Billing Library |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

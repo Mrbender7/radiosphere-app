@@ -883,7 +883,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(isPlaying).setShowWhen(false)
             .addAction(toggleIcon, toggleLabel, togglePendingIntent)
             .setStyle(new MediaStyle().setMediaSession(mediaSession.getSessionToken()).setShowActionsInCompactView(0));
-        if (artwork != null) builder.setLargeIcon(artwork);
+        if (artwork != null) {
+            builder.setLargeIcon(artwork);
+        } else {
+            Bitmap fallback = BitmapFactory.decodeResource(getResources(), R.drawable.station_placeholder);
+            if (fallback != null) builder.setLargeIcon(fallback);
+        }
         return builder.build();
     }
 

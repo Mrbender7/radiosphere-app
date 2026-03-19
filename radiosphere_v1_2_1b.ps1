@@ -1105,9 +1105,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         @Override public void onPlay() {
             if (currentStation != null) {
                 startAsForeground(currentStation.name, true);
-                player.play();
             }
-            updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+            if (requestAudioFocus()) {
+                player.play();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+            }
             notifyJsToToggle();
         }
         

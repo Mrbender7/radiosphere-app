@@ -9,7 +9,7 @@ $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.1.0"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.2.1 - Correctifs Android Auto" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.2.3 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

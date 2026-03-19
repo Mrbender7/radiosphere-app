@@ -597,7 +597,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPrepare() {
-            onPlay();
+            // MA-1 compliance: Do NOT auto-play. Only restore metadata and set state to PAUSED.
+            // Some head units call onPrepare() automatically on connection.
+            if (currentStation != null) {
+                updateMetadata(currentStation);
+                startAsForeground(currentStation.name, false);
+            }
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
         }
 
         @Override

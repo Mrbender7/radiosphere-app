@@ -420,7 +420,7 @@ public class RadioAutoPlugin extends Plugin {
         String tags = call.getString("tags", "");
         String country = call.getString("country", "");
 
-        String json = "{" + "\"stationId\":\"" + stationId + "\",\"name\":\"" + name.replace("\"", "\\\"") + "\",\"logo\":\"" + logo + "\",\"streamUrl\":\"" + streamUrl + "\",\"isPlaying\":" + isPlaying + "}";
+        String json = "{" + "\"stationId\":\"" + stationId + "\",\"name\":\"" + name.replace("\"", "\\\"") + "\",\"logo\":\"" + logo + "\",\"streamUrl\":\"" + streamUrl + "\",\"isPlaying\":" + isPlaying + ",\"tags\":\"" + tags.replace("\"", "\\\"") + "\",\"country\":\"" + country.replace("\"", "\\\"") + "\"}";
         getPrefs().edit().putString(KEY_PLAYBACK_STATE, json).apply();
 
         Context ctx = getContext();

@@ -1621,9 +1621,73 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **Unicode escapes** | `\u00e9` pour é, `\u00e8` pour è — évite les carrés □ sur écrans véhicule | §15.2 Affichage dynamique |
 | **Unknown Sources** | Paramètre développeur Android Auto requis pour APK sideloadés | §15.3 Contrôles, §8 Android Auto |
 | **vehicleDisconnected** | Event Capacitor émis à la déconnexion BT/USB → force silence total dans React | §15.11 Déconnexion véhicule |
+| **willPauseWhenDucked** | Doit être `true` pour conformité Google — pause l'audio quand le micro est actif | §15.12 Driver Distraction |
+| **PendingPurchasesParams** | Builder obligatoire Billing Library v6+ — `enableOneTimeProducts()` requis | §15.13 Billing Library |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |
+
+---
+
+### 15.12 Google Play Review — Driver Distraction (v1.2.2)
+
+#### Problème : Rejet Google Play — "Driver distraction: app does not pause or reduce volume while microphone is active"
+**Cause** : Le `AudioFocusRequest` était configuré avec `setWillPauseWhenDucked(false)`. Quand Google Assistant ou la recherche vocale Android Auto activait le micro, le système envoyait `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` et l'app réduisait le volume à 20% au lieu de mettre en pause. Google considère cela comme une distraction pour le conducteur.
+
+**Solution** :
+```java
+// RadioBrowserService.java — requestAudioFocus()
+audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+    .setOnAudioFocusChangeListener(audioFocusChangeListener)
+    .setWillPauseWhenDucked(true)  // ← CRITICAL: was false
+    .build();
+```
+
+**Explication** : Avec `setWillPauseWhenDucked(true)`, Android convertit automatiquement `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` en `AUDIOFOCUS_LOSS_TRANSIENT`, ce qui déclenche la pause complète du player via le listener existant. L'audio reprend proprement sur `AUDIOFOCUS_GAIN`.
+
+**Fichiers impactés** :
+- `android-auto/RadioBrowserService.java` (ligne ~183)
+- Script PS1 `radiosphere_v1_2_1b.ps1` (ligne ~837)
+
+**Conformité** : [Auto App Quality Guidelines — Driver Distraction](https://developer.android.com/docs/quality-guidelines/car-app-quality)
+
+---
+
+### 15.13 Google Play Review — Billing Library Obsolescence (v1.2.1)
+
+#### Problème : Rejet Google Play — "Your app uses an obsolete version of the Play Billing Library"
+**Cause** : Le `BillingPlugin.java` utilisait la Billing Library v5.x qui ne supportait pas `PendingPurchasesParams`. Google exige la v6+ (puis v7+) avec le nouveau builder pattern.
+
+**Solution** :
+```java
+// BillingPlugin.java — initBilling()
+// AVANT (v5.x — rejeté) :
+BillingClient.newBuilder(context)
+    .enablePendingPurchases()
+    .setListener(this)
+    .build();
+
+// APRÈS (v7.1.0 — conforme) :
+BillingClient.newBuilder(context)
+    .enablePendingPurchases(
+        PendingPurchasesParams.newBuilder()
+            .enableOneTimeProducts()
+            .build()
+    )
+    .setListener(this)
+    .build();
+```
+
+**Dépendance Gradle** :
+```gradle
+implementation 'com.android.billingclient:billing:7.1.0'
+```
+
+**Fichiers impactés** :
+- `BillingPlugin.java` (méthode `initBilling()`)
+- `android/app/build.gradle` (dépendance billing)
+
+**Note** : Google impose des deadlines strictes pour la migration de la Billing Library. Vérifier régulièrement les [release notes](https://developer.android.com/google/play/billing/release-notes).
 
 ---
 

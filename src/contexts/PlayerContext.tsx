@@ -329,9 +329,11 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         RadioAutoPlugin.addListener('vehicleDisconnected', (data: any) => {
           console.log("[RadioSphere] vehicleDisconnected event — forcing silence", data);
 
-          // Force local audio pause immediately
+          // Force local audio pause AND clear source to prevent any restart mechanism
           const audio = audioRef.current;
           audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
           stopSilentLoop();
           isPlayingRef.current = false;
           pausedAtRef.current = Date.now();

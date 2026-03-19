@@ -1,61 +1,25 @@
 
 
-## Problem Analysis
+## Plan : Cast Audio Fix v2.5.4 — TERMINÉ ✅
 
-When the car engine stops (Bluetooth disconnects), audio resumes on the phone. Two root causes:
+### Diagnostic
+Le son ne passait pas sur le Chromecast pour 3 raisons :
+1. **Forçage HTTPS** cassait les flux HTTP-only (cause principale)
+2. **Playlists .m3u/.pls** non résolues avant envoi au Chromecast
+3. **MIME type générique** `audio/*` pouvait être rejeté par certains receivers
 
-1. **RadioBrowserService.java (reference file)** has `player.play()` in `AUDIOFOCUS_GAIN` — this auto-resumes ExoPlayer when audio focus returns after BT disconnect. The PS1 already fixed this (line 824-825 only restores volume), but the reference file is out of sync.
+### Corrections appliquées
 
-2. **PlayerContext.tsx** — the `vehicleDisconnected` handler pauses HTML5 audio but **does not clear the `src`**. This leaves it vulnerable to auto-restart via:
-   - `keepAlive` (visibilitychange) — 2-second guard expires quickly
-   - `stalled`/`ended` handlers — 3-second guard also expires
-   - `heartbeat` — checks every 10s, could trigger `reloadStream`
+| Fichier | Action |
+|---------|--------|
+| `android-auto/CastPlugin.java` | v2.5.4: Suppression forçage HTTPS, ajout `resolveStreamUrl` (redirects + .m3u/.pls), détection MIME, résolution async avec timeout 8s |
+| `public/cast-receiver.html` | v2.5.4: Suppression forçage HTTPS dans intercepteur LOAD |
+| `docs/receiver.html` | v2.5.4: Miroir du receiver |
+| `src/hooks/useCast.ts` | v2.5.4: Suppression `.replace('http://', 'https://')` côté web |
+| `radiosphere_v1_2_1.ps1` | v2.5.4: Template CastPlugin inline mis à jour avec résolution de flux + MIME |
 
-The user reports the phone plays the *phone's last station* (not the AA station), confirming that the old HTML5 audio source is still loaded and gets restarted.
-
----
-
-## Plan
-
-### 1. Fix RadioBrowserService.java (reference file)
-
-Remove `player.play()` from `AUDIOFOCUS_GAIN` handler to match PS1:
-
-```java
-case AudioManager.AUDIOFOCUS_GAIN:
-    player.setVolume(1.0f);
-    // Do NOT auto-resume — prevents unwanted restart after vehicle disconnect
-    break;
-```
-
-### 2. Fix PlayerContext.tsx — vehicleDisconnected handler
-
-In the `vehicleDisconnected` listener (around line 329), after pausing audio, **also clear the source** to prevent any mechanism from restarting it:
-
-```javascript
-// Force local audio pause AND clear source
-const audio = audioRef.current;
-audio.pause();
-audio.removeAttribute('src');
-audio.load();
-stopSilentLoop();
-```
-
-This ensures `keepAlive`, `stalled`, `ended`, and `heartbeat` cannot restart playback.
-
-### 3. Verify PS1 is in sync
-
-The PS1 already has the correct `AUDIOFOCUS_GAIN` handler (no `player.play()`). It also already has the `vehicleDisconnected` JS listener. The PS1 will need a matching update for the `PlayerContext.tsx` change — specifically the `audio.removeAttribute('src'); audio.load();` lines in the vehicleDisconnected handler section.
-
-I'll check the PS1's PlayerContext generation to apply the same fix there.
-
----
-
-## Files to modify
-
-| File | Change |
-|------|--------|
-| `android-auto/RadioBrowserService.java` | Remove `player.play()` + `updatePlaybackState(PLAYING)` from `AUDIOFOCUS_GAIN` |
-| `src/contexts/PlayerContext.tsx` | Clear audio src in `vehicleDisconnected` handler |
-| `radiosphere_v1_2_1b.ps1` | Sync PlayerContext vehicleDisconnected handler to clear audio src |
-
+### Architecture résolution de flux (CastPlugin)
+- `resolveStreamUrlSafely()` → timeout 8s, fallback URL brute
+- `resolveStreamUrl()` → `followRedirects()` (5 max) + HEAD pour Content-Type + parse M3U/PLS
+- `detectMimeType()` → `audio/mpeg`, `audio/aac`, `audio/ogg`, `application/x-mpegurl`
+- Logo images restent forcées en HTTPS (affichage seulement)

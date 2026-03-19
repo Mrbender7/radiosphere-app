@@ -167,8 +167,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 player.setVolume(1.0f);
-                player.play();
-                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                // v1.2.2: Do NOT auto-resume — prevents unwanted restart after vehicle disconnect
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
                 player.setVolume(0.2f);

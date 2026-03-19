@@ -1734,6 +1734,8 @@ RadioAutoPlugin.addListener('vehicleDisconnected', (data) => {
 | **PendingPurchasesParams** | Builder obligatoire Billing Library v6+ — `enableOneTimeProducts()` requis | §15.13 Billing Library |
 | **Phantom Resume** | Audio qui reprend sur le téléphone après déconnexion véhicule — causé par AUDIOFOCUS_GAIN + src non vidée | §15.14 Phantom Resume |
 | **removeAttribute('src')** | Supprime la source audio HTML5 pour empêcher toute reprise involontaire par keepAlive/heartbeat | §15.14 Phantom Resume |
+| **MA-1 (autoplay)** | `onPrepare()` ne doit pas appeler `onPlay()` — restaurer métadonnées + PAUSED uniquement | §15.15 Audit Android Auto |
+| **Car App Quality** | Audit complet des critères Google SA-1 à CP-1 pour conformité Android Auto | §15.15 Audit Android Auto |
 | **visibilitychange** | Événement utilisé pour relancer l'audio au retour au premier plan | §5, §15.7 |
 | **WakeLock** | `navigator.wakeLock.request('screen')` — empêche la mise en veille | §5 Audio Engine |
 | **__onGCastApiAvailable** | Callback global du Cast SDK, capturé par le bridge index.html | §9 Chromecast |

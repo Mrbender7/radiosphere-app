@@ -1,15 +1,15 @@
 # radiosphere_v1_2_1b.ps1
-# v1.2.1b -- Correctifs Android Auto (Play/Pause + Encodage) + Widget natif (5x1)
+# v1.2.1b -- Build complet: Android Auto (MA-1 + Phantom Resume) + Widget + Cast + Billing
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 4
-$VersionName = "1.2.2"
+$VersionCode = 5
+$VersionName = "1.2.3"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.1.0"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.2.1 - Correctifs Android Auto" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.2.3 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -420,7 +420,7 @@ public class RadioAutoPlugin extends Plugin {
         String tags = call.getString("tags", "");
         String country = call.getString("country", "");
 
-        String json = "{" + "\"stationId\":\"" + stationId + "\",\"name\":\"" + name.replace("\"", "\\\"") + "\",\"logo\":\"" + logo + "\",\"streamUrl\":\"" + streamUrl + "\",\"isPlaying\":" + isPlaying + "}";
+        String json = "{" + "\"stationId\":\"" + stationId + "\",\"name\":\"" + name.replace("\"", "\\\"") + "\",\"logo\":\"" + logo + "\",\"streamUrl\":\"" + streamUrl + "\",\"isPlaying\":" + isPlaying + ",\"tags\":\"" + tags.replace("\"", "\\\"") + "\",\"country\":\"" + country.replace("\"", "\\\"") + "\"}";
         getPrefs().edit().putString(KEY_PLAYBACK_STATE, json).apply();
 
         Context ctx = getContext();
@@ -801,14 +801,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private final ExecutorService streamResolverExecutor = Executors.newSingleThreadExecutor();
     private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
 
+    private BroadcastReceiver noisyReceiver;
+    private boolean noisyReceiverRegistered = false;
+
     private static class StationData {
         final String id, name, streamUrl, logo, country, tags;
         StationData(String id, String name, String streamUrl, String logo, String country, String tags) {
             this.id = id; this.name = name; this.streamUrl = streamUrl;
             this.logo = logo; this.country = country; this.tags = tags;
-    }
-    private BroadcastReceiver noisyReceiver;
-    private boolean noisyReceiverRegistered = false;
+        }
     }
 
     public static void updateFavorites(String json) { if (activeInstance != null) activeInstance.notifyChildrenChanged(FAVORITES_ID); }
@@ -882,7 +883,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(isPlaying).setShowWhen(false)
             .addAction(toggleIcon, toggleLabel, togglePendingIntent)
             .setStyle(new MediaStyle().setMediaSession(mediaSession.getSessionToken()).setShowActionsInCompactView(0));
-        if (artwork != null) builder.setLargeIcon(artwork);
+        if (artwork != null) {
+            builder.setLargeIcon(artwork);
+        } else {
+            Bitmap fallback = BitmapFactory.decodeResource(getResources(), R.drawable.station_placeholder);
+            if (fallback != null) builder.setLargeIcon(fallback);
+        }
         return builder.build();
     }
 
@@ -1099,9 +1105,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         @Override public void onPlay() {
             if (currentStation != null) {
                 startAsForeground(currentStation.name, true);
-                player.play();
             }
-            updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+            if (requestAudioFocus()) {
+                player.play();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+            }
             notifyJsToToggle();
         }
         
@@ -1202,7 +1210,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     }
 
     private void updatePlaybackState(int state) {
-        long actions = PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH | PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID;
+        long actions = PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_SKIP_TO_NEXT | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS | PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH | PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID;
         PlaybackStateCompat.Builder builder = new PlaybackStateCompat.Builder().setActions(actions).setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f);
         if (state == PlaybackStateCompat.STATE_ERROR) { builder.setErrorMessage(PlaybackStateCompat.ERROR_CODE_APP_ERROR, "Impossible de lire cette station"); }
         mediaSession.setPlaybackState(builder.build());

@@ -678,10 +678,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
                     return;
                 }
             }
+            // Purchase OK but product not in list
+            Log.w("BillingPlugin", "onPurchasesUpdated: OK but product " + PRODUCT_ID + " not found in purchase list");
+            if (pendingPurchaseCall != null) { pendingPurchaseCall.reject("Product not found in purchase list"); pendingPurchaseCall = null; }
+            return;
         }
         if (pendingPurchaseCall != null) {
             if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) { JSObject result = new JSObject(); result.put("purchased", false); pendingPurchaseCall.resolve(result); } 
-            else { pendingPurchaseCall.reject("Purchase failed"); }
+            else { Log.e("BillingPlugin", "onPurchasesUpdated failed, code=" + billingResult.getResponseCode()); pendingPurchaseCall.reject("Purchase failed: code=" + billingResult.getResponseCode()); }
             pendingPurchaseCall = null;
         }
     }
@@ -689,7 +693,13 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private void acknowledgePurchaseIfNeeded(Purchase purchase) {
         if (!purchase.isAcknowledged()) {
             AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.getPurchaseToken()).build();
-            billingClient.acknowledgePurchase(params, billingResult -> {});
+            billingClient.acknowledgePurchase(params, billingResult -> {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    Log.i("BillingPlugin", "Purchase acknowledged successfully for token: " + purchase.getPurchaseToken());
+                } else {
+                    Log.e("BillingPlugin", "Acknowledge failed, code=" + billingResult.getResponseCode());
+                }
+            });
         }
     }
 

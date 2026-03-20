@@ -2063,3 +2063,57 @@ Avant de builder l'APK :
 | 8 | SharedPreferences avec les mêmes clés | Données croisées entre apps si installées sur le même appareil | 2h |
 | 9 | Oublier le silent audio loop | Audio coupé après 30s-2min en background | 1-2h |
 | 10 | Ne pas adapter le browse tree AA | Crash ou arbre vide dans Android Auto | 2-3h |
+
+---
+
+## 19. BillingPlugin Robustness Improvements
+
+**Version** : PS1 v1.2.3+ | **Date** : Mars 2026
+
+### Problème
+Le `BillingPlugin.java` manquait de logs exploitables pour le diagnostic en production :
+- L'acquittement (`acknowledgePurchase`) utilisait un callback vide `billingResult -> {}` — impossible de savoir si l'acquittement avait réussi ou échoué
+- `onPurchasesUpdated` retournait un message générique "Purchase failed" même quand Google confirmait l'achat mais que le produit n'apparaissait pas dans la liste immédiate
+- Aucun tag de log cohérent pour filtrer dans Logcat
+
+### Corrections appliquées
+
+#### 1. Logs d'acquittement (`acknowledgePurchaseIfNeeded`)
+```java
+// AVANT :
+billingClient.acknowledgePurchase(params, billingResult -> {});
+
+// APRÈS :
+billingClient.acknowledgePurchase(params, billingResult -> {
+    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+        Log.i("BillingPlugin", "Purchase acknowledged successfully for token: " + purchase.getPurchaseToken());
+    } else {
+        Log.e("BillingPlugin", "Acknowledge failed, code=" + billingResult.getResponseCode());
+    }
+});
+```
+
+#### 2. Message d'erreur précis (`onPurchasesUpdated`)
+```java
+// AVANT : quand OK mais produit absent → tombait dans le else "Purchase failed"
+
+// APRÈS : détection explicite du cas "OK mais produit absent"
+Log.w("BillingPlugin", "onPurchasesUpdated: OK but product rs_premium_lifetime not found in purchase list");
+pendingPurchaseCall.reject("Product not found in purchase list");
+```
+
+#### 3. Tag de log unifié
+Tous les logs utilisent le tag `"BillingPlugin"` pour un filtrage Logcat simple :
+```bash
+adb logcat -s BillingPlugin
+```
+
+### Impact
+- **Diagnostic production** : les échecs d'acquittement sont désormais visibles dans Logcat
+- **Support utilisateur** : si un achat est confirmé par Google mais non reconnu par l'app, le message d'erreur distingue clairement le cas "produit absent" du cas "achat échoué"
+- **Aucun changement fonctionnel** : la logique d'achat reste identique, seule l'observabilité est améliorée
+
+### Fichiers impactés
+| Fichier | Modification |
+|---------|-------------|
+| `radiosphere_v1_2_1b.ps1` | Section `BillingPlugin.java` — logs acknowledge + message précis + tag unifié |

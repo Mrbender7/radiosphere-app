@@ -2117,3 +2117,36 @@ adb logcat -s BillingPlugin
 | Fichier | Modification |
 |---------|-------------|
 | `radiosphere_v1_2_1b.ps1` | Section `BillingPlugin.java` — logs acknowledge + message précis + tag unifié |
+
+---
+
+## 20. Layout Fixes & Global Rebranding (v1.2.3)
+
+### 20.1 Layout Overlap Fix
+**Problem**: Genre cards at the bottom of HomePage and the version/easter egg text in SettingsPage were hidden behind the MiniPlayer + BottomNav stack.
+
+**Fix**:
+- `Index.tsx`: Increased bottom padding from `pb-28` → `pb-36` (player active) and `pb-14` → `pb-16` (no player)
+- `SettingsPage.tsx`: Changed scroll container padding from `pb-4` → `pb-24` to ensure version string and easter egg are always accessible
+
+### 20.2 Global Rebranding: "Radio Sphere" → "RadioSphere.be"
+All user-facing text updated across the entire UI. Internal code names, variable names, localStorage keys, and package names remain unchanged.
+
+**Files updated**:
+| File | Changes |
+|------|---------|
+| `src/i18n/translations.ts` | ~20 occurrences across 5 languages (FR, EN, ES, DE, JA) |
+| `src/pages/HomePage.tsx` | Title + alt text |
+| `src/pages/SettingsPage.tsx` | Header, alt, version string (v1.2.3), share title |
+| `src/pages/WelcomePage.tsx` | Title, alt, version string |
+| `src/contexts/PlayerContext.tsx` | MediaSession artist metadata |
+| `src/hooks/useCast.ts` | Google Cast metadata artist |
+| `index.html` | `<title>`, meta description, OG/Twitter tags |
+| `docs/privacy-policy.html` | All ~38 occurrences across 5 language sections |
+| `docs/receiver.html` | Cast receiver title + display |
+| `public/cast-receiver.html` | Cast receiver title + display |
+
+### 20.3 Privacy Policy URL Update
+Updated from `https://mrbender7.github.io/privacy-policy-radiosphere/` to `https://radiosphere.be/privacy-policy.html` in:
+- `src/pages/SettingsPage.tsx`
+- `src/pages/WelcomePage.tsx`

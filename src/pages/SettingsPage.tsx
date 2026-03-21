@@ -259,7 +259,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
                     directory: Directory.Cache,
                   });
                   await Share.share({
-                    title: "Radio Sphere Favorites",
+                    title: "RadioSphere.be Favorites",
                     url: result.uri,
                   });
                 } catch {

@@ -571,7 +571,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       {/* Privacy Policy */}
       <a
-        href="https://radiosphere.be/privacy-policy.html"
+        href="https://radiosphere.be/app-privacy.html"
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center justify-center gap-1.5 text-xs text-primary hover:underline mb-3"

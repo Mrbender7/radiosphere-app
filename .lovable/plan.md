@@ -1,25 +1,32 @@
 
 
-## Plan : Cast Audio Fix v2.5.4 — TERMINÉ ✅
+## Plan: Layout fixes + Rename to RadioSphere.be + Privacy link update
 
-### Diagnostic
-Le son ne passait pas sur le Chromecast pour 3 raisons :
-1. **Forçage HTTPS** cassait les flux HTTP-only (cause principale)
-2. **Playlists .m3u/.pls** non résolues avant envoi au Chromecast
-3. **MIME type générique** `audio/*` pouvait être rejeté par certains receivers
+This is the previously approved plan with one addition.
 
-### Corrections appliquées
+### Changes
 
-| Fichier | Action |
-|---------|--------|
-| `android-auto/CastPlugin.java` | v2.5.4: Suppression forçage HTTPS, ajout `resolveStreamUrl` (redirects + .m3u/.pls), détection MIME, résolution async avec timeout 8s |
-| `public/cast-receiver.html` | v2.5.4: Suppression forçage HTTPS dans intercepteur LOAD |
-| `docs/receiver.html` | v2.5.4: Miroir du receiver |
-| `src/hooks/useCast.ts` | v2.5.4: Suppression `.replace('http://', 'https://')` côté web |
-| `radiosphere_v1_2_1.ps1` | v2.5.4: Template CastPlugin inline mis à jour avec résolution de flux + MIME |
+1. **Fix content hidden behind MiniPlayer** — Increase bottom padding in `Index.tsx` (`pb-28`→`pb-36`, `pb-14`→`pb-16`). Add `mb-20` to SettingsPage scroll container so version/easter egg is always visible.
 
-### Architecture résolution de flux (CastPlugin)
-- `resolveStreamUrlSafely()` → timeout 8s, fallback URL brute
-- `resolveStreamUrl()` → `followRedirects()` (5 max) + HEAD pour Content-Type + parse M3U/PLS
-- `detectMimeType()` → `audio/mpeg`, `audio/aac`, `audio/ogg`, `application/x-mpegurl`
-- Logo images restent forcées en HTTPS (affichage seulement)
+2. **Rename "Radio Sphere" → "RadioSphere.be"** in all UI text across ~15 files (translations, pages, metadata, privacy policy, cast receiver). Internal code names unchanged.
+
+3. **Version string** — Update SettingsPage to show `RadioSphere.be v1.2.3`.
+
+4. **Privacy policy URL** — Update the link in both `SettingsPage.tsx` (line 574) and `WelcomePage.tsx` (line 102) from `https://mrbender7.github.io/privacy-policy-radiosphere/` to `https://radiosphere.be/privacy-policy.html`.
+
+### Files to modify
+
+| File | Changes |
+|------|---------|
+| `src/pages/Index.tsx` | Increase bottom padding |
+| `src/pages/SettingsPage.tsx` | Layout fix, rename, version bump, privacy URL |
+| `src/pages/HomePage.tsx` | Rename |
+| `src/pages/WelcomePage.tsx` | Rename, privacy URL |
+| `src/i18n/translations.ts` | Rename all ~100 occurrences across 5 languages |
+| `src/contexts/PlayerContext.tsx` | MediaSession artist |
+| `src/hooks/useCast.ts` | Cast metadata artist |
+| `index.html` | Title + meta tags |
+| `docs/privacy-policy.html` | Rename occurrences |
+| `docs/receiver.html` | Rename |
+| `public/about.md` | Document changes |
+

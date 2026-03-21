@@ -126,10 +126,10 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [showTesterModal, setShowTesterModal] = useState(false);
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 pb-4">
+    <div className="flex-1 overflow-y-auto px-4 pb-24">
       <div className="flex items-center gap-3 mt-6 mb-6">
-        <img src={radioSphereLogo} alt="Radio Sphere" className="w-10 h-10 rounded-xl mix-blend-screen animate-logo-glow" />
-        <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">Radio Sphere</h1>
+        <img src={radioSphereLogo} alt="RadioSphere.be" className="w-10 h-10 rounded-xl mix-blend-screen animate-logo-glow" />
+        <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">RadioSphere.be</h1>
       </div>
 
       <h2 className="text-xl font-heading font-bold mb-4 bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("settings.title")}</h2>
@@ -571,7 +571,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       {/* Privacy Policy */}
       <a
-        href="https://mrbender7.github.io/privacy-policy-radiosphere/"
+        href="https://radiosphere.be/privacy-policy.html"
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center justify-center gap-1.5 text-xs text-primary hover:underline mb-3"
@@ -634,7 +634,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           }
         }}
       >
-        Radio Sphere v1.1
+        RadioSphere.be v1.2.3
       </p>
 
       {/* Secret premium unlock dialog */}

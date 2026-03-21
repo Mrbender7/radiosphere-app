@@ -43,8 +43,8 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
       <div className="bg-background px-4 pt-6 pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={radioSphereLogo} alt="Radio Sphere" className="w-12 h-12 rounded-xl mix-blend-screen animate-logo-glow" />
-            <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">Radio Sphere</h1>
+            <img src={radioSphereLogo} alt="RadioSphere.be" className="w-12 h-12 rounded-xl mix-blend-screen animate-logo-glow" />
+            <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere.be</h1>
           </div>
           <CastButton />
         </div>

@@ -23,7 +23,7 @@ Write-Host ">>> Configuration Capacitor..." -ForegroundColor Yellow
 $ConfigJSON = @"
 {
   "appId": "com.fhm.radiosphere",
-  "appName": "Radio Sphere",
+  "appName": "RadioSphere.be",
   "webDir": "dist",
   "server": { "androidScheme": "https", "allowNavigation": ["*"] }
 }
@@ -139,7 +139,7 @@ $WidgetXml = @'
         android:layout_toLeftOf="@+id/widget_play_pause"
         android:layout_marginLeft="16dp"
         android:layout_marginRight="8dp"
-        android:text="Radio Sphere"
+        android:text="RadioSphere.be"
         android:textColor="#FFFFFF"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -330,7 +330,7 @@ public class RadioWidgetProvider extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_layout);
             
-            views.setTextViewText(R.id.widget_title, name != null ? name : "Radio Sphere");
+            views.setTextViewText(R.id.widget_title, name != null ? name : "RadioSphere.be");
             views.setImageViewResource(R.id.widget_play_pause, 
                 isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
 
@@ -546,7 +546,7 @@ public class CastPlugin extends Plugin {
     private void doInitialize(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { castContext = CastContext.getSharedInstance(getContext()); castContext.getSessionManager().addSessionManagerListener(sessionListener, CastSession.class); mediaRouteSelector = new MediaRouteSelector.Builder().addControlCategory(CastMediaControlIntent.categoryForCast(CAST_APP_ID)).build(); mediaRouter = MediaRouter.getInstance(getContext()); mediaRouter.addCallback(mediaRouteSelector, mediaRouterCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY | MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN); updateDeviceAvailability(mediaRouter); JSObject res = new JSObject(); res.put("initialized", true); res.put("available", devicesAvailable); call.resolve(res); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
     @PluginMethod public void requestSession(PluginCall call) { if (!hasPerms()) { requestPermissionForAlias("network", call, "networkPermissionCallback"); return; } try { getActivity().runOnUiThread(() -> { try { if (mediaRouter != null) { androidx.mediarouter.app.MediaRouteChooserDialog d = new androidx.mediarouter.app.MediaRouteChooserDialog(getActivity()); d.setRouteSelector(mediaRouteSelector); d.show(); call.resolve(); } else { call.reject("Not init"); } } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
     @PluginMethod public void endSession(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { if (castContext != null) { CastSession s = castContext.getSessionManager().getCurrentCastSession(); if (s != null) castContext.getSessionManager().endCurrentSession(true); } call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @PluginMethod public void loadMedia(PluginCall call) { String u = call.getString("streamUrl", ""); String t = call.getString("title", "Radio Sphere"); String l = call.getString("logo", ""); try { getActivity().runOnUiThread(() -> { try { CastSession s = castContext != null ? castContext.getSessionManager().getCurrentCastSession() : null; if (s == null) { call.reject("No session"); return; } RemoteMediaClient r = s.getRemoteMediaClient(); if (r == null) { call.reject("No client"); return; } MediaMetadata m = new MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK); m.putString(MediaMetadata.KEY_TITLE, t); m.putString(MediaMetadata.KEY_ARTIST, "Radio Sphere"); if (!l.isEmpty()) m.addImage(new WebImage(Uri.parse(l.replace("http://", "https://")))); MediaInfo info = new MediaInfo.Builder(u).setStreamType(MediaInfo.STREAM_TYPE_LIVE).setContentType("audio/*").setMetadata(m).build(); r.load(new MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build()); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
+    @PluginMethod public void loadMedia(PluginCall call) { String u = call.getString("streamUrl", ""); String t = call.getString("title", "RadioSphere.be"); String l = call.getString("logo", ""); try { getActivity().runOnUiThread(() -> { try { CastSession s = castContext != null ? castContext.getSessionManager().getCurrentCastSession() : null; if (s == null) { call.reject("No session"); return; } RemoteMediaClient r = s.getRemoteMediaClient(); if (r == null) { call.reject("No client"); return; } MediaMetadata m = new MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK); m.putString(MediaMetadata.KEY_TITLE, t); m.putString(MediaMetadata.KEY_ARTIST, "RadioSphere.be"); if (!l.isEmpty()) m.addImage(new WebImage(Uri.parse(l.replace("http://", "https://")))); MediaInfo info = new MediaInfo.Builder(u).setStreamType(MediaInfo.STREAM_TYPE_LIVE).setContentType("audio/*").setMetadata(m).build(); r.load(new MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build()); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
     @PluginMethod public void togglePlayPause(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { CastSession s = castContext != null ? castContext.getSessionManager().getCurrentCastSession() : null; if (s != null && s.getRemoteMediaClient() != null) { RemoteMediaClient c = s.getRemoteMediaClient(); if (c.isPlaying()) c.pause(); else c.play(); } call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
     @Override protected void handleOnDestroy() { if (castContext != null) castContext.getSessionManager().removeSessionManagerListener(sessionListener, CastSession.class); if (mediaRouter != null) mediaRouter.removeCallback(mediaRouterCallback); super.handleOnDestroy(); }
 }
@@ -859,8 +859,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(AUTO_CHANNEL_ID, "Radio Sphere Playback", NotificationManager.IMPORTANCE_LOW);
-            channel.setShowBadge(false); channel.setDescription("Notification pour la lecture Radio Sphere"); channel.enableVibration(false);
+            NotificationChannel channel = new NotificationChannel(AUTO_CHANNEL_ID, "RadioSphere.be Playback", NotificationManager.IMPORTANCE_LOW);
+            channel.setShowBadge(false); channel.setDescription("Notification pour la lecture RadioSphere.be"); channel.enableVibration(false);
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.createNotificationChannel(channel);
         }
@@ -887,8 +887,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         int toggleIcon = isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
         String toggleLabel = isPlaying ? "Pause" : "Play";
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, AUTO_CHANNEL_ID)
-            .setContentTitle(stationName != null ? stationName : "Radio Sphere")
-            .setContentText("Radio Sphere").setSubText("Live")
+            .setContentTitle(stationName != null ? stationName : "RadioSphere.be")
+            .setContentText("RadioSphere.be").setSubText("Live")
             .setSmallIcon(getApplicationInfo().icon).setContentIntent(contentIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(isPlaying).setShowWhen(false)
             .addAction(toggleIcon, toggleLabel, togglePendingIntent)
@@ -949,7 +949,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             String name = intent.getStringExtra("station_name");
             String logo = intent.getStringExtra("station_logo");
             boolean isPlaying = intent.getBooleanExtra("is_playing", false);
-            if (name == null) name = "Radio Sphere";
+            if (name == null) name = "RadioSphere.be";
             if (logo == null) logo = "";
             final String finalLogo = logo;
             final String finalName = name;
@@ -969,7 +969,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private void updateMirrorNotification(String name, boolean isPlaying, Bitmap artwork) {
         MediaMetadataCompat.Builder metaBuilder = new MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, name)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere")
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "RadioSphere.be")
             .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live")
             .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1);
         if (artwork != null) {
@@ -1106,7 +1106,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             // MA-1: Do NOT auto-play — only restore metadata + PAUSED state
             if (currentStation != null) {
                 Uri artUri = (currentStation.logo != null && !currentStation.logo.isEmpty()) ? Uri.parse(currentStation.logo.replace("http://", "https://")) : Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
-                mediaSession.setMetadata(new MediaMetadataCompat.Builder().putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, currentStation.id).putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentStation.name).putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere").putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live").putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artUri.toString()).putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
+                mediaSession.setMetadata(new MediaMetadataCompat.Builder().putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, currentStation.id).putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentStation.name).putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "RadioSphere.be").putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live").putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artUri.toString()).putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
                 startAsForeground(currentStation.name, false);
             }
             updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
@@ -1215,7 +1215,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             });
         }).start();
         Uri artworkUri; if (station.logo != null && !station.logo.isEmpty()) { artworkUri = Uri.parse(station.logo.replace("http://", "https://")); } else { artworkUri = Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder"); }
-        MediaMetadataCompat metadata = new MediaMetadataCompat.Builder().putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, station.id).putString(MediaMetadataCompat.METADATA_KEY_TITLE, station.name).putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere").putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live").putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, artworkUri.toString()).putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artworkUri.toString()).putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, artworkUri.toString()).putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build();
+        MediaMetadataCompat metadata = new MediaMetadataCompat.Builder().putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, station.id).putString(MediaMetadataCompat.METADATA_KEY_TITLE, station.name).putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "RadioSphere.be").putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live").putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, artworkUri.toString()).putString(MediaMetadataCompat.METADATA_KEY_ART_URI, artworkUri.toString()).putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, artworkUri.toString()).putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build();
         mediaSession.setMetadata(metadata); updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
     }
 
@@ -1234,7 +1234,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private String httpGet(String urlStr) throws Exception { HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection(); conn.setRequestMethod("GET"); conn.setConnectTimeout(NETWORK_TIMEOUT_MS); conn.setReadTimeout(NETWORK_TIMEOUT_MS); conn.setRequestProperty("User-Agent", USER_AGENT); conn.setInstanceFollowRedirects(true); BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream())); StringBuilder sb = new StringBuilder(); String line; while ((line = reader.readLine()) != null) sb.append(line).append("\n"); reader.close(); conn.disconnect(); return sb.toString(); }
     private List<StationData> parseApiResponse(String json) { List<StationData> list = new ArrayList<>(); try { JSONArray arr = new JSONArray(json); for (int i = 0; i < arr.length(); i++) { JSONObject obj = arr.getJSONObject(i); String streamUrl = obj.optString("url_resolved", obj.optString("url", "")); if (!streamUrl.isEmpty()) { list.add(new StationData(obj.optString("stationuuid", ""), obj.optString("name", "Unknown"), streamUrl, obj.optString("favicon", ""), obj.optString("country", ""), obj.optString("tags", ""))); } } } catch (Exception e) { } return list; }
     private List<MediaBrowserCompat.MediaItem> toMediaItems(List<StationData> stations) { List<MediaBrowserCompat.MediaItem> items = new ArrayList<>(); for (StationData s : stations) items.add(stationToMediaItem(s)); return items; }
-    private MediaBrowserCompat.MediaItem stationToMediaItem(StationData station) { Uri artworkUri; if (station.logo != null && !station.logo.isEmpty()) { artworkUri = Uri.parse(station.logo.replace("http://", "https://")); } else { artworkUri = Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder"); } MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder().setMediaId(STATION_PREFIX + station.id).setTitle(station.name).setSubtitle("Radio Sphere").setIconUri(artworkUri).build(); return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_PLAYABLE); }
+    private MediaBrowserCompat.MediaItem stationToMediaItem(StationData station) { Uri artworkUri; if (station.logo != null && !station.logo.isEmpty()) { artworkUri = Uri.parse(station.logo.replace("http://", "https://")); } else { artworkUri = Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder"); } MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder().setMediaId(STATION_PREFIX + station.id).setTitle(station.name).setSubtitle("RadioSphere.be").setIconUri(artworkUri).build(); return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_PLAYABLE); }
     private MediaBrowserCompat.MediaItem buildBrowsableItem(String mediaId, String title, String subtitle) { MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder().setMediaId(mediaId).setTitle(title).setSubtitle(subtitle).build(); return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE); }
     private MediaBrowserCompat.MediaItem buildInfoItem(String title, String subtitle) { MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder().setMediaId("info:" + title).setTitle(title).setSubtitle(subtitle).build(); return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE); }
 }
@@ -1266,9 +1266,9 @@ if ($MainAct) {
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         android.app.NotificationChannel autoChannel = new android.app.NotificationChannel(
-            "radio_auto_playback", "Radio Sphere Playback", android.app.NotificationManager.IMPORTANCE_LOW);
+            "radio_auto_playback", "RadioSphere.be Playback", android.app.NotificationManager.IMPORTANCE_LOW);
         autoChannel.setShowBadge(false);
-        autoChannel.setDescription("Notification pour la lecture Radio Sphere");
+        autoChannel.setDescription("Notification pour la lecture RadioSphere.be");
         autoChannel.enableVibration(false);
         nm.createNotificationChannel(autoChannel);
     }

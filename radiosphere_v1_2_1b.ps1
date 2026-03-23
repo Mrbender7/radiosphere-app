@@ -266,7 +266,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
     implementation 'com.android.billingclient:billing:7.1.0'
-    implementation 'androidx.activity:activity:1.9.0'
+    
 "@
     $GradleContent = $GradleContent -replace 'dependencies \{', $DepsBlock
 
@@ -1260,7 +1260,6 @@ if ($MainAct) {
     $OnCreatePatch = @"
   @Override
   public void onCreate(android.os.Bundle savedInstanceState) {
-    androidx.activity.EdgeToEdge.enable(this);
     registerPlugin(RadioAutoPlugin.class);
     registerPlugin(CastPlugin.class);
     registerPlugin(BillingPlugin.class);

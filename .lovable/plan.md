@@ -1,32 +1,54 @@
 
 
-## Plan: Layout fixes + Rename to RadioSphere.be + Privacy link update
+## Edge-to-Edge Display (Android 15 / SDK 35)
 
-This is the previously approved plan with one addition.
+### Context
 
-### Changes
+Google warns that apps targeting SDK 35 will enforce edge-to-edge rendering. Even if we currently target SDK 34, Google may require SDK 35 soon, and adding support now is preventive and simple.
 
-1. **Fix content hidden behind MiniPlayer** — Increase bottom padding in `Index.tsx` (`pb-28`→`pb-36`, `pb-14`→`pb-16`). Add `mb-20` to SettingsPage scroll container so version/easter egg is always visible.
+The good news: **the web layer already handles insets correctly** — all 45 occurrences of `env(safe-area-inset-*)` across BottomNav, MiniPlayer, FullScreenPlayer, Index, etc. are already in place. The only missing piece is the **native Java side**.
 
-2. **Rename "Radio Sphere" → "RadioSphere.be"** in all UI text across ~15 files (translations, pages, metadata, privacy policy, cast receiver). Internal code names unchanged.
+### What to do
 
-3. **Version string** — Update SettingsPage to show `RadioSphere.be v1.2.3`.
+**1. Add `EdgeToEdge.enable(this)` in MainActivity (via PS1)**
 
-4. **Privacy policy URL** — Update the link in both `SettingsPage.tsx` (line 574) and `WelcomePage.tsx` (line 102) from `https://mrbender7.github.io/privacy-policy-radiosphere/` to `https://radiosphere.be/privacy-policy.html`.
+In the `onCreate` patch of `radiosphere_v1_2_1b.ps1`, add one line before `super.onCreate()`:
+
+```java
+@Override
+public void onCreate(android.os.Bundle savedInstanceState) {
+    androidx.activity.EdgeToEdge.enable(this);  // ← NEW
+    registerPlugin(RadioAutoPlugin.class);
+    registerPlugin(CastPlugin.class);
+    registerPlugin(BillingPlugin.class);
+    super.onCreate(savedInstanceState);
+    // ... rest unchanged
+}
+```
+
+**2. Add the `androidx.activity` dependency in Gradle**
+
+In the Gradle dependencies block of the PS1, add:
+```gradle
+implementation 'androidx.activity:activity:1.9.0'
+```
+
+This provides the `EdgeToEdge` class. It's a lightweight dependency.
+
+**3. Ensure `MainActivity extends AppCompatActivity` or `BridgeActivity`**
+
+Capacitor's `BridgeActivity` already extends `AppCompatActivity` → `ComponentActivity` → `Activity`, so `EdgeToEdge.enable()` is compatible.
 
 ### Files to modify
 
-| File | Changes |
-|------|---------|
-| `src/pages/Index.tsx` | Increase bottom padding |
-| `src/pages/SettingsPage.tsx` | Layout fix, rename, version bump, privacy URL |
-| `src/pages/HomePage.tsx` | Rename |
-| `src/pages/WelcomePage.tsx` | Rename, privacy URL |
-| `src/i18n/translations.ts` | Rename all ~100 occurrences across 5 languages |
-| `src/contexts/PlayerContext.tsx` | MediaSession artist |
-| `src/hooks/useCast.ts` | Cast metadata artist |
-| `index.html` | Title + meta tags |
-| `docs/privacy-policy.html` | Rename occurrences |
-| `docs/receiver.html` | Rename |
-| `public/about.md` | Document changes |
+| File | Change |
+|------|--------|
+| `radiosphere_v1_2_1b.ps1` | Add `EdgeToEdge.enable(this)` in onCreate patch + add `androidx.activity` Gradle dependency |
+| `public/about.md` | Document the edge-to-edge compliance fix |
+
+### Risk assessment
+
+- **Low risk**: The web layer already handles all insets via CSS `env(safe-area-inset-*)`. Adding `EdgeToEdge.enable()` simply tells Android to draw behind system bars, which Capacitor's WebView already supports.
+- **No visual change on current devices**: On SDK 34 and below, `enableEdgeToEdge` is a no-op or gracefully handled.
+- **Future-proof**: When Google requires SDK 35, we're already compliant.
 

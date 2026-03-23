@@ -859,8 +859,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(AUTO_CHANNEL_ID, "Radio Sphere Playback", NotificationManager.IMPORTANCE_LOW);
-            channel.setShowBadge(false); channel.setDescription("Notification pour la lecture Radio Sphere"); channel.enableVibration(false);
+            NotificationChannel channel = new NotificationChannel(AUTO_CHANNEL_ID, "RadioSphere.be Playback", NotificationManager.IMPORTANCE_LOW);
+            channel.setShowBadge(false); channel.setDescription("Notification pour la lecture RadioSphere.be"); channel.enableVibration(false);
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.createNotificationChannel(channel);
         }
@@ -1266,9 +1266,9 @@ if ($MainAct) {
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         android.app.NotificationChannel autoChannel = new android.app.NotificationChannel(
-            "radio_auto_playback", "Radio Sphere Playback", android.app.NotificationManager.IMPORTANCE_LOW);
+            "radio_auto_playback", "RadioSphere.be Playback", android.app.NotificationManager.IMPORTANCE_LOW);
         autoChannel.setShowBadge(false);
-        autoChannel.setDescription("Notification pour la lecture Radio Sphere");
+        autoChannel.setDescription("Notification pour la lecture RadioSphere.be");
         autoChannel.enableVibration(false);
         nm.createNotificationChannel(autoChannel);
     }

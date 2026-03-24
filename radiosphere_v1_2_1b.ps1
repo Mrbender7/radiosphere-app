@@ -3,10 +3,10 @@
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 5
+$VersionCode = 8
 $VersionName = "1.2.3"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.1.0"
+$ProjectFolder = "radiosphere-1.2.3 (version 8)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 Write-Host ">>> Lancement du Build v1.2.3 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan

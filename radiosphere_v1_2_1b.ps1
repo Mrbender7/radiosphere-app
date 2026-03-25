@@ -121,12 +121,13 @@ $WidgetXml = @'
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/station_placeholder">
+    android:background="#1A1A2E">
 
     <ImageView
         android:id="@+id/widget_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:src="@drawable/station_placeholder"
         android:scaleType="centerCrop"
         android:alpha="0.4" />
 

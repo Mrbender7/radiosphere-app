@@ -276,6 +276,47 @@ dependencies {
     $GradleContent = $GradleContent -replace '(versionCode\s+)\d+', "`${1}$VersionCode"
     $GradleContent = $GradleContent -replace '(versionName\s+)"[^"]*"', "`${1}`"$VersionName`""
 
+    # --- ProGuard / R8 : génère mapping.txt pour Google Play ---
+    Write-Host ">>> Gradle: Activation R8 + ProGuard (mapping.txt pour desobscurcissement)..." -ForegroundColor Yellow
+    $BuildTypesBlock = @"
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+"@
+    if ($GradleContent -notmatch 'buildTypes') {
+        $GradleContent = $GradleContent -replace '(defaultConfig\s*\{[^}]*\})', "`$1`n$BuildTypesBlock"
+    }
+
+    # --- Créer proguard-rules.pro si absent ---
+    $ProguardPath = "android/app/proguard-rules.pro"
+    if (!(Test-Path $ProguardPath)) {
+        $ProguardRules = @"
+# RadioSphere ProGuard Rules
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Keep Capacitor
+-keep class com.getcapacitor.** { *; }
+-keep class com.fhm.radiosphere.** { *; }
+
+# Keep ExoPlayer
+-keep class com.google.android.exoplayer2.** { *; }
+
+# Keep Cast SDK
+-keep class com.google.android.gms.cast.** { *; }
+
+# Keep Billing
+-keep class com.android.vending.billing.** { *; }
+"@
+        [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $ProguardPath), $ProguardRules, $UTF8NoBOM)
+        Write-Host "    proguard-rules.pro cree" -ForegroundColor DarkGray
+    }
+
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $GradleAppPath), $GradleContent, $UTF8NoBOM)
 }
 

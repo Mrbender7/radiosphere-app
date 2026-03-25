@@ -566,6 +566,17 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         {t("settings.privacyPolicy")}
       </a>
 
+      {/* Website link */}
+      <a
+        href="https://radiosphere.be"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-center gap-1.5 text-xs text-primary hover:underline mb-3"
+      >
+        <ExternalLink className="w-3.5 h-3.5" />
+        {t("common.website")}
+      </a>
+
       {/* Reopen welcome page */}
       {onReopenWelcome && (
         <button

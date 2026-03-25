@@ -1,6 +1,6 @@
 import { useState } from "react";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
-import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck } from "lucide-react";
+import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, ExternalLink } from "lucide-react";
 import { requestAllPermissions } from "@/utils/permissions";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
@@ -106,6 +106,16 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
       >
         <ShieldCheck className="w-3 h-3" />
         {t("settings.privacyPolicy")}
+      </a>
+
+      <a
+        href="https://radiosphere.be"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:underline mt-2"
+      >
+        <ExternalLink className="w-3 h-3" />
+        {t("common.website")}
       </a>
 
       <p className="text-[10px] text-muted-foreground mt-3 opacity-60">RadioSphere.be v1.2.3</p>

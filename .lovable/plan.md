@@ -1,54 +1,52 @@
 
 
-## Edge-to-Edge Display (Android 15 / SDK 35)
+## Plan: Remove Tester Reward System + Add radiosphere.be Link
 
 ### Context
+The closed beta is over. We need to remove all tester-specific UI (auto-popup modal on first launch + "MESSAGE AUX TESTEURS" button in settings) and add a link to the website radiosphere.be on the welcome page and settings page.
 
-Google warns that apps targeting SDK 35 will enforce edge-to-edge rendering. Even if we currently target SDK 34, Google may require SDK 35 soon, and adding support now is preventive and simple.
+### Changes
 
-The good news: **the web layer already handles insets correctly** — all 45 occurrences of `env(safe-area-inset-*)` across BottomNav, MiniPlayer, FullScreenPlayer, Index, etc. are already in place. The only missing piece is the **native Java side**.
+**1. Remove TesterThankYouModal auto-popup from Index.tsx**
+- Remove import of `TesterThankYouModal`
+- Remove `TESTER_MODAL_KEY` constant
+- Remove `showTesterModal` state
+- Remove the `<TesterThankYouModal>` JSX block (lines 109-119)
 
-### What to do
+**2. Remove tester button + modal from SettingsPage.tsx**
+- Remove `TesterThankYouModal` import
+- Remove `Gift` from lucide imports
+- Remove `showTesterModal` state (line 126)
+- Remove the "Tester message button" block (lines 507-518)
+- Remove `<TesterThankYouModal>` at bottom (lines 724-725)
 
-**1. Add `EdgeToEdge.enable(this)` in MainActivity (via PS1)**
+**3. Add radiosphere.be website link**
+- **SettingsPage.tsx**: Add a link `https://radiosphere.be` with an `ExternalLink` icon, placed next to the privacy policy link (around line 581)
+- **WelcomePage.tsx**: Add a similar link below the privacy policy link (around line 108)
+- **translations.ts**: Add a key like `"common.website"` → "Visit our website" in all 5 languages
 
-In the `onCreate` patch of `radiosphere_v1_2_1b.ps1`, add one line before `super.onCreate()`:
+**4. Clean up translations**
+- Remove all `tester.*` keys from all 5 languages in `translations.ts` (modalTitle, modalMessage, sendEmail, close, menuButton)
 
-```java
-@Override
-public void onCreate(android.os.Bundle savedInstanceState) {
-    androidx.activity.EdgeToEdge.enable(this);  // ← NEW
-    registerPlugin(RadioAutoPlugin.class);
-    registerPlugin(CastPlugin.class);
-    registerPlugin(BillingPlugin.class);
-    super.onCreate(savedInstanceState);
-    // ... rest unchanged
-}
-```
+**5. TesterThankYouModal component**
+- Delete `src/components/TesterThankYouModal.tsx` entirely (dead code)
 
-**2. Add the `androidx.activity` dependency in Gradle**
-
-In the Gradle dependencies block of the PS1, add:
-```gradle
-implementation 'androidx.activity:activity:1.9.0'
-```
-
-This provides the `EdgeToEdge` class. It's a lightweight dependency.
-
-**3. Ensure `MainActivity extends AppCompatActivity` or `BridgeActivity`**
-
-Capacitor's `BridgeActivity` already extends `AppCompatActivity` → `ComponentActivity` → `Activity`, so `EdgeToEdge.enable()` is compatible.
+**6. PS1 verification**
+- The active PS1 (`radiosphere_v1_2_1b.ps1`) has no tester references — no changes needed
 
 ### Files to modify
 
 | File | Change |
 |------|--------|
-| `radiosphere_v1_2_1b.ps1` | Add `EdgeToEdge.enable(this)` in onCreate patch + add `androidx.activity` Gradle dependency |
-| `public/about.md` | Document the edge-to-edge compliance fix |
+| `src/pages/Index.tsx` | Remove tester modal auto-popup |
+| `src/pages/SettingsPage.tsx` | Remove tester button/modal, add radiosphere.be link |
+| `src/pages/WelcomePage.tsx` | Add radiosphere.be link |
+| `src/i18n/translations.ts` | Remove `tester.*` keys, add `common.website` |
+| `src/components/TesterThankYouModal.tsx` | Delete file |
 
-### Risk assessment
+### Layout impact
+The removed tester button was inside the Premium `CollapsibleSection`. Without it, the section simply ends after "Restore Purchases" — no empty space or visual gap. Clean and natural.
 
-- **Low risk**: The web layer already handles all insets via CSS `env(safe-area-inset-*)`. Adding `EdgeToEdge.enable()` simply tells Android to draw behind system bars, which Capacitor's WebView already supports.
-- **No visual change on current devices**: On SDK 34 and below, `enableEdgeToEdge` is a no-op or gracefully handled.
-- **Future-proof**: When Google requires SDK 35, we're already compliant.
+### Premium page
+The `PremiumPage.tsx` and premium purchase flow are completely unrelated to the tester system and remain untouched.
 

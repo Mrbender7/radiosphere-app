@@ -78,6 +78,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pausedAtRef = useRef<number>(0);
   const currentStationRef = useRef<RadioStation | null>(null);
+  const streamDeadRef = useRef(false); // true when the stream died (error/stalled beyond recovery)
   const reloadStreamRef = useRef<() => void>(() => {});
   const [state, setState] = useState<PlayerState>({
     currentStation: null,
@@ -177,6 +178,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     const onCanplay = () => {
       audio.play().then(() => {
         retryCountRef.current = 0;
+        streamDeadRef.current = false;
         setState(s => ({ ...s, isPlaying: true, isBuffering: false }));
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
         startSilentLoop();
@@ -400,6 +402,8 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         console.warn("[RadioSphere] Blob playback error ignored (time-shift), StreamBuffer will handle recovery");
         return;
       }
+      streamDeadRef.current = true;
+      console.warn("[RadioSphere] Stream error — marking stream as dead");
       setState(s => ({ ...s, isPlaying: false }));
       stopSilentLoop();
       stopHeartbeat();
@@ -521,6 +525,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
 
       retryCountRef.current = 0;
+      streamDeadRef.current = false;
       isPlayingRef.current = false;
       setState(s => ({ ...s, currentStation: station, isBuffering: true, isPlaying: false }));
       const secureLogo = station.logo?.replace('http://', 'https://');
@@ -628,21 +633,38 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false }));
       updateMediaSession(state.currentStation, false);
     } else {
-      audio.play().then(() => {
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      // Detect if the audio element is in a dead/error state and needs a hard reset
+      const audioDead = streamDeadRef.current ||
+        audio.error !== null ||
+        audio.networkState === 3 /* NETWORK_NO_SOURCE */ ||
+        (!audio.src || audio.src === '') ||
+        (audio.readyState === 0 && audio.networkState !== 2);
+
+      if (audioDead) {
+        console.log("[RadioSphere] togglePlay: stream is dead/broken, performing hard reset");
+        // Reset retry counter so reloadStream gets fresh attempts
         retryCountRef.current = 0;
-        isPlayingRef.current = true;
-        setState(s => ({ ...s, isPlaying: true }));
-        startSilentLoop();
-        startHeartbeat();
-        requestWakeLock();
-        notifyNativePlaybackState(state.currentStation!, true);
-        updateMediaSession(state.currentStation!, true);
-      }).catch(() => {
-        console.log("[RadioSphere] togglePlay: play() failed, reloading stream");
-        retryCountRef.current = 0;
+        streamDeadRef.current = false;
         reloadStream();
-      });
+      } else {
+        audio.play().then(() => {
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+          retryCountRef.current = 0;
+          streamDeadRef.current = false;
+          isPlayingRef.current = true;
+          setState(s => ({ ...s, isPlaying: true }));
+          startSilentLoop();
+          startHeartbeat();
+          requestWakeLock();
+          notifyNativePlaybackState(state.currentStation!, true);
+          updateMediaSession(state.currentStation!, true);
+        }).catch(() => {
+          console.log("[RadioSphere] togglePlay: play() failed, performing hard reset");
+          retryCountRef.current = 0;
+          streamDeadRef.current = false;
+          reloadStream();
+        });
+      }
     }
   }, [state.isPlaying, state.currentStation, releaseWakeLock, requestWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, reloadStream, isCasting, toggleCastPlayPause]);
 

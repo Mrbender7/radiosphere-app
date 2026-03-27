@@ -632,21 +632,38 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false }));
       updateMediaSession(state.currentStation, false);
     } else {
-      audio.play().then(() => {
-        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      // Detect if the audio element is in a dead/error state and needs a hard reset
+      const audioDead = streamDeadRef.current ||
+        audio.error !== null ||
+        audio.networkState === 3 /* NETWORK_NO_SOURCE */ ||
+        (!audio.src || audio.src === '') ||
+        (audio.readyState === 0 && audio.networkState !== 2);
+
+      if (audioDead) {
+        console.log("[RadioSphere] togglePlay: stream is dead/broken, performing hard reset");
+        // Reset retry counter so reloadStream gets fresh attempts
         retryCountRef.current = 0;
-        isPlayingRef.current = true;
-        setState(s => ({ ...s, isPlaying: true }));
-        startSilentLoop();
-        startHeartbeat();
-        requestWakeLock();
-        notifyNativePlaybackState(state.currentStation!, true);
-        updateMediaSession(state.currentStation!, true);
-      }).catch(() => {
-        console.log("[RadioSphere] togglePlay: play() failed, reloading stream");
-        retryCountRef.current = 0;
+        streamDeadRef.current = false;
         reloadStream();
-      });
+      } else {
+        audio.play().then(() => {
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+          retryCountRef.current = 0;
+          streamDeadRef.current = false;
+          isPlayingRef.current = true;
+          setState(s => ({ ...s, isPlaying: true }));
+          startSilentLoop();
+          startHeartbeat();
+          requestWakeLock();
+          notifyNativePlaybackState(state.currentStation!, true);
+          updateMediaSession(state.currentStation!, true);
+        }).catch(() => {
+          console.log("[RadioSphere] togglePlay: play() failed, performing hard reset");
+          retryCountRef.current = 0;
+          streamDeadRef.current = false;
+          reloadStream();
+        });
+      }
     }
   }, [state.isPlaying, state.currentStation, releaseWakeLock, requestWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, reloadStream, isCasting, toggleCastPlayPause]);
 

@@ -178,6 +178,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     const onCanplay = () => {
       audio.play().then(() => {
         retryCountRef.current = 0;
+        streamDeadRef.current = false;
         setState(s => ({ ...s, isPlaying: true, isBuffering: false }));
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
         startSilentLoop();

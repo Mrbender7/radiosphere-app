@@ -401,6 +401,8 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         console.warn("[RadioSphere] Blob playback error ignored (time-shift), StreamBuffer will handle recovery");
         return;
       }
+      streamDeadRef.current = true;
+      console.warn("[RadioSphere] Stream error — marking stream as dead");
       setState(s => ({ ...s, isPlaying: false }));
       stopSilentLoop();
       stopHeartbeat();

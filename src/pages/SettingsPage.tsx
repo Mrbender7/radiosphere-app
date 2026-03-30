@@ -463,20 +463,6 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </div>
         )}
 
-        {/* Lock button — only visible when premium is active */}
-        {isPremium && (
-          <div className="mt-4 pt-3 border-t border-border">
-            <Button
-              onClick={() => lockPremium()}
-              variant="outline"
-              size="sm"
-              className="w-full rounded-lg border-destructive/30 text-destructive text-xs gap-1.5"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              {t("premium.lock")}
-            </Button>
-          </div>
-        )}
 
         {/* Restore purchases */}
         <div className="mt-3 pt-3 border-t border-border">

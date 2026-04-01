@@ -3,7 +3,7 @@
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 8
+$VersionCode = 9
 $VersionName = "1.2.3"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.2.3 (version 8)"
@@ -266,7 +266,7 @@ dependencies {
     implementation 'androidx.media:media:1.7.0'
     implementation 'com.google.android.gms:play-services-cast-framework:21.4.0'
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
-    implementation 'com.android.billingclient:billing:7.1.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
     
 "@
     $GradleContent = $GradleContent -replace 'dependencies \{', $DepsBlock

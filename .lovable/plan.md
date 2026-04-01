@@ -1,52 +1,40 @@
 
 
-## Plan: Remove Tester Reward System + Add radiosphere.be Link
+## Analyse du problème Google Play Billing
 
-### Context
-The closed beta is over. We need to remove all tester-specific UI (auto-popup modal on first launch + "MESSAGE AUX TESTEURS" button in settings) and add a link to the website radiosphere.be on the welcome page and settings page.
+### Constat
 
-### Changes
+Le script de build actif (`radiosphere_v1_2_1b.ps1`) déclare déjà `com.android.billingclient:billing:7.1.0` — conforme à l'exigence ≥ 7.0.0.
 
-**1. Remove TesterThankYouModal auto-popup from Index.tsx**
-- Remove import of `TesterThankYouModal`
-- Remove `TESTER_MODAL_KEY` constant
-- Remove `showTesterModal` state
-- Remove the `<TesterThankYouModal>` JSX block (lines 109-119)
+Le message de Google signifie probablement que **l'AAB actuellement publié sur le Play Store a été compilé avec une version antérieure** (6.1.0, présente dans les anciens scripts archivés).
 
-**2. Remove tester button + modal from SettingsPage.tsx**
-- Remove `TesterThankYouModal` import
-- Remove `Gift` from lucide imports
-- Remove `showTesterModal` state (line 126)
-- Remove the "Tester message button" block (lines 507-518)
-- Remove `<TesterThankYouModal>` at bottom (lines 724-725)
+### Solution rapide (sans changement de code)
 
-**3. Add radiosphere.be website link**
-- **SettingsPage.tsx**: Add a link `https://radiosphere.be` with an `ExternalLink` icon, placed next to the privacy policy link (around line 581)
-- **WelcomePage.tsx**: Add a similar link below the privacy policy link (around line 108)
-- **translations.ts**: Add a key like `"common.website"` → "Visit our website" in all 5 languages
+Reconstruire et republier l'app avec le script actuel (`radiosphere_v1_2_1b.ps1`) qui utilise déjà 7.1.0. Incrémenter `$VersionCode` (actuellement 8 → 9) et publier le nouvel AAB.
 
-**4. Clean up translations**
-- Remove all `tester.*` keys from all 5 languages in `translations.ts` (modalTitle, modalMessage, sendEmail, close, menuButton)
+### Solution recommandée — Upgrade vers Billing v8
 
-**5. TesterThankYouModal component**
-- Delete `src/components/TesterThankYouModal.tsx` entirely (dead code)
+Google recommande la v8 pour les dernières fonctionnalités de monétisation. Changements nécessaires :
 
-**6. PS1 verification**
-- The active PS1 (`radiosphere_v1_2_1b.ps1`) has no tester references — no changes needed
+1. **`radiosphere_v1_2_1b.ps1`** — Gradle dependency  
+   Remplacer `com.android.billingclient:billing:7.1.0` par `com.android.billingclient:billing:8.0.0` et incrémenter `$VersionCode` à 9.
 
-### Files to modify
+2. **`radiosphere_v1_2_1b.ps1`** — BillingPlugin.java (embedded in script)  
+   L'API Billing v8 change certaines signatures :
+   - `enablePendingPurchases(PendingPurchasesParams)` reste identique (introduit en v7, stable en v8)
+   - Vérifier la compatibilité des callbacks `PurchasesUpdatedListener` et `queryPurchasesAsync` (stables entre v7 et v8)
+   - Pas de breaking change majeur entre 7.1.0 et 8.0.0 pour le use-case actuel (one-time purchase)
 
-| File | Change |
-|------|--------|
-| `src/pages/Index.tsx` | Remove tester modal auto-popup |
-| `src/pages/SettingsPage.tsx` | Remove tester button/modal, add radiosphere.be link |
-| `src/pages/WelcomePage.tsx` | Add radiosphere.be link |
-| `src/i18n/translations.ts` | Remove `tester.*` keys, add `common.website` |
-| `src/components/TesterThankYouModal.tsx` | Delete file |
+3. **Aucun changement côté TypeScript** — `src/plugins/BillingPlugin.ts` et `src/contexts/PremiumContext.tsx` restent inchangés car l'interface Capacitor ne change pas.
 
-### Layout impact
-The removed tester button was inside the Premium `CollapsibleSection`. Without it, the section simply ends after "Restore Purchases" — no empty space or visual gap. Clean and natural.
+### Fichiers modifiés
 
-### Premium page
-The `PremiumPage.tsx` and premium purchase flow are completely unrelated to the tester system and remain untouched.
+| Fichier | Modification |
+|---|---|
+| `radiosphere_v1_2_1b.ps1` | `$VersionCode` 8→9, billing 7.1.0→8.0.0 |
+
+### Ce qui ne change pas
+- Aucune modification de l'interface graphique
+- Aucune modification des fichiers TypeScript
+- Le `BillingPlugin.java` embarqué dans le script reste fonctionnellement identique
 

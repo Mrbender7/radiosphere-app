@@ -685,7 +685,8 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 
             QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder().setProductList(productList).build();
 
-            billingClient.queryProductDetailsAsync(params, (billingResult, productDetailsList) -> {
+            billingClient.queryProductDetailsAsync(params, (billingResult, queryProductDetailsResult) -> {
+                List<ProductDetails> productDetailsList = queryProductDetailsResult.getProductDetailsList();
                 if (billingResult.getResponseCode() != BillingClient.BillingResponseCode.OK || productDetailsList == null || productDetailsList.isEmpty()) {
                     call.reject("Product not found"); return;
                 }

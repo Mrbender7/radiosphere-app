@@ -7,7 +7,11 @@ import { ChevronDown, Play, Pause, Square, Circle, Rewind, FastForward, Radio } 
 import { toast } from "sonner";
 import { useState, useRef, useCallback } from "react";
 
-const MAX_BUFFER_DISPLAY = 5 * 60; // 300s = 5 min max display
+const formatMaxTime = (s: number) => {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return sec > 0 ? `${m}:${String(sec).padStart(2, "0")}` : `${m}:00`;
+};
 
 interface TimebackMachineProps {
   onClose: () => void;
@@ -25,20 +29,28 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
     isLive,
     bufferAvailable,
     currentSeekOffsetSeconds,
+    maxSeekSeconds,
+    maxRecordingSeconds,
     startRecording,
     stopRecording,
     seekBack,
     returnToLive,
   } = useStreamBuffer();
 
+  const MAX_BUFFER_DISPLAY = maxSeekSeconds;
   const timelineRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const handleRewind = () => {
     const totalBuffer = Math.floor(bufferSeconds);
     if (totalBuffer < 2) return;
-    const newOffset = Math.min(currentSeekOffsetSeconds + 15, totalBuffer);
-    seekBack(newOffset);
+    const newOffset = Math.min(currentSeekOffsetSeconds + 15, totalBuffer, maxSeekSeconds);
+    if (!isPremium && newOffset >= STANDARD_SEEK_LIMIT) {
+      toast(t("player.standardSeekLimit"), {
+        description: t("player.upgradePremiumSeek"),
+      });
+    }
+    seekBack(Math.min(newOffset, maxSeekSeconds));
   };
 
   const handleForward = () => {
@@ -50,11 +62,9 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
     }
   };
 
+  const STANDARD_SEEK_LIMIT = 60;
+
   const handleRecToggle = async () => {
-    if (!isPremium) {
-      toast.error(t("player.recordPremiumOnly"));
-      return;
-    }
     if (isRecording) {
       const result = await stopRecording();
       if (result) {
@@ -165,7 +175,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
       <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6">
         <CassetteAnimation
           duration={isRecording ? recordingDuration : Math.floor(bufferSeconds)}
-          maxDuration={isRecording ? 600 : 300}
+          maxDuration={isRecording ? maxRecordingSeconds : maxSeekSeconds}
           stationName={currentStation.name}
           stationLogo={currentStation.logo}
           size="large"
@@ -177,9 +187,10 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
           <span className={`w-2 h-2 rounded-full ${totalBuffer > 2 ? 'bg-green-500' : 'bg-yellow-500 animate-pulse'}`} />
           {totalBuffer > 2
-            ? `Buffer: ${formatTime(totalBuffer)} / 5:00`
+            ? `Buffer: ${formatTime(totalBuffer)} / ${formatMaxTime(maxSeekSeconds)}`
             : t("player.bufferLoading") || "Chargement du buffer..."
           }
+          {!isPremium && <span className="text-amber-400 ml-1">(Standard)</span>}
         </div>
 
         {/* Debug info */}
@@ -319,11 +330,18 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
 
           {/* Recording timer */}
           {isRecording && (
-            <div className="flex items-center justify-center gap-2 pt-1">
-              <div className="w-2 h-2 rounded-full bg-red-500 rec-blink" />
-              <span className="text-sm font-mono font-bold text-red-400 tracking-wider">
-                REC {formatTime(recordingDuration)}
-              </span>
+            <div className="flex flex-col items-center gap-1 pt-1">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-red-500 rec-blink" />
+                <span className="text-sm font-mono font-bold text-red-400 tracking-wider">
+                  REC {formatTime(recordingDuration)} / {formatMaxTime(maxRecordingSeconds)}
+                </span>
+              </div>
+              {!isPremium && (
+                <span className="text-[10px] text-amber-400">
+                  Standard: max {formatMaxTime(maxRecordingSeconds)} • Premium: 30:00
+                </span>
+              )}
             </div>
           )}
         </div>

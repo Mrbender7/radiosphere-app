@@ -275,36 +275,22 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               {/* TBM Button — w-32 h-32 (doubled from w-16) */}
               <div className="relative">
                 <button
-                  onClick={() => {
-                    if (!isPremium) {
-                      toast.error(t("premium.tbmLocked"));
-                      return;
-                    }
-                    setShowTimeback(true);
-                  }}
+                  onClick={() => setShowTimeback(true)}
                   className={`w-32 h-32 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
-                    !isPremium ? "opacity-40 grayscale" : bufferAvailable
+                    bufferAvailable
                       ? "animate-tbm-glow"
                       : "animate-tbm-glow-idle"
                   }`}
                   style={{
                     background: 'hsl(0,0%,2%)',
                     border: '2px solid hsla(0,0%,10%,0.5)',
-                    boxShadow: bufferAvailable && isPremium
+                    boxShadow: bufferAvailable
                       ? undefined
                       : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
                   }}
                 >
                   <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full" />
                 </button>
-                {!isPremium && (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="bg-black/60 rounded-full px-3 py-1.5 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-amber-400" />
-                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Premium</span>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Play/Pause */}

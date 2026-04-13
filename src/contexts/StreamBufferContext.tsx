@@ -45,7 +45,13 @@ const PREMIUM_BUFFER_BYTES = 5 * 60 * 20 * 1024;
 
 export function StreamBufferProvider({ children }: { children: React.ReactNode }) {
   const { currentStation, isPlaying } = usePlayer();
+  const { isPremium } = usePremium();
   const { t } = useTranslation();
+
+  const maxSeekSeconds = isPremium ? PREMIUM_SEEK_LIMIT : STANDARD_SEEK_LIMIT;
+  const maxRecordingSeconds = isPremium ? PREMIUM_RECORDING_LIMIT : STANDARD_RECORDING_LIMIT;
+  const maxBufferBytes = isPremium ? PREMIUM_BUFFER_BYTES : STANDARD_BUFFER_BYTES;
+  const maxBufferDuration = isPremium ? PREMIUM_SEEK_LIMIT : STANDARD_SEEK_LIMIT;
 
   const chunksRef = useRef<TimestampedChunk[]>([]);
   const totalBytesRef = useRef(0);
@@ -89,7 +95,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const trimBuffer = useCallback(() => {
-    while (totalBytesRef.current > MAX_BUFFER_BYTES && chunksRef.current.length > 0) {
+    while (totalBytesRef.current > maxBufferBytes && chunksRef.current.length > 0) {
       const removed = chunksRef.current.shift()!;
       totalBytesRef.current -= removed.data.byteLength;
       if (recordingStartIdxRef.current > 0) {
@@ -107,7 +113,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       return;
     }
     const duration = (chunks[chunks.length - 1].time - chunks[0].time) / 1000;
-    setBufferSeconds(Math.min(duration, MAX_BUFFER_DURATION));
+    setBufferSeconds(Math.min(duration, maxBufferDuration));
   }, []);
 
   const stopFetch = useCallback(() => {
@@ -350,6 +356,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     <StreamBufferContext.Provider value={{
       bufferSeconds, isRecording, recordingDuration, isLive, canSeekBack,
       bufferAvailable, recordingAvailable, currentSeekOffsetSeconds,
+      maxSeekSeconds, maxRecordingSeconds,
       startRecording, stopRecording, seekBack, returnToLive,
     }}>
       {children}

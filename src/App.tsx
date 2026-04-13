@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { FavoritesProvider, useFavoritesContext } from "@/contexts/FavoritesContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
+import { PremiumProvider } from "@/contexts/PremiumContext";
 import { StreamBufferProvider } from "@/contexts/StreamBufferContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -18,9 +19,11 @@ function CoreProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <PlayerProvider onStationPlay={addRecent}>
-      <StreamBufferProvider>
-        {children}
-      </StreamBufferProvider>
+      <PremiumProvider>
+        <StreamBufferProvider>
+          {children}
+        </StreamBufferProvider>
+      </PremiumProvider>
     </PlayerProvider>
   );
 }

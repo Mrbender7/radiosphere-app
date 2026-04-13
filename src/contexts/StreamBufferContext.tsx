@@ -104,7 +104,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
         recordingStartIdxRef.current = 0;
       }
     }
-  }, []);
+  }, [maxBufferBytes]);
 
   const updateBufferSeconds = useCallback(() => {
     const chunks = chunksRef.current;
@@ -114,7 +114,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     }
     const duration = (chunks[chunks.length - 1].time - chunks[0].time) / 1000;
     setBufferSeconds(Math.min(duration, maxBufferDuration));
-  }, []);
+  }, [maxBufferDuration]);
 
   const stopFetch = useCallback(() => {
     if (fetchControllerRef.current) {

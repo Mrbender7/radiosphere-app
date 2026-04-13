@@ -333,7 +333,28 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     setRecordingAvailable(bufferAvailable);
   }, [bufferAvailable]);
 
+  // Auto-stop recording when limit is reached
   useEffect(() => {
+    if (!isRecording) return;
+    if (recordingDuration >= maxRecordingSeconds) {
+      // Auto-stop
+      stopRecording().then((result) => {
+        if (result) {
+          // The result will be handled by the component via onRecordingResult
+        }
+      });
+      if (!isPremium) {
+        toast(t("player.standardRecordingLimit"), {
+          description: t("player.upgradePremiumRecording"),
+          action: { label: "Premium", onClick: () => {} },
+        });
+      } else {
+        toast.info(t("player.recordingMaxReached"));
+      }
+    }
+  }, [recordingDuration, maxRecordingSeconds, isRecording, isPremium, stopRecording, t]);
+
+
     const handleBlobEnded = () => {
       if (!isLive && seekBlobUrlRef.current && globalAudio.src.startsWith('blob:')) {
         returnToLiveInternal();

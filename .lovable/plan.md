@@ -1,40 +1,46 @@
 
 
-## Analyse du problème Google Play Billing
+## Modification de la TimeBack Machine : limites Standard vs Premium
 
-### Constat
+### Changement de logique
 
-Le script de build actif (`radiosphere_v1_2_1b.ps1`) déclare déjà `com.android.billingclient:billing:7.1.0` — conforme à l'exigence ≥ 7.0.0.
+Actuellement, la TimeBack Machine est **entierement verrouillée** pour les utilisateurs non-premium. La nouvelle logique :
 
-Le message de Google signifie probablement que **l'AAB actuellement publié sur le Play Store a été compilé avec une version antérieure** (6.1.0, présente dans les anciens scripts archivés).
+- **Standard** : accès libre, mais limité a **60 secondes** (seek-back ET enregistrement)
+- **Premium** : seek-back jusqu'a 300s (5 min, inchange), enregistrement jusqu'a **1800 secondes** (30 min)
+- Quand un utilisateur standard atteint 60s, un toast s'affiche pour l'inviter a passer Premium
 
-### Solution rapide (sans changement de code)
-
-Reconstruire et republier l'app avec le script actuel (`radiosphere_v1_2_1b.ps1`) qui utilise déjà 7.1.0. Incrémenter `$VersionCode` (actuellement 8 → 9) et publier le nouvel AAB.
-
-### Solution recommandée — Upgrade vers Billing v8
-
-Google recommande la v8 pour les dernières fonctionnalités de monétisation. Changements nécessaires :
-
-1. **`radiosphere_v1_2_1b.ps1`** — Gradle dependency  
-   Remplacer `com.android.billingclient:billing:7.1.0` par `com.android.billingclient:billing:8.0.0` et incrémenter `$VersionCode` à 9.
-
-2. **`radiosphere_v1_2_1b.ps1`** — BillingPlugin.java (embedded in script)  
-   L'API Billing v8 change certaines signatures :
-   - `enablePendingPurchases(PendingPurchasesParams)` reste identique (introduit en v7, stable en v8)
-   - Vérifier la compatibilité des callbacks `PurchasesUpdatedListener` et `queryPurchasesAsync` (stables entre v7 et v8)
-   - Pas de breaking change majeur entre 7.1.0 et 8.0.0 pour le use-case actuel (one-time purchase)
-
-3. **Aucun changement côté TypeScript** — `src/plugins/BillingPlugin.ts` et `src/contexts/PremiumContext.tsx` restent inchangés car l'interface Capacitor ne change pas.
-
-### Fichiers modifiés
+### Fichiers modifies
 
 | Fichier | Modification |
 |---|---|
-| `radiosphere_v1_2_1b.ps1` | `$VersionCode` 8→9, billing 7.1.0→8.0.0 |
+| `src/contexts/StreamBufferContext.tsx` | Accepter `isPremium` en parametre, auto-stopper l'enregistrement a la limite (60s ou 1800s), exposer `maxRecordingSeconds` et `maxSeekSeconds` |
+| `src/components/TimebackMachine.tsx` | Retirer le blocage total du bouton REC pour les non-premium, plafonner le seek-back a `maxSeekSeconds`, afficher les limites dans l'UI |
+| `src/components/FullScreenPlayer.tsx` | Retirer le verrouillage total de la TBM (opacity/grayscale/blocage au clic), la rendre accessible a tous |
+| `src/i18n/translations.ts` | Ajouter les cles pour le toast de limite atteinte (5 langues) |
 
-### Ce qui ne change pas
-- Aucune modification de l'interface graphique
-- Aucune modification des fichiers TypeScript
-- Le `BillingPlugin.java` embarqué dans le script reste fonctionnellement identique
+### Detail des modifications
+
+**1. StreamBufferContext** -- Limites dynamiques
+- Ajouter `isPremium` via `usePremium()` dans le provider
+- Constantes : `STANDARD_LIMIT = 60`, `PREMIUM_BUFFER_LIMIT = 300`, `PREMIUM_RECORDING_LIMIT = 1800`
+- Buffer max bytes adapte : standard ~60s de buffer, premium 5min
+- Auto-stop de l'enregistrement quand `recordingDuration` atteint la limite, avec toast d'upsell pour les standard
+- Exposer `maxSeekSeconds` et `maxRecordingSeconds` dans le contexte
+
+**2. TimebackMachine** -- UI adaptee
+- Retirer le `if (!isPremium) return` du bouton REC : tout le monde peut enregistrer
+- Plafonner `handleRewind` a `maxSeekSeconds`
+- Afficher la limite max dans l'indicateur de buffer (ex: "Buffer: 0:45 / 1:00" pour standard)
+- Afficher la limite max d'enregistrement sous le timer REC
+
+**3. FullScreenPlayer** -- Acces universel
+- Retirer `opacity-40 grayscale` et le blocage `toast.error` au clic sur le bouton TBM
+- Retirer le badge "Premium" superpose
+- Garder l'indicateur d'enregistrement actif
+
+**4. Traductions** -- Nouvelles cles
+- `player.standardLimitReached` : "Limite de 60s atteinte. Passez a Premium pour 30 minutes d'enregistrement !"
+- `player.standardSeekLimit` : "Limite de recul atteinte. Passez a Premium pour 5 minutes de retour en arriere !"
+- En FR, EN, ES, DE, JA
 

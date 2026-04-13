@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { globalAudio } from "@/contexts/PlayerContext";
+import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
@@ -19,6 +20,8 @@ interface StreamBufferContextType {
   bufferAvailable: boolean;
   recordingAvailable: boolean;
   currentSeekOffsetSeconds: number;
+  maxSeekSeconds: number;
+  maxRecordingSeconds: number;
   startRecording: () => void;
   stopRecording: () => Promise<{ blob: Blob; fileName: string } | null>;
   seekBack: (seconds: number) => void;
@@ -33,9 +36,12 @@ export function useStreamBuffer() {
   return ctx;
 }
 
-const MAX_BUFFER_DURATION = 5 * 60;
-const MAX_RECORDING_DURATION = 10 * 60;
-const MAX_BUFFER_BYTES = 5 * 60 * 20 * 1024;
+const STANDARD_SEEK_LIMIT = 60;
+const STANDARD_RECORDING_LIMIT = 60;
+const PREMIUM_SEEK_LIMIT = 300;
+const PREMIUM_RECORDING_LIMIT = 1800;
+const STANDARD_BUFFER_BYTES = 60 * 20 * 1024;
+const PREMIUM_BUFFER_BYTES = 5 * 60 * 20 * 1024;
 
 export function StreamBufferProvider({ children }: { children: React.ReactNode }) {
   const { currentStation, isPlaying } = usePlayer();

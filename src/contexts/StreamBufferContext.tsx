@@ -354,7 +354,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     }
   }, [recordingDuration, maxRecordingSeconds, isRecording, isPremium, stopRecording, t]);
 
-
+  useEffect(() => {
     const handleBlobEnded = () => {
       if (!isLive && seekBlobUrlRef.current && globalAudio.src.startsWith('blob:')) {
         returnToLiveInternal();

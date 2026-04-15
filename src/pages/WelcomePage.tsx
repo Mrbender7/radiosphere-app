@@ -1,6 +1,7 @@
 import { useState } from "react";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, ExternalLink } from "lucide-react";
+import { SocialLinks } from "@/components/SocialLinks";
 import { requestAllPermissions } from "@/utils/permissions";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
@@ -21,7 +22,21 @@ const FEATURE_ICONS = [Radio, Search, Heart, Music] as const;
 const FEATURE_KEYS = ["welcome.stations", "welcome.search", "welcome.favExport", "welcome.genres"] as const;
 
 export function WelcomePage({ onComplete }: WelcomePageProps) {
-  const [selectedLang, setSelectedLang] = useState<Language>("fr");
+  const [selectedLang, setSelectedLang] = useState<Language>(() => {
+    try {
+      const nav = navigator.language?.toLowerCase();
+      if (nav === "zh-tw" || nav === "zh-hant") return "zh-TW";
+      if (nav?.startsWith("zh")) return "zh-CN";
+      if (nav?.startsWith("nl")) return "nl";
+      if (nav?.startsWith("fr")) return "fr";
+      if (nav?.startsWith("es")) return "es";
+      if (nav?.startsWith("de")) return "de";
+      if (nav?.startsWith("ja")) return "ja";
+      return "en";
+    } catch {
+      return "en";
+    }
+  });
   const t = (key: string) => translations[selectedLang][key] ?? key;
 
   const handleContinue = async () => {
@@ -117,6 +132,8 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
         <ExternalLink className="w-3 h-3" />
         {t("common.website")}
       </a>
+
+      <SocialLinks className="mt-4" iconSize="w-4 h-4" />
 
       <p className="text-[10px] text-muted-foreground mt-3 opacity-60">RadioSphere.be v1.2.3</p>
     </div>

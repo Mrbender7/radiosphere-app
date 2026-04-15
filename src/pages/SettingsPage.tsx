@@ -5,6 +5,7 @@ import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
 import { Wifi, Crown, Moon, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Disc } from "lucide-react";
+import { SocialLinks } from "@/components/SocialLinks";
 import { Switch } from "@/components/ui/switch";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
 import {
@@ -562,6 +563,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         <ExternalLink className="w-3.5 h-3.5" />
         {t("common.website")}
       </a>
+
+      {/* Social links */}
+      <SocialLinks className="mb-4" />
 
       {/* Reopen welcome page */}
       {onReopenWelcome && (

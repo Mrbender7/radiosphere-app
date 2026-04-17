@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Loader2, X, ChevronDown, ChevronUp, Check, ArrowUpDown, ArrowUp, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { translateLanguageName } from "@/i18n/languageNames";
 
 const FALLBACK_COUNTRIES = [
   { label: "Argentina 🇦🇷", value: "Argentina" },
@@ -81,8 +82,15 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sortBy, setSortBy] = useState<"votes" | "name" | "clickcount">("votes");
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const PAGE_SIZE = 40;
+
+  // Languages sorted alphabetically by their localized label
+  const localizedLanguages = useMemo(() => {
+    return [...LANGUAGES]
+      .map(value => ({ value, label: translateLanguageName(value, language) }))
+      .sort((a, b) => a.label.localeCompare(b.label, language));
+  }, [language]);
 
   useEffect(() => {
     if (initialGenre) {
@@ -345,10 +353,11 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
         />
         <MultiSelectDropdown
           label={t("search.language")}
-          items={LANGUAGES}
+          items={localizedLanguages.map(l => l.value)}
           selected={languages}
           onToggle={toggleLanguage}
           searchable
+          getLabel={(v) => translateLanguageName(v, language)}
         />
       </div>
 
@@ -360,8 +369,8 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
             </Badge>
           ))}
           {languages.map(l => (
-            <Badge key={l} className="bg-[hsl(280,80%,60%)] text-white capitalize cursor-pointer gap-1 hover:bg-[hsl(280,80%,50%)]" onClick={() => toggleLanguage(l)}>
-              {l} <X className="w-3 h-3" />
+            <Badge key={l} className="bg-[hsl(280,80%,60%)] text-white cursor-pointer gap-1 hover:bg-[hsl(280,80%,50%)]" onClick={() => toggleLanguage(l)}>
+              {translateLanguageName(l, language)} <X className="w-3 h-3" />
             </Badge>
           ))}
         </div>
@@ -461,7 +470,7 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
   );
 }
 
-function MultiSelectDropdown({ label, items, selected, onToggle, searchable }: { label: string; items: string[]; selected: string[]; onToggle: (v: string) => void; searchable?: boolean }) {
+function MultiSelectDropdown({ label, items, selected, onToggle, searchable, getLabel }: { label: string; items: string[]; selected: string[]; onToggle: (v: string) => void; searchable?: boolean; getLabel?: (v: string) => string }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [canScrollUp, setCanScrollUp] = useState(false);
@@ -492,7 +501,10 @@ function MultiSelectDropdown({ label, items, selected, onToggle, searchable }: {
   }, [open, checkScroll, search]);
 
   const filtered = search
-    ? items.filter(i => i.toLowerCase().includes(search.toLowerCase()))
+    ? items.filter(i => {
+        const haystack = (getLabel ? getLabel(i) : i).toLowerCase();
+        return haystack.includes(search.toLowerCase()) || i.toLowerCase().includes(search.toLowerCase());
+      })
     : items;
 
   const handleCustomTag = () => {
@@ -543,7 +555,10 @@ function MultiSelectDropdown({ label, items, selected, onToggle, searchable }: {
                 <button
                   key={item}
                   onClick={() => onToggle(item)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm capitalize hover:bg-accent transition-colors text-foreground"
+                  className={cn(
+                    "w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent transition-colors text-foreground",
+                    !getLabel && "capitalize"
+                  )}
                 >
                   <div className={cn(
                     "w-4 h-4 rounded border flex items-center justify-center shrink-0",
@@ -551,7 +566,7 @@ function MultiSelectDropdown({ label, items, selected, onToggle, searchable }: {
                   )}>
                     {selected.includes(item) && <Check className="w-3 h-3 text-primary-foreground" />}
                   </div>
-                  {item}
+                  {getLabel ? getLabel(item) : item}
                 </button>
               ))}
               {searchable && filtered.length === 0 && search.trim() && (

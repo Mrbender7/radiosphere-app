@@ -383,6 +383,14 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
       )}
 
       {!isLoading && allResults.length > 0 && (
+        <NotFoundNote
+          template={t("search.notFoundNote")}
+          emailLabel={t("search.notFoundEmailLabel")}
+          emailSubject={t("search.notFoundEmailSubject")}
+        />
+      )}
+
+      {!isLoading && allResults.length > 0 && (
         <p className="text-xs text-muted-foreground mb-3">
           {hasMore ? `${allResults.length}+` : allResults.length} {t("search.resultsCount")}
         </p>

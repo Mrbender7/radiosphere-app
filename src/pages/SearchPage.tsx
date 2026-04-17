@@ -383,6 +383,14 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
       )}
 
       {!isLoading && allResults.length > 0 && (
+        <NotFoundNote
+          template={t("search.notFoundNote")}
+          emailLabel={t("search.notFoundEmailLabel")}
+          emailSubject={t("search.notFoundEmailSubject")}
+        />
+      )}
+
+      {!isLoading && allResults.length > 0 && (
         <p className="text-xs text-muted-foreground mb-3">
           {hasMore ? `${allResults.length}+` : allResults.length} {t("search.resultsCount")}
         </p>
@@ -677,6 +685,54 @@ function CountryDropdown({ countries, value, onChange, placeholder }: { countrie
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+interface NotFoundNoteProps {
+  template: string;
+  emailLabel: string;
+  emailSubject: string;
+}
+
+function NotFoundNote({ template, emailLabel, emailSubject }: NotFoundNoteProps) {
+  const RADIO_BROWSER_URL = "https://www.radio-browser.info/add";
+  const EMAIL = "info@radiosphere.be";
+  const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(emailSubject)}`;
+
+  const tokens = template.split(/(\{radioBrowser\}|\{email\})/g);
+
+  return (
+    <div className="mb-3 p-3 rounded-lg bg-accent/40 border border-border/50">
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        {tokens.map((tok, i) => {
+          if (tok === "{radioBrowser}") {
+            return (
+              <a
+                key={i}
+                href={RADIO_BROWSER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline font-medium"
+              >
+                Radio Browser
+              </a>
+            );
+          }
+          if (tok === "{email}") {
+            return (
+              <a
+                key={i}
+                href={mailto}
+                className="text-primary hover:underline font-medium"
+              >
+                {emailLabel}
+              </a>
+            );
+          }
+          return <span key={i}>{tok}</span>;
+        })}
+      </p>
     </div>
   );
 }

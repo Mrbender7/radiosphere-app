@@ -12,6 +12,14 @@ const LANGUAGE_NAMES: Record<string, Record<Language, string>> = {
     fr: "Arabe", en: "Arabic", es: "Árabe", de: "Arabisch",
     ja: "アラビア語", nl: "Arabisch", "zh-CN": "阿拉伯语", "zh-TW": "阿拉伯語",
   },
+  chinese: {
+    fr: "Chinois", en: "Chinese", es: "Chino", de: "Chinesisch",
+    ja: "中国語", nl: "Chinees", "zh-CN": "中文", "zh-TW": "中文",
+  },
+  mandarin: {
+    fr: "Mandarin (Taïwan)", en: "Mandarin (Taiwan)", es: "Mandarín (Taiwán)", de: "Mandarin (Taiwan)",
+    ja: "標準中国語(台湾)", nl: "Mandarijn (Taiwan)", "zh-CN": "国语(台湾)", "zh-TW: "國語(台灣)",
+  },
   english: {
     fr: "Anglais", en: "English", es: "Inglés", de: "Englisch",
     ja: "英語", nl: "Engels", "zh-CN": "英语", "zh-TW": "英語",

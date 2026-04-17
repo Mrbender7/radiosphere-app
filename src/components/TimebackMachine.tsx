@@ -273,31 +273,51 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
             {/* Background: total possible buffer (5 min) */}
             <div className="absolute inset-0 rounded-full bg-[hsl(0,0%,10%)]" />
 
-            {/* Buffered area — grows as buffer fills */}
+            {/* Buffered area — grows as buffer fills (anchored to start side) */}
             <div
-              className="absolute top-0 bottom-0 left-0 rounded-full bg-[hsl(0,0%,20%)] transition-all duration-1000 ease-linear"
-              style={{ width: `${bufferFillPct}%` }}
+              className="absolute top-0 bottom-0 rounded-full bg-[hsl(0,0%,20%)] transition-all duration-1000 ease-linear"
+              style={{
+                width: `${bufferFillPct}%`,
+                left: isRtl ? "auto" : 0,
+                right: isRtl ? 0 : "auto",
+              }}
             />
 
             {/* Recording zone (red) */}
             {isRecording && recordingDuration > 0 && (
               <div
                 className="absolute top-0 bottom-0 bg-red-500/30 rounded-full"
-                style={{ left: `${recStartPct}%`, width: `${cursorPct - recStartPct}%` }}
+                style={{
+                  width: `${cursorPct - recStartPct}%`,
+                  left: isRtl ? "auto" : `${recStartPct}%`,
+                  right: isRtl ? `${recStartPct}%` : "auto",
+                }}
               />
             )}
 
-            {/* Played/position indicator */}
+            {/* Played/position indicator (anchored to start side) */}
             <div
-              className="absolute top-0 bottom-0 left-0 rounded-full bg-gradient-to-r from-[hsl(35,80%,35%)] to-[hsl(35,80%,50%)] transition-all duration-300"
-              style={{ width: `${cursorPct}%` }}
+              className={`absolute top-0 bottom-0 rounded-full transition-all duration-300 ${
+                isRtl
+                  ? "bg-gradient-to-l from-[hsl(35,80%,35%)] to-[hsl(35,80%,50%)]"
+                  : "bg-gradient-to-r from-[hsl(35,80%,35%)] to-[hsl(35,80%,50%)]"
+              }`}
+              style={{
+                width: `${cursorPct}%`,
+                left: isRtl ? "auto" : 0,
+                right: isRtl ? 0 : "auto",
+              }}
             />
 
             {/* Cursor thumb */}
             {totalBuffer > 1 && (
               <div
                 className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[hsl(35,80%,55%)] border-2 border-[hsl(35,90%,70%)] shadow-[0_0_10px_rgba(200,150,50,0.6)] transition-all duration-300 ${isDragging ? 'scale-125' : ''}`}
-                style={{ left: `calc(${cursorPct}% - 10px)` }}
+                style={
+                  isRtl
+                    ? { right: `calc(${cursorPct}% - 10px)` }
+                    : { left: `calc(${cursorPct}% - 10px)` }
+                }
               />
             )}
           </div>

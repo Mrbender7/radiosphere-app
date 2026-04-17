@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Loader2, X, ChevronDown, ChevronUp, Check, ArrowUpDown, ArrowUp, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { translateLanguageName } from "@/i18n/languageNames";
 
 const FALLBACK_COUNTRIES = [
   { label: "Argentina 🇦🇷", value: "Argentina" },

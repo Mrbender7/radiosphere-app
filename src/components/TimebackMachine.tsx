@@ -21,7 +21,7 @@ interface TimebackMachineProps {
 export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineProps) {
   const { currentStation, isPlaying, togglePlay } = usePlayer();
   const { isPremium } = usePremium();
-  const { t } = useTranslation();
+  const { t, isRtl } = useTranslation();
   const {
     bufferSeconds,
     isRecording,

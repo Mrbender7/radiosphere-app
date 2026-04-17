@@ -353,10 +353,11 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
         />
         <MultiSelectDropdown
           label={t("search.language")}
-          items={LANGUAGES}
+          items={localizedLanguages.map(l => l.value)}
           selected={languages}
           onToggle={toggleLanguage}
           searchable
+          getLabel={(v) => translateLanguageName(v, language)}
         />
       </div>
 
@@ -368,8 +369,8 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
             </Badge>
           ))}
           {languages.map(l => (
-            <Badge key={l} className="bg-[hsl(280,80%,60%)] text-white capitalize cursor-pointer gap-1 hover:bg-[hsl(280,80%,50%)]" onClick={() => toggleLanguage(l)}>
-              {l} <X className="w-3 h-3" />
+            <Badge key={l} className="bg-[hsl(280,80%,60%)] text-white cursor-pointer gap-1 hover:bg-[hsl(280,80%,50%)]" onClick={() => toggleLanguage(l)}>
+              {translateLanguageName(l, language)} <X className="w-3 h-3" />
             </Badge>
           ))}
         </div>

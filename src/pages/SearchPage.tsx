@@ -55,7 +55,7 @@ function countryCodeToFlag(iso: string): string {
 }
 
 const GENRES = ["60s", "70s", "80s", "90s", "ambient", "blues", "chillout", "classical", "country", "electronic", "funk", "hiphop", "jazz", "latin", "metal", "news", "pop", "r&b", "reggae", "rock", "soul", "techno", "trance", "world"];
-const LANGUAGES = ["arabic", "english", "french", "german", "japanese", "portuguese", "spanish"];
+const LANGUAGES = ["arabic", "chinese", "english", "french", "german", "japanese", "mandarin", "portuguese", "spanish"];
 
 /** Merge fulfilled results from Promise.allSettled, ignoring failures */
 function mergeSettled<T>(results: PromiseSettledResult<T[]>[]): T[] {

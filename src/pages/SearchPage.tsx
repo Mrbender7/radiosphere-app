@@ -470,7 +470,7 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
   );
 }
 
-function MultiSelectDropdown({ label, items, selected, onToggle, searchable }: { label: string; items: string[]; selected: string[]; onToggle: (v: string) => void; searchable?: boolean }) {
+function MultiSelectDropdown({ label, items, selected, onToggle, searchable, getLabel }: { label: string; items: string[]; selected: string[]; onToggle: (v: string) => void; searchable?: boolean; getLabel?: (v: string) => string }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [canScrollUp, setCanScrollUp] = useState(false);

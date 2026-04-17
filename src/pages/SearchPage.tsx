@@ -501,7 +501,10 @@ function MultiSelectDropdown({ label, items, selected, onToggle, searchable, get
   }, [open, checkScroll, search]);
 
   const filtered = search
-    ? items.filter(i => i.toLowerCase().includes(search.toLowerCase()))
+    ? items.filter(i => {
+        const haystack = (getLabel ? getLabel(i) : i).toLowerCase();
+        return haystack.includes(search.toLowerCase()) || i.toLowerCase().includes(search.toLowerCase());
+      })
     : items;
 
   const handleCustomTag = () => {

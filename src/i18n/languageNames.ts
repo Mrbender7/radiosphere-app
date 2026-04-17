@@ -18,7 +18,7 @@ const LANGUAGE_NAMES: Record<string, Record<Language, string>> = {
   },
   mandarin: {
     fr: "Mandarin (Taïwan)", en: "Mandarin (Taiwan)", es: "Mandarín (Taiwán)", de: "Mandarin (Taiwan)",
-    ja: "標準中国語(台湾)", nl: "Mandarijn (Taiwan)", "zh-CN": "国语(台湾)", "zh-TW: "國語(台灣)",
+    ja: "標準中国語(台湾)", nl: "Mandarijn (Taiwan)", "zh-CN": "国语(台湾)", "zh-TW": "國語(台灣)",
   },
   english: {
     fr: "Anglais", en: "English", es: "Inglés", de: "Englisch",

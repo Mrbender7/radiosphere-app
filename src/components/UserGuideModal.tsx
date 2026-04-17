@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Disc } from "lucide-react";
+import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Disc, Wifi, Database, Globe, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestAllPermissions } from "@/utils/permissions";
 
@@ -15,6 +15,10 @@ const SECTIONS = [
   { id: "recorder", icon: Disc, titleKey: "guide.recorder", contentKey: "guide.recorderContent", premium: true },
   { id: "androidAuto", icon: Car, titleKey: "guide.androidAuto", contentKey: "guide.androidAutoContent" },
   { id: "chromecast", icon: Cast, titleKey: "guide.chromecast", contentKey: "guide.chromecastContent" },
+  // Informations (moved from Settings page)
+  { id: "dataUsage", icon: Wifi, titleKey: "settings.dataWarning", contentKey: "settings.dataWarningDesc" },
+  { id: "localData", icon: Database, titleKey: "settings.dataDisclaimer", contentKey: "settings.dataDisclaimerDesc" },
+  { id: "radioSource", icon: Globe, titleKey: "settings.radioSource", contentKey: "settings.radioSourceDesc" },
 ] as const;
 
 interface UserGuideModalProps {
@@ -53,6 +57,7 @@ export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
             const isOpen = openSection === id;
             const isPremium = 'premium' in rest && rest.premium;
             const isPermissions = id === "permissions";
+            const isRadioSource = id === "radioSource";
             return (
               <div key={id} className="rounded-xl bg-accent overflow-hidden">
                 <button
@@ -104,7 +109,27 @@ export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
                       )}
                     </div>
                   )}
-                  {!isPermissions && (
+                  {isRadioSource && isOpen && (
+                    <div className="flex flex-col gap-2 px-3.5 pb-3.5">
+                      <a
+                        href="https://www.radio-browser.info/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                      >
+                        <ExternalLink className="w-3 h-3" /> {t("settings.radioSourceLink")}
+                      </a>
+                      <a
+                        href="https://www.radio-browser.info/add"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                      >
+                        <ExternalLink className="w-3 h-3" /> {t("settings.radioSourceAddStation")}
+                      </a>
+                    </div>
+                  )}
+                  {!isPermissions && !isRadioSource && (
                     <div className="pb-1.5" />
                   )}
                 </div>

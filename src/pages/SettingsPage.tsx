@@ -4,7 +4,7 @@ import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, Database, Globe, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Disc } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Disc } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { Switch } from "@/components/ui/switch";
@@ -115,7 +115,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [tapCount, setTapCount] = useState(0);
   const [showSecretDialog, setShowSecretDialog] = useState(false);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [radioBrowserOpen, setRadioBrowserOpen] = useState(false);
+  
   const [customMinutes, setCustomMinutes] = useState("");
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
@@ -495,53 +495,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
       {/* User Guide */}
       <UserGuideModal onReopenWelcome={onReopenWelcome} />
 
-      {/* Collapsible disclaimers */}
-      {[
-        { icon: Wifi, iconSize: "w-5 h-5", title: t("settings.dataWarning"), desc: t("settings.dataWarningDesc"), key: "data" },
-        { icon: Database, iconSize: "w-4 h-4", title: t("settings.dataDisclaimer"), desc: t("settings.dataDisclaimerDesc"), key: "local" },
-      ].map(({ icon: Icon, iconSize, title, desc, key }) => (
-        <CollapsibleDisclaimer key={key} icon={Icon} iconSize={iconSize} title={title} desc={desc} />
-      ))}
-
-      {/* Radio Browser section with links */}
-      <button
-        onClick={() => setRadioBrowserOpen(o => !o)}
-        className="w-full rounded-xl border border-border bg-accent/50 p-4 mb-4 text-left transition-all"
-      >
-        <div className="flex items-center gap-3">
-          <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
-          <h3 className="text-sm font-semibold text-foreground flex-1">{t("settings.radioSource")}</h3>
-          <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform duration-300", radioBrowserOpen && "rotate-180")} />
-        </div>
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-300 ease-in-out",
-            radioBrowserOpen ? "max-h-60 opacity-100 mt-2" : "max-h-0 opacity-0"
-          )}
-        >
-          <p className="text-xs text-muted-foreground leading-relaxed pl-[calc(theme(spacing.3)+theme(spacing.3))] mb-3">{t("settings.radioSourceDesc")}</p>
-          <div className="flex flex-col gap-2 pl-[calc(theme(spacing.3)+theme(spacing.3))]">
-            <a
-              href="https://www.radio-browser.info/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-            >
-              <ExternalLink className="w-3 h-3" /> {t("settings.radioSourceLink")}
-            </a>
-            <a
-              href="https://www.radio-browser.info/add"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-            >
-              <ExternalLink className="w-3 h-3" /> {t("settings.radioSourceAddStation")}
-            </a>
-          </div>
-        </div>
-      </button>
+      {/* Data usage / Local data / Radio source moved into UserGuideModal */}
 
       {/* Rate & Share */}
       <ShareRateButtons />

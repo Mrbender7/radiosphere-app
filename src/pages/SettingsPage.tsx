@@ -226,8 +226,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </div>
           {!isPremium && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-              <span className="text-2xl font-black uppercase tracking-widest opacity-25 -rotate-12 border-4 border-primary px-5 py-3 rounded-xl text-primary select-none">
-                {t("premium.comingSoon")}
+              <span className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-widest -rotate-12 border-4 border-amber-400 px-4 py-2 rounded-xl text-amber-400 bg-background/80 backdrop-blur-sm select-none shadow-lg shadow-amber-500/30">
+                <Crown className="w-4 h-4" />
+                Premium
               </span>
             </div>
           )}
@@ -433,7 +434,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         }
       >
         <div className="relative">
-          <div className={cn(!isPremium && "opacity-50 grayscale")}>
+          <div>
             <p className="text-xs text-muted-foreground mb-3">{t("premium.subtitle")}</p>
 
             <div className="space-y-2 mb-3">

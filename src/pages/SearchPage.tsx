@@ -82,8 +82,15 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sortBy, setSortBy] = useState<"votes" | "name" | "clickcount">("votes");
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const PAGE_SIZE = 40;
+
+  // Languages sorted alphabetically by their localized label
+  const localizedLanguages = useMemo(() => {
+    return [...LANGUAGES]
+      .map(value => ({ value, label: translateLanguageName(value, language) }))
+      .sort((a, b) => a.label.localeCompare(b.label, language));
+  }, [language]);
 
   useEffect(() => {
     if (initialGenre) {

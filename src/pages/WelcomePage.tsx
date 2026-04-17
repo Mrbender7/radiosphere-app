@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, ExternalLink } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { requestAllPermissions } from "@/utils/permissions";
 import type { Language } from "@/i18n/translations";
-import { LANGUAGE_OPTIONS } from "@/i18n/translations";
+import { LANGUAGE_OPTIONS, isRTL } from "@/i18n/translations";
 import translations from "@/i18n/translations";
 import {
   Select,
@@ -21,23 +21,36 @@ interface WelcomePageProps {
 const FEATURE_ICONS = [Radio, Search, Heart, Music] as const;
 const FEATURE_KEYS = ["welcome.stations", "welcome.search", "welcome.favExport", "welcome.genres"] as const;
 
+function detectInitialLang(): Language {
+  try {
+    const nav = navigator.language?.toLowerCase();
+    if (nav?.startsWith("ar")) return "ar";
+    if (nav === "zh-tw" || nav === "zh-hant") return "zh-TW";
+    if (nav?.startsWith("zh")) return "zh-CN";
+    if (nav?.startsWith("nl")) return "nl";
+    if (nav?.startsWith("fr")) return "fr";
+    if (nav?.startsWith("es")) return "es";
+    if (nav?.startsWith("de")) return "de";
+    if (nav?.startsWith("ja")) return "ja";
+    return "en";
+  } catch {
+    return "en";
+  }
+}
+
 export function WelcomePage({ onComplete }: WelcomePageProps) {
-  const [selectedLang, setSelectedLang] = useState<Language>(() => {
-    try {
-      const nav = navigator.language?.toLowerCase();
-      if (nav === "zh-tw" || nav === "zh-hant") return "zh-TW";
-      if (nav?.startsWith("zh")) return "zh-CN";
-      if (nav?.startsWith("nl")) return "nl";
-      if (nav?.startsWith("fr")) return "fr";
-      if (nav?.startsWith("es")) return "es";
-      if (nav?.startsWith("de")) return "de";
-      if (nav?.startsWith("ja")) return "ja";
-      return "en";
-    } catch {
-      return "en";
-    }
-  });
+  const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLang);
   const t = (key: string) => translations[selectedLang][key] ?? key;
+  const isRtl = isRTL(selectedLang);
+
+  // Live RTL preview while user picks a language on the welcome screen
+  useEffect(() => {
+    try {
+      const html = document.documentElement;
+      html.lang = selectedLang;
+      html.dir = isRtl ? "rtl" : "ltr";
+    } catch {}
+  }, [selectedLang, isRtl]);
 
   const handleContinue = async () => {
     await requestAllPermissions();
@@ -74,7 +87,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
               className="flex items-center gap-2.5 rounded-xl bg-accent/80 border border-border/50 p-3"
             >
               <Icon className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-xs font-medium text-foreground text-left leading-tight">
+              <span className="text-xs font-medium text-foreground text-start leading-tight">
                 {t(key)}
               </span>
             </div>
@@ -110,7 +123,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
         className="w-full max-w-xs py-3.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-[hsl(220,90%,56%)] to-[hsl(280,80%,56%)] text-white shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all duration-200 flex items-center justify-center gap-2"
       >
         {t("welcome.start")}
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight className="w-4 h-4 rtl-flip" />
       </button>
 
       <a

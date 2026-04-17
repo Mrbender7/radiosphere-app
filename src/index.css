@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Poppins:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -118,6 +118,14 @@
 /* Vintage filter for station logos in cassette */
 .vintage-filter {
   filter: sepia(0.6) brightness(0.8) contrast(1.1) saturate(0.7);
+}
+
+/* RTL: Arabic typography + directional icon flip helper */
+html[dir="rtl"] body {
+  font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+}
+html[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
 }
 
 /* Purchase success confetti */

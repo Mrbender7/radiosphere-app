@@ -11,38 +11,47 @@ const LANGUAGE_NAMES: Record<string, Record<Language, string>> = {
   arabic: {
     fr: "Arabe", en: "Arabic", es: "Árabe", de: "Arabisch",
     ja: "アラビア語", nl: "Arabisch", "zh-CN": "阿拉伯语", "zh-TW": "阿拉伯語",
+    ar: "العربية",
   },
   chinese: {
     fr: "Chinois", en: "Chinese", es: "Chino", de: "Chinesisch",
     ja: "中国語", nl: "Chinees", "zh-CN": "中文", "zh-TW": "中文",
+    ar: "الصينية",
   },
   mandarin: {
     fr: "Mandarin (Taïwan)", en: "Mandarin (Taiwan)", es: "Mandarín (Taiwán)", de: "Mandarin (Taiwan)",
     ja: "標準中国語(台湾)", nl: "Mandarijn (Taiwan)", "zh-CN": "国语(台湾)", "zh-TW": "國語(台灣)",
+    ar: "الماندرين (تايوان)",
   },
   english: {
     fr: "Anglais", en: "English", es: "Inglés", de: "Englisch",
     ja: "英語", nl: "Engels", "zh-CN": "英语", "zh-TW": "英語",
+    ar: "الإنجليزية",
   },
   french: {
     fr: "Français", en: "French", es: "Francés", de: "Französisch",
     ja: "フランス語", nl: "Frans", "zh-CN": "法语", "zh-TW": "法語",
+    ar: "الفرنسية",
   },
   german: {
     fr: "Allemand", en: "German", es: "Alemán", de: "Deutsch",
     ja: "ドイツ語", nl: "Duits", "zh-CN": "德语", "zh-TW": "德語",
+    ar: "الألمانية",
   },
   japanese: {
     fr: "Japonais", en: "Japanese", es: "Japonés", de: "Japanisch",
     ja: "日本語", nl: "Japans", "zh-CN": "日语", "zh-TW": "日語",
+    ar: "اليابانية",
   },
   portuguese: {
     fr: "Portugais", en: "Portuguese", es: "Portugués", de: "Portugiesisch",
     ja: "ポルトガル語", nl: "Portugees", "zh-CN": "葡萄牙语", "zh-TW": "葡萄牙語",
+    ar: "البرتغالية",
   },
   spanish: {
     fr: "Espagnol", en: "Spanish", es: "Español", de: "Spanisch",
     ja: "スペイン語", nl: "Spaans", "zh-CN": "西班牙语", "zh-TW": "西班牙語",
+    ar: "الإسبانية",
   },
 };
 

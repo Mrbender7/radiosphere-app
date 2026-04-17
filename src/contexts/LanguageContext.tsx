@@ -1,10 +1,11 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
-import translations, { type Language } from "@/i18n/translations";
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import translations, { type Language, isRTL } from "@/i18n/translations";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  isRtl: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -12,8 +13,13 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 function detectInitialLanguage(): Language {
   try {
     const stored = localStorage.getItem("radiosphere_language");
-    if (stored === "fr" || stored === "en" || stored === "es" || stored === "de" || stored === "ja" || stored === "nl" || stored === "zh-CN" || stored === "zh-TW") return stored;
+    if (
+      stored === "fr" || stored === "en" || stored === "es" || stored === "de" ||
+      stored === "ja" || stored === "nl" || stored === "zh-CN" || stored === "zh-TW" ||
+      stored === "ar"
+    ) return stored;
     const nav = navigator.language?.toLowerCase();
+    if (nav?.startsWith("ar")) return "ar";
     if (nav === "zh-tw" || nav === "zh-hant") return "zh-TW";
     if (nav?.startsWith("zh")) return "zh-CN";
     if (nav?.startsWith("nl")) return "nl";
@@ -30,6 +36,15 @@ function detectInitialLanguage(): Language {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(detectInitialLanguage);
 
+  // Apply dir + lang on <html> whenever language changes
+  useEffect(() => {
+    try {
+      const html = document.documentElement;
+      html.lang = language;
+      html.dir = isRTL(language) ? "rtl" : "ltr";
+    } catch {}
+  }, [language]);
+
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
     try { localStorage.setItem("radiosphere_language", lang); } catch {}
@@ -40,7 +55,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, isRtl: isRTL(language) }}>
       {children}
     </LanguageContext.Provider>
   );

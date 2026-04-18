@@ -710,6 +710,13 @@ const translations: Record<Language, Record<string, string>> = {
     "player.language": "Idioma",
     "player.noStreamInfo": "Sin información del stream o Radio Browser",
     "common.website": "Visitar nuestro sitio",
+    "premiumNews.title": "¡Novedad para ti!",
+    "premiumNews.recordingMessage": "Tu privilegio Premium evoluciona: ¡ahora puedes grabar tus programas favoritos hasta {minutes}!",
+    "premiumNews.minutesValue": "30 minutos",
+    "premiumNews.languagesTitle": "Se han añadido nuevos idiomas:",
+    "premiumNews.ratingMessage": "Si disfrutas la app, considera valorarla.",
+    "premiumNews.ratingButton": "⭐ Valorar la app",
+    "premiumNews.closeButton": "¡Genial!",
   },
   de: {
     "nav.home": "Startseite",

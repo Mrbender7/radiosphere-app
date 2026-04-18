@@ -110,45 +110,58 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
     setShowSaveSheet(true);
   };
 
+  const blobToBase64 = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
   const handleExportRecording = async () => {
     if (!lastRecording) return;
     try {
       const { Share } = await import("@capacitor/share");
       const { Filesystem, Directory } = await import("@capacitor/filesystem");
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64 = (reader.result as string).split(",")[1];
-          const saved = await Filesystem.writeFile({
-            path: lastRecording.fileName,
-            data: base64,
-            directory: Directory.Cache,
-          });
-          await Share.share({
-            title: lastRecording.fileName,
-            url: saved.uri,
-          });
-          setShowSaveSheet(false);
-          setLastRecording(null);
-        } catch (e) {
-          console.error("[Export] failed:", e);
-          toast.error(t("player.unexpectedError"));
-        }
-      };
-      reader.onerror = () => {
-        toast.error(t("player.unexpectedError"));
-      };
-      reader.readAsDataURL(lastRecording.blob);
-    } catch {
-      const url = URL.createObjectURL(lastRecording.blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = lastRecording.fileName;
-      a.click();
-      URL.revokeObjectURL(url);
+      const base64 = await blobToBase64(lastRecording.blob);
+      const saved = await Filesystem.writeFile({
+        path: `RadioSphere/${lastRecording.fileName}`,
+        data: base64,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+      console.log("[Export] Saved URI:", saved.uri);
+      try {
+        await Share.share({
+          title: t("player.recordingShareTitle"),
+          text: t("player.recordingShareText"),
+          url: saved.uri,
+          dialogTitle: t("player.recordingShareDialog"),
+        });
+      } catch (shareErr) {
+        console.warn("[Export] Share dismissed/failed:", shareErr);
+      }
       toast.success(t("player.fileSaved"));
       setShowSaveSheet(false);
       setLastRecording(null);
+    } catch (e) {
+      console.error("[Export] failed, falling back to web download:", e);
+      try {
+        const url = URL.createObjectURL(lastRecording.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = lastRecording.fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast.success(t("player.fileSaved"));
+        setShowSaveSheet(false);
+        setLastRecording(null);
+      } catch {
+        toast.error(t("player.unexpectedError"));
+      }
     }
   };
 

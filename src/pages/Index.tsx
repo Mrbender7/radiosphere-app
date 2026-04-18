@@ -14,6 +14,7 @@ import { SettingsPage } from "@/pages/SettingsPage";
 import { WelcomePage } from "@/pages/WelcomePage";
 import { ExitConfirmDialog } from "@/components/ExitConfirmDialog";
 import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
+import { PremiumNewsModal } from "@/components/PremiumNewsModal";
 
 import { useBackButton } from "@/hooks/useBackButton";
 import type { Language } from "@/i18n/translations";
@@ -102,6 +103,7 @@ const Index = () => {
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
           <FullScreenPlayer onTagClick={handleTagClick} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
+          <PremiumNewsModal />
         </div>
       </SleepTimerProvider>
     </PremiumProvider>

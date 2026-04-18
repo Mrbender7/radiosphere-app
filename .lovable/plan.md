@@ -1,89 +1,56 @@
 
-## Plan : Support arabe + RTL + détection langue dès l'accueil
+## Plan : Modale "Nouveauté Premium"
 
-### 1. Ajout de la langue arabe (i18n)
+### 1. Nouveau composant `src/components/PremiumNewsModal.tsx`
 
-**`src/i18n/translations.ts`**
-- Étendre le type : `Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar"`
-- Ajouter dans `LANGUAGE_OPTIONS` : `{ value: "ar", flag: "🇸🇦", label: "العربية" }`
-- Ajouter un bloc complet `ar: { ... }` (~220 clés) traduit en arabe, incluant le dictionnaire fourni : Accueil (الرئيسية), Recherche (بحث), Favoris (المفضلة), Réglages (الإعدادات), Récemment lu (الإذاعات الأخيرة), TimeBack Machine (آلة الزمن), Toutes les radios (جميع الإذاعات), Langue (اللغة), etc.
+Modale shadcn `Dialog` qui s'affiche **une seule fois** pour les utilisateurs Premium après cette mise à jour.
 
-**`src/i18n/languageNames.ts`**
-- Ajouter une entrée `ar` dans chaque mapping existant (arabic, chinese, english, french, german, japanese, mandarin, portuguese, spanish).
+**Logique d'affichage** :
+- Clé localStorage : `radiosphere_premium_news_v1_3_seen` (versionnée pour pouvoir réutiliser le pattern à l'avenir).
+- Hook `useEffect` au montage : si `isPremium === true` ET clé absente → ouvre la modale après un petit délai (800ms) pour ne pas casser le démarrage.
+- Si `isPremium === false` (utilisateur standard) → ne fait rien, ne marque rien (s'il devient Premium plus tard, il verra la news à ce moment-là).
+- Bouton "C'est génial !" → ferme la modale + écrit la clé dans localStorage.
+- Fermeture via croix ou overlay → écrit aussi la clé (marquée comme vue).
 
-### 2. Détection RTL & application du `dir`
+**Contenu** (toutes traductions via `t()`) :
+- Header : icône `Sparkles` (Lucide) dans un cercle avec gradient brand bleu→violet + titre "Nouveauté pour vous !".
+- Message principal : "Votre privilège Premium évolue : vous pouvez désormais enregistrer vos émissions préférées jusqu'à **30 minutes** !" — avec icône `Timer` à gauche.
+- Section langues : "De nouvelles langues ont été ajoutées :" suivie d'une rangée de drapeaux 🇨🇳 🇳🇱 🇹🇼 🇸🇦 (avec libellés courts : 中文, Nederlands, 國語, العربية).
+- Section rating : "Si vous appréciez l'app, merci de la noter !" + petit bouton secondaire "⭐ Noter l'app" qui ouvre le Play Store (`market://details?id=com.fhm.radiosphere`, fallback `https://play.google.com/store/apps/details?id=com.fhm.radiosphere`) via `@capacitor/browser`.
+- Bouton principal "C'est génial !" (full width, gradient brand).
 
-**`src/contexts/LanguageContext.tsx`**
-- Ajouter `RTL_LANGUAGES = new Set<Language>(["ar"])` exporté + helper `isRTL(lang)`.
-- `useEffect` qui applique sur `document.documentElement` : `dir = "rtl"|"ltr"` et `lang = language` à chaque changement.
-- Étendre `detectInitialLanguage` : `if (nav?.startsWith("ar")) return "ar"`.
+**Design** :
+- `DialogContent` max-w-md, bg-card avec border subtile.
+- Icône principale dans un cercle 56×56 avec gradient brand + glow.
+- Espacement aéré (space-y-4), texte centré sur mobile.
+- Compatible RTL automatiquement (utilise `ms-/me-` au besoin, le `dir="rtl"` est déjà appliqué sur `<html>`).
 
-### 3. Détection de la langue dès la WelcomePage
+### 2. Intégration dans `src/pages/Index.tsx`
 
-**`src/pages/WelcomePage.tsx`**
-- Importer et appliquer la même logique `detectInitialLanguage` (déjà partiellement présente côté contexte) afin que la langue **présélectionnée** dans le sélecteur du Welcome corresponde à la langue système (incluant `ar`, `nl`, `zh-CN/TW`, `de`, `es`, `ja`, `fr`).
-- Utiliser `useTranslation()` pour que les libellés du Welcome (titre, boutons "Continuer", permissions) soient affichés dans la langue détectée dès le chargement, et non en anglais par défaut.
-- `useEffect` local qui applique `document.documentElement.dir` selon la langue sélectionnée pendant l'onboarding (avant validation finale), pour aperçu RTL immédiat.
-- Ajouter le drapeau 🇸🇦 / "العربية" dans le sélecteur (auto via `LANGUAGE_OPTIONS`).
+- Importer `PremiumNewsModal` et le placer **à l'intérieur du `PremiumProvider`** (pour accéder à `usePremium()`).
+- Rendu inconditionnel au même niveau que `MiniPlayer` / `BottomNav` : la modale gère elle-même sa logique d'ouverture.
+- Ne pas afficher pendant `showWelcome` (l'onboarding) — le composant vérifiera via une prop optionnelle ou simplement il sera monté après que `showWelcome === false`.
 
-### 4. Typographie arabe
+### 3. Traductions `src/i18n/translations.ts`
 
-**`src/index.css`**
-- Importer Noto Sans Arabic (Google Fonts).
-- Règles :
-  ```css
-  html[dir="rtl"] body { font-family: 'Noto Sans Arabic', 'Inter', sans-serif; text-align: right; }
-  html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
-  ```
+Ajouter 7 nouvelles clés dans les 9 langues (fr, en, es, de, ja, nl, zh-CN, zh-TW, ar) :
+- `premiumNews.title` — "Nouveauté pour vous !" / "New for you!" / "¡Novedad para ti!" / "جديد لك!" …
+- `premiumNews.recordingMessage` — message principal mentionnant 30 minutes (mettre **30 min** en gras via markdown simple ou un span dédié).
+- `premiumNews.languagesTitle` — "De nouvelles langues ont été ajoutées :" / etc.
+- `premiumNews.ratingMessage` — "Si vous appréciez l'app, merci de bien vouloir la noter."
+- `premiumNews.ratingButton` — "⭐ Noter l'app" / "Rate the app" / "قيّم التطبيق"
+- `premiumNews.closeButton` — "C'est génial !" / "Awesome!" / "رائع!"
 
-### 5. Inversion d'icônes directionnelles
+Pour le message de recording, utiliser un placeholder `{minutes}` remplacé côté composant pour mettre les "30 min" en valeur visuelle (gras + couleur primary).
 
-Appliquer `className="rtl-flip"` aux icônes **directionnelles** uniquement (ChevronRight/Left, ArrowLeft, ArrowRight) dans :
-- `WelcomePage.tsx` (bouton Continuer)
-- `FullScreenPlayer.tsx` (bouton fermer/back)
-- `SettingsPage.tsx` (chevrons des sous-sections)
-- `HomePage.tsx` (chevron "+10 favoris")
-- `BottomNav.tsx` (rien à inverser : icônes symétriques)
+### 4. Détails techniques
 
-**Ne PAS inverser** : Play, Pause, Square (Stop), Circle (REC), Rewind, FastForward, Volume, Heart, Cast — universels.
+- Ouverture du Play Store : utiliser `Browser.open({ url })` de `@capacitor/browser` (déjà installé d'après mémoire `mem://technical/external-links`).
+- Pas de modification au `PremiumProvider` : la modale lit juste `usePremium()`.
+- Pas de modification au script PowerShell de déploiement.
 
-### 6. Marges/paddings logiques
+### 5. Fichiers touchés
 
-Sur les composants visibles à l'utilisateur (BottomNav, SettingsPage, SearchPage, WelcomePage, MiniPlayer, FullScreenPlayer, TimebackMachine, HomePage), remplacer ciblément :
-- `ml-X` → `ms-X`, `mr-X` → `me-X`
-- `pl-X` → `ps-X`, `pr-X` → `pe-X`
-- `text-left` → `text-start`, `text-right` → `text-end` quand pertinent
-
-Tailwind v3 supporte ces utilitaires logiques nativement avec `dir="rtl"`.
-
-### 7. TimeBack Machine — slider RTL
-
-**`src/components/TimebackMachine.tsx`**
-- Lire `language` via `useTranslation()`, calculer `const isRtl = language === "ar"`.
-- Inverser positionnement absolu : `style={{ left: isRtl ? "auto" : `${cursorPct}%`, right: isRtl ? `${cursorPct}%` : "auto" }}` pour le thumb et les barres remplies.
-- Inverser direction des gradients (`bg-gradient-to-l` au lieu de `bg-gradient-to-r`) en RTL.
-- Inverser l'ordre visuel des labels (LIVE à gauche, `-${time}` à droite) via `flex-row-reverse` conditionnel.
-- Boutons transport (Rewind/FastForward) **non inversés** (cohérence cassette physique universelle).
-
-### 8. Sélecteurs de langue
-
-- **WelcomePage** et **SettingsPage** : ajout automatique via `LANGUAGE_OPTIONS`.
-- **SearchPage** filtre langues : `"arabic"` déjà présent dans `LANGUAGES`, le mapping `ar` sera ajouté à `languageNames.ts`.
-
-### 9. PowerShell de déploiement
-
-Aucune modification nécessaire (`radiosphere_v1_2_1b.ps1`) — changements 100% web (TS/CSS), font arabe via CDN.
-
-### 10. Mémoire
-
-- Mettre à jour `mem://technical/i18n-architecture` : passage à 9 langues dont l'arabe RTL.
-- Créer `mem://style/rtl-support` : règles RTL (utilitaires logiques `ms-/me-`, classe `.rtl-flip`, font Noto Sans Arabic, `dir` appliqué sur `<html>`, exceptions icônes média).
-
-### Fichiers touchés
-- `src/i18n/translations.ts` (type + bloc `ar` + LANGUAGE_OPTIONS)
-- `src/i18n/languageNames.ts` (colonne `ar`)
-- `src/contexts/LanguageContext.tsx` (détection ar + effet `dir`)
-- `src/index.css` (font + `.rtl-flip`)
-- `src/pages/WelcomePage.tsx` (détection langue système + traductions actives + dir local)
-- `src/components/TimebackMachine.tsx` (slider RTL)
-- `src/pages/SettingsPage.tsx`, `src/components/FullScreenPlayer.tsx`, `src/pages/HomePage.tsx` (flip chevrons + utilitaires logiques)
+- `src/components/PremiumNewsModal.tsx` (nouveau)
+- `src/pages/Index.tsx` (intégration)
+- `src/i18n/translations.ts` (7 clés × 9 langues)

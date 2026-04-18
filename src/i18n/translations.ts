@@ -242,6 +242,13 @@ const translations: Record<Language, Record<string, string>> = {
     "player.language": "Langue",
     "player.noStreamInfo": "Aucune info relayée par le stream ou Radio Browser",
     "common.website": "Visiter notre site",
+    "premiumNews.title": "Nouveauté pour vous !",
+    "premiumNews.recordingMessage": "Votre privilège Premium évolue : vous pouvez désormais enregistrer vos émissions préférées jusqu'à {minutes} !",
+    "premiumNews.minutesValue": "30 minutes",
+    "premiumNews.languagesTitle": "De nouvelles langues ont été ajoutées :",
+    "premiumNews.ratingMessage": "Si vous appréciez l'app, merci de bien vouloir la noter.",
+    "premiumNews.ratingButton": "⭐ Noter l'app",
+    "premiumNews.closeButton": "C'est génial !",
   },
   en: {
     "nav.home": "Home",

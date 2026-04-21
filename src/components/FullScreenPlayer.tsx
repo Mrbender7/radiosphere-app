@@ -172,7 +172,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
         <button
           onClick={closeFullScreen}
           aria-label={t("player.nowPlaying")}
-          className="w-9 h-9 -ml-1 rounded-full bg-secondary/70 backdrop-blur-sm border border-border flex items-center justify-center text-foreground hover:bg-secondary transition-colors shadow-md"
+          className="w-9 h-9 -ml-1 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
         >
           <ChevronDown className="w-5 h-5" />
         </button>

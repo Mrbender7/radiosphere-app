@@ -103,8 +103,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private ExoPlayer player;
     private AudioManager audioManager;
     private AudioFocusRequest audioFocusRequest;
+    // Browsing buffer (updated as user navigates browsable nodes — Top, Favorites, Recents).
+    // NEVER used for skipToNext/Previous to avoid jumping into the wrong section.
     private List<StationData> currentStations = new ArrayList<>();
     private int currentIndex = -1;
+    // Playback queue — only mutated when a station actually starts playing.
+    // Priority: if the played station is in Favorites, the queue IS the favorites list.
+    // Otherwise it falls back to the browsing list it was launched from.
+    private List<StationData> playbackQueue = new ArrayList<>();
+    private int playbackIndex = -1;
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable bufferingTimeoutRunnable;
     private StationData currentStation;

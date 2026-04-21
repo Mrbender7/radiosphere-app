@@ -950,9 +950,43 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     // --- Playback Helpers ---
 
+    /**
+     * Updates the playback queue used by skipToNext/skipToPrevious.
+     * Priority: if the station belongs to Favorites, the queue IS the favorites list
+     * (so next/previous always navigates inside Favorites, per UX requirement).
+     * Otherwise the queue falls back to the current browsing list, or a single-item queue.
+     */
+    private void updatePlaybackQueueFor(StationData station) {
+        if (station == null) return;
+        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        for (int i = 0; i < favorites.size(); i++) {
+            if (favorites.get(i).id.equals(station.id)) {
+                playbackQueue = favorites;
+                playbackIndex = i;
+                Log.d(TAG, "Playback queue = FAVORITES (" + favorites.size() + " items), index=" + i);
+                return;
+            }
+        }
+        // Not in favorites: try to keep position in the currently browsed list
+        for (int i = 0; i < currentStations.size(); i++) {
+            if (currentStations.get(i).id.equals(station.id)) {
+                playbackQueue = new ArrayList<>(currentStations);
+                playbackIndex = i;
+                Log.d(TAG, "Playback queue = browsing list (" + playbackQueue.size() + " items), index=" + i);
+                return;
+            }
+        }
+        // Last resort: single-item queue
+        playbackQueue = new ArrayList<>();
+        playbackQueue.add(station);
+        playbackIndex = 0;
+        Log.d(TAG, "Playback queue = single station");
+    }
+
     private void playStation(StationData station) {
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
+        updatePlaybackQueueFor(station);
         triedProtocolFallback = false;
         cancelBufferingTimeout();
 

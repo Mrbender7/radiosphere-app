@@ -660,16 +660,18 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
-            if (currentStations.isEmpty()) return;
-            currentIndex = (currentIndex + 1) % currentStations.size();
-            playStation(currentStations.get(currentIndex));
+            if (playbackQueue.isEmpty()) return;
+            playbackIndex = (playbackIndex + 1) % playbackQueue.size();
+            Log.d(TAG, "skipToNext -> index " + playbackIndex + "/" + playbackQueue.size());
+            playStation(playbackQueue.get(playbackIndex));
         }
 
         @Override
         public void onSkipToPrevious() {
-            if (currentStations.isEmpty()) return;
-            currentIndex = currentIndex - 1 < 0 ? currentStations.size() - 1 : currentIndex - 1;
-            playStation(currentStations.get(currentIndex));
+            if (playbackQueue.isEmpty()) return;
+            playbackIndex = playbackIndex - 1 < 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
+            Log.d(TAG, "skipToPrevious -> index " + playbackIndex + "/" + playbackQueue.size());
+            playStation(playbackQueue.get(playbackIndex));
         }
 
         @Override

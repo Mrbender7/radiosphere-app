@@ -45,9 +45,9 @@ export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
           <ChevronDown className="w-4 h-4 text-muted-foreground ml-auto -rotate-90" />
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-md max-h-[80vh] p-0 overflow-hidden rounded-2xl bg-background border-border flex flex-col">
+      <DialogContent className="max-w-md max-h-[80vh] p-0 overflow-hidden rounded-2xl bg-background border-border flex flex-col [&>button]:z-20">
         <DialogHeader className="sticky top-0 z-10 bg-background px-6 pt-6 pb-3 border-b border-border">
-          <DialogTitle className="text-lg font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">
+          <DialogTitle className="text-lg font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent pr-8">
             {t("guide.title")}
           </DialogTitle>
         </DialogHeader>

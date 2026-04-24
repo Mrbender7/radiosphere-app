@@ -11,6 +11,10 @@ export interface RadioStation {
   bitrate: number;
   votes: number;
   homepage: string;
+  /** Nom de la collection personnalisée à laquelle appartient ce favori */
+  collectionName?: string;
+  /** Si true, cette station est synchronisée vers l'interface Android Auto */
+  isAndroidAuto?: boolean;
 }
 
 export interface RadioProvider {

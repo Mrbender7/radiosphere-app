@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useEffect } from "react";
+import { createContext, useContext, ReactNode, useEffect, useMemo } from "react";
 import { useFavorites, useRecentStations } from "@/hooks/useFavorites";
 import { RadioStation } from "@/types/radio";
 import { syncFavoritesToNative, syncRecentsToNative } from "@/plugins/RadioAutoPlugin";
@@ -8,6 +8,11 @@ interface FavoritesContextType {
   toggleFavorite: (station: RadioStation) => void;
   isFavorite: (id: string) => boolean;
   importFavorites: (stations: RadioStation[]) => number;
+  updateFavoriteMeta: (
+    id: string,
+    meta: { collectionName?: string; isAndroidAuto?: boolean }
+  ) => void;
+  collections: string[];
   recent: RadioStation[];
   addRecent: (station: RadioStation) => void;
 }
@@ -15,12 +20,24 @@ interface FavoritesContextType {
 const FavoritesContext = createContext<FavoritesContextType | null>(null);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const { favorites, toggleFavorite, isFavorite, importFavorites } = useFavorites();
+  const { favorites, toggleFavorite, isFavorite, importFavorites, updateFavoriteMeta } = useFavorites();
   const { recent, addRecent } = useRecentStations();
 
-  // Sync favorites to native Android Auto SharedPreferences
+  // Liste dédupliquée et triée des collections existantes
+  const collections = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of favorites) {
+      const name = s.collectionName?.trim();
+      if (name) set.add(name);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [favorites]);
+
+  // CRITIQUE: ne synchroniser au plugin natif Android Auto QUE les stations
+  // explicitement marquées par l'utilisateur (isAndroidAuto === true).
   useEffect(() => {
-    syncFavoritesToNative(favorites);
+    const autoStations = favorites.filter(s => s.isAndroidAuto === true);
+    syncFavoritesToNative(autoStations);
   }, [favorites]);
 
   // Sync recents to native Android Auto SharedPreferences
@@ -29,7 +46,18 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   }, [recent]);
 
   return (
-    <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite, importFavorites, recent, addRecent }}>
+    <FavoritesContext.Provider
+      value={{
+        favorites,
+        toggleFavorite,
+        isFavorite,
+        importFavorites,
+        updateFavoriteMeta,
+        collections,
+        recent,
+        addRecent,
+      }}
+    >
       {children}
     </FavoritesContext.Provider>
   );

@@ -1,42 +1,46 @@
 
-## Plan : Sauvegarde directe dans Documents/RadioSphere
 
-### Constat
-Le code actuel (`handleExportRecording` dans `FullScreenPlayer.tsx`) utilise déjà `Filesystem.writeFile` + `Share.share`, **mais** avec `Directory.Cache` → fichier non persistant, invisible dans l'app Files. C'est ce qui donne l'impression que "ça partage seulement, ça n'enregistre pas".
+## Plan: Renommage du script PS1 + Système de notification de mise à jour
 
-### Modifications
+### Étape 1 — Renommage du script PowerShell
+- Renommer `radiosphere_v1_2_1b.ps1` → `radiosphere_v1_3_0.ps1` à la racine du projet.
+- Le contenu interne est déjà aligné avec la v1.3.0 (VersionCode 12, VersionName "1.3.0") d'après le dernier diff, donc aucune modification de contenu n'est nécessaire.
 
-**`src/components/FullScreenPlayer.tsx` — fonction `handleExportRecording`**
+### Étape 2 — Fichier de version public
+- Créer `public/version.json` avec le contenu :
+```json
+{
+  "latestVersion": "1.3.0",
+  "releaseNotes": "Découvrez la nouvelle TimeBack Machine, le nouveau Widget Android et une interface améliorée !",
+  "forceUpdate": false
+}
+```
+- Ce fichier sera servi à `/version.json` à la racine de l'app et pourra être mis à jour manuellement à chaque release.
 
-1. Remplacer `Directory.Cache` par `Directory.Documents`.
-2. Préfixer le `path` par `RadioSphere/` (sous-dossier dédié, plus pro).
-3. Ajouter `recursive: true` pour créer le dossier au premier enregistrement.
-4. Extraire `blobToBase64` en helper local (Promise wrapper autour de `FileReader`) pour clarifier le code.
-5. Enrichir l'appel `Share.share` avec :
-   - `title: "Mon Enregistrement RadioSphere"` (traduit)
-   - `text` court traduit ("Écoutez cet extrait radio…")
-   - `dialogTitle` traduit ("Enregistrer ou partager l'extrait")
-6. Après succès : afficher un toast `t("player.fileSaved")` indiquant **où** le fichier est enregistré (ex : "Enregistré dans Documents/RadioSphere/").
-7. Conserver le fallback web (`<a download>`) inchangé pour navigateur desktop.
+### Étape 3 — Composant `UpdateModal`
+- Créer `src/components/UpdateModal.tsx` (TSX, conforme à la stack du projet) basé sur le code fourni.
+- Adaptations mineures pour respecter les conventions du projet :
+  - Conversion en TypeScript (typage de `updateData` via une interface `VersionInfo`).
+  - Utilisation des tokens de couleur du design system (classes `bg-background`, `text-foreground`, `border-primary/30`, gradient brand `from-primary to-accent`) plutôt que des couleurs hardcodées comme `#0F0F13` ou `bg-blue-600`, conformément à la palette mémorisée (gradient bleu→violet `hsl(220,90%,60%)` → `hsl(280,80%,60%)`).
+  - Conservation de la logique métier : `sessionStorage.updateModalDismissed`, fetch avec timestamp anti-cache, `localeCompare` numérique, gestion `forceUpdate` (pas de bouton fermer, pas de "Plus tard").
+  - Constante `CURRENT_APP_VERSION = "1.3.0"` en haut du fichier avec commentaire de rappel.
+  - z-index `z-[110]` pour passer au-dessus du MiniPlayer/BottomNav (z-30) et des modales standards.
+  - Lien Play Store ouvert via `window.open` (compatible web et Capacitor) — alternative envisageable : `@capacitor/browser` déjà utilisé dans le projet pour les liens externes (mémoire `external-links`). Je vais utiliser **`@capacitor/browser`** pour cohérence.
 
-### Permissions Android
-`Directory.Documents` sur Android = `/storage/emulated/0/Documents/` accessible sans permission supplémentaire avec Capacitor 8 (le plugin gère ça via le SAF interne pour ce répertoire public). **Pas de modif AndroidManifest** nécessaire pour Documents.
+### Étape 4 — Intégration dans `App.tsx`
+- Importer `UpdateModal` et le monter à l'intérieur de `BrowserRouter`, en frère des `Routes`, pour qu'il s'affiche au-dessus de toute l'app dès le démarrage (incluant la `WelcomePage` d'onboarding).
+- Position : tout en bas du `BrowserRouter`, après `<Routes>`, pour garantir qu'il soit rendu par-dessus toutes les couches via son `fixed inset-0 z-[110]`.
 
-### Traductions à ajouter (`src/i18n/translations.ts`)
-3 nouvelles clés × 9 langues :
-- `player.recordingShareTitle` → "Mon Enregistrement RadioSphere"
-- `player.recordingShareText` → "Écoutez cet extrait radio enregistré avec RadioSphere.be"
-- `player.recordingShareDialog` → "Enregistrer ou partager l'extrait"
-- Mettre à jour `player.fileSaved` pour mentionner le chemin (ex : "Fichier enregistré dans Documents/RadioSphere/").
+### Détails techniques
+- Aucune nouvelle dépendance npm — `lucide-react` (`AlertCircle`, `Download`, `X`) et `@capacitor/browser` sont déjà présents.
+- Le fichier `public/version.json` sera accessible directement à `/version.json` en prod (Vite copie `public/` à la racine du build).
+- L'animation `animate-fade-in-up` sera vérifiée : si elle n'existe pas dans `tailwind.config.ts`, je la remplacerai par `animate-in fade-in zoom-in-95` (déjà utilisée par les modales shadcn du projet).
+- Aucune modification du système i18n : les textes de la modale resteront en français (cohérent avec le `releaseNotes` français côté `version.json`). Une extension i18n future pourra être ajoutée si besoin.
 
-### Test automatique
-Ajouter `console.log("[Export] Saved URI:", saved.uri)` après l'écriture pour vérification dans les logs runtime ; tester en preview web le fallback `<a download>` (le path natif n'est testable que sur APK réel — je le signalerai).
+### Fichiers impactés
+- **Renommé** : `radiosphere_v1_2_1b.ps1` → `radiosphere_v1_3_0.ps1`
+- **Créé** : `public/version.json`
+- **Créé** : `src/components/UpdateModal.tsx`
+- **Modifié** : `src/App.tsx` (import + montage du composant)
+- **Mémoire** : mise à jour de `mem://preferences/powershell-scripts` pour refléter le nouveau nom de fichier.
 
-### Fichiers touchés
-- `src/components/FullScreenPlayer.tsx` (export logic)
-- `src/i18n/translations.ts` (4 clés × 9 langues)
-
-### Hors-scope
-- Pas de modif `StreamBufferContext.tsx` (déjà OK — il retourne juste `{ blob, fileName }`).
-- Pas de modif PowerShell (changements 100% web).
-- Pas de modif `SettingsPage.tsx` (export favoris CSV reste en `Directory.Cache`, c'est OK pour un partage one-shot).

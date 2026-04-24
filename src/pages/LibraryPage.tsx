@@ -1,8 +1,10 @@
 import { useState, useRef, useCallback, useMemo } from "react";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
-import { Heart, ArrowUp } from "lucide-react";
+import { FavoriteEditModal } from "@/components/FavoriteEditModal";
+import { Heart, ArrowUp, MoreVertical, Car } from "lucide-react";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { cn } from "@/lib/utils";
 
 interface LibraryPageProps {
@@ -11,11 +13,16 @@ interface LibraryPageProps {
   onToggleFavorite: (station: RadioStation) => void;
 }
 
+type CollectionFilter = "all" | "android-auto" | string;
+
 export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: LibraryPageProps) {
   const { t } = useTranslation();
+  const { collections } = useFavoritesContext();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sortMode, setSortMode] = useState<"name" | "country" | "genre">("name");
+  const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
+  const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -26,9 +33,16 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Appliquer le filtre de collection / Android Auto à la liste de base
+  const filteredFavorites = useMemo(() => {
+    if (activeCollection === "all") return favorites;
+    if (activeCollection === "android-auto") return favorites.filter(s => s.isAndroidAuto === true);
+    return favorites.filter(s => s.collectionName === activeCollection);
+  }, [favorites, activeCollection]);
+
   const groupedByCountry = useMemo(() => {
     const groups: Record<string, RadioStation[]> = {};
-    for (const s of favorites) {
+    for (const s of filteredFavorites) {
       const country = s.country || t("favorites.unknownCountry");
       if (!groups[country]) groups[country] = [];
       groups[country].push(s);
@@ -39,11 +53,11 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         country,
         stations: stations.sort((a, b) => a.name.localeCompare(b.name)),
       }));
-  }, [favorites, t]);
+  }, [filteredFavorites, t]);
 
   const groupedByGenre = useMemo(() => {
     const groups: Record<string, RadioStation[]> = {};
-    for (const s of favorites) {
+    for (const s of filteredFavorites) {
       const genre = s.tags[0]?.toLowerCase() || t("favorites.unknownGenre");
       if (!groups[genre]) groups[genre] = [];
       groups[genre].push(s);
@@ -54,7 +68,27 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         genre: genre.charAt(0).toUpperCase() + genre.slice(1),
         stations: stations.sort((a, b) => a.name.localeCompare(b.name)),
       }));
-  }, [favorites, t]);
+  }, [filteredFavorites, t]);
+
+  // Wrapper qui ajoute un bouton "menu" pour éditer le favori
+  const renderCard = (s: RadioStation) => (
+    <div key={s.id} className="relative group">
+      <StationCard station={s} compact isFavorite={isFavorite(s.id)} onToggleFavorite={onToggleFavorite} />
+      <button
+        onClick={e => {
+          e.stopPropagation();
+          setEditingStation(s);
+        }}
+        className="absolute right-10 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+        aria-label={t("favorites.editFavorite")}
+      >
+        <MoreVertical className="w-4 h-4" />
+      </button>
+      {s.isAndroidAuto && (
+        <Car className="w-3.5 h-3.5 text-primary absolute right-[4.5rem] top-1/2 -translate-y-1/2 pointer-events-none" />
+      )}
+    </div>
+  );
 
   return (
     <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-4 pb-32">
@@ -66,41 +100,84 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       </h1>
 
       {favorites.length > 0 && (
-        <div className="flex gap-2 mb-4">
-          <button
-            onClick={() => setSortMode("name")}
-            className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-              sortMode === "name"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            )}
-          >
-            {t("favorites.sortName")}
-          </button>
-          <button
-            onClick={() => setSortMode("country")}
-            className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-              sortMode === "country"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            )}
-          >
-            {t("favorites.sortCountry")}
-          </button>
-          <button
-            onClick={() => setSortMode("genre")}
-            className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-              sortMode === "genre"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            )}
-          >
-            {t("favorites.sortGenre")}
-          </button>
-        </div>
+        <>
+          <div className="flex gap-2 mb-3">
+            <button
+              onClick={() => setSortMode("name")}
+              className={cn(
+                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
+                sortMode === "name"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              )}
+            >
+              {t("favorites.sortName")}
+            </button>
+            <button
+              onClick={() => setSortMode("country")}
+              className={cn(
+                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
+                sortMode === "country"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              )}
+            >
+              {t("favorites.sortCountry")}
+            </button>
+            <button
+              onClick={() => setSortMode("genre")}
+              className={cn(
+                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
+                sortMode === "genre"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              )}
+            >
+              {t("favorites.sortGenre")}
+            </button>
+          </div>
+
+          {/* Pills de filtrage par collection */}
+          <div className="flex gap-2 mb-4 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
+            <button
+              onClick={() => setActiveCollection("all")}
+              className={cn(
+                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                activeCollection === "all"
+                  ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
+                  : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
+              )}
+            >
+              {t("favorites.filterAll")}
+            </button>
+            <button
+              onClick={() => setActiveCollection("android-auto")}
+              className={cn(
+                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0 flex items-center gap-1.5",
+                activeCollection === "android-auto"
+                  ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
+                  : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
+              )}
+            >
+              <Car className="w-3.5 h-3.5" />
+              {t("favorites.filterAndroidAuto")}
+            </button>
+            {collections.map(c => (
+              <button
+                key={c}
+                onClick={() => setActiveCollection(c)}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                  activeCollection === c
+                    ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
+                    : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
+                )}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
       {favorites.length === 0 ? (
@@ -111,9 +188,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         </div>
       ) : sortMode === "name" ? (
         <div className="space-y-1">
-          {favorites.map(s => (
-            <StationCard key={s.id} station={s} compact isFavorite={isFavorite(s.id)} onToggleFavorite={onToggleFavorite} />
-          ))}
+          {filteredFavorites.map(renderCard)}
         </div>
       ) : sortMode === "country" ? (
         <div className="space-y-4">
@@ -121,9 +196,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
             <div key={country}>
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{country}</h3>
               <div className="space-y-1">
-                {stations.map(s => (
-                  <StationCard key={s.id} station={s} compact isFavorite={isFavorite(s.id)} onToggleFavorite={onToggleFavorite} />
-                ))}
+                {stations.map(renderCard)}
               </div>
             </div>
           ))}
@@ -134,9 +207,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
             <div key={genre}>
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{genre}</h3>
               <div className="space-y-1">
-                {stations.map(s => (
-                  <StationCard key={s.id} station={s} compact isFavorite={isFavorite(s.id)} onToggleFavorite={onToggleFavorite} />
-                ))}
+                {stations.map(renderCard)}
               </div>
             </div>
           ))}
@@ -153,6 +224,12 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       >
         <ArrowUp className="w-5 h-5" />
       </button>
+
+      <FavoriteEditModal
+        station={editingStation}
+        open={editingStation !== null}
+        onOpenChange={open => { if (!open) setEditingStation(null); }}
+      />
     </div>
   );
 }

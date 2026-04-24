@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
-import { Car } from "lucide-react";
+import { Car, Crown, Lock } from "lucide-react";
 import { RadioStation } from "@/types/radio";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { usePremium } from "@/contexts/PremiumContext";
 import { useToast } from "@/hooks/use-toast";
+import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import {
   Dialog,
   DialogContent,
@@ -26,11 +28,13 @@ interface FavoriteEditModalProps {
 export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditModalProps) {
   const { t } = useTranslation();
   const { collections, updateFavoriteMeta } = useFavoritesContext();
+  const { isPremium } = usePremium();
   const { toast } = useToast();
 
   const [collectionName, setCollectionName] = useState("");
   const [isAndroidAuto, setIsAndroidAuto] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
 
   useEffect(() => {
     if (station && open) {
@@ -47,12 +51,24 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
 
   const handleSave = () => {
     if (!station) return;
-    updateFavoriteMeta(station.id, {
-      collectionName,
-      isAndroidAuto,
-    });
+    // Non-premium users can only update Android Auto flag; preserve existing collectionName
+    if (isPremium) {
+      updateFavoriteMeta(station.id, { collectionName, isAndroidAuto });
+    } else {
+      updateFavoriteMeta(station.id, { isAndroidAuto });
+    }
     toast({ title: t("favorites.saved") });
     onOpenChange(false);
+  };
+
+  const blockIfNotPremium = (e: React.SyntheticEvent) => {
+    if (!isPremium) {
+      e.preventDefault();
+      (e.target as HTMLElement)?.blur?.();
+      setPaywallOpen(true);
+      return true;
+    }
+    return false;
   };
 
   return (

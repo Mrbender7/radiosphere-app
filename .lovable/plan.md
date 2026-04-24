@@ -1,91 +1,73 @@
 
 
-## Plan : Collections personnalisées de Favoris + Sélection Android Auto
+## Plan : Stratégie Freemium sur les Favoris
 
-### 1. Évolution du modèle de données
+### 1. Règles d'accès finales
+- **Gratuit** : toggle `🚗 Synchroniser avec Android Auto` actif pour tous (filtre natif déjà en place).
+- **Premium** : création / assignation / filtrage de `collectionName`. Les utilisateurs non-Premium voient l'UI mais elle déclenche un paywall.
 
-**`src/types/radio.ts`** — Étendre `RadioStation` avec deux propriétés optionnelles :
-```ts
-collectionName?: string;   // Nom de la collection personnalisée
-isAndroidAuto?: boolean;   // Flag de synchro avec la voiture (défaut: false)
-```
+### 2. Nouveau composant `PremiumPaywallModal`
+Création de **`src/components/PremiumPaywallModal.tsx`** :
+- Dialog shadcn, style aligné sur `PurchaseSuccessModal` / `PremiumNewsModal` (gradient brand `from-primary to-accent`, icône `Crown` ou `FolderHeart` lucide, glow).
+- Titre i18n : "Fonctionnalité Premium" / sous-titre : "Créez et organisez vos collections personnalisées de stations à vie."
+- Liste de bénéfices (collections illimitées, TBM 30 min, Sleep Timer).
+- Bouton principal : "Débloquer Premium à vie" → appel à `usePremium().purchasePremium()` (qui invoque déjà `BillingPlugin.purchasePremium()` côté natif et gère le fallback web + `PurchaseSuccessModal`).
+- Bouton secondaire texte : "Plus tard" → ferme la modale.
+- Pas de prix hardcodé (mémoire `Monetization`).
+- Props : `open`, `onOpenChange`.
 
-Ces champs sont optionnels pour rester rétrocompatibles avec les favoris déjà stockés en `localStorage` (clé `radioflow_favorites`) et avec les imports/exports CSV existants.
+### 3. Modifications `FavoriteEditModal`
+- Importer `usePremium`.
+- Si `!isPremium` : 
+  - Le champ "Collection" (Input + suggestions) est désactivé visuellement (opacity-50, badge `Crown`).
+  - Au focus/clic sur le champ ou sur une suggestion : `e.preventDefault()` + ouverture du `PremiumPaywallModal` (état local `paywallOpen`).
+  - Le toggle Android Auto reste pleinement fonctionnel.
+  - À la sauvegarde, on n'envoie que `isAndroidAuto` (on n'écrase pas un éventuel `collectionName` existant).
+- Affichage d'une petite étiquette "Premium" à côté du label de collection pour les utilisateurs non-Premium.
 
-**`src/hooks/useFavorites.ts`** — Ajouter deux nouvelles méthodes :
-- `updateFavoriteMeta(id, { collectionName?, isAndroidAuto? })` : met à jour ces deux champs sans toucher au reste.
-- `getCollections()` (dérivé/`useMemo` côté contexte) : retourne la liste dédupliquée des `collectionName` non vides.
+### 4. Modifications `LibraryPage`
+- Importer `usePremium`.
+- Pills de filtrage de collections personnalisées (`collections.map`) : si `!isPremium`, le clic ouvre le `PremiumPaywallModal` au lieu de filtrer. Visuel : ajout d'une mini-icône `Lock` à droite du nom de la collection. La pill `Toutes` et la pill `Android Auto` restent libres.
+- Même comportement de paywall si l'utilisateur tente d'accéder à une collection (cas de figure rare puisque les collections existent uniquement si elles ont été créées par un Premium précédent ou via un downgrade).
 
-La logique de tri alphabétique et `importFavorites` reste inchangée. Lors de l'import, si la station existante a déjà un `collectionName`/`isAndroidAuto`, on les conserve (ne pas les écraser avec `undefined`).
+### 5. Vérification d'achat au montage
+La vérification `BillingPlugin.queryPurchases()` est **déjà** effectuée au montage de `PremiumProvider` (`src/contexts/PremiumContext.tsx`). Aucun appel supplémentaire requis : `usePremium()` reflète l'état réel à l'ouverture des Favoris. On documentera cela dans un commentaire dans `LibraryPage`.
 
-**`src/contexts/FavoritesContext.tsx`** — Exposer `updateFavoriteMeta` et `collections` via le contexte.
+### 6. Mise à jour de la modale d'annonce Premium (`PremiumNewsModal`)
+- Bumper la `STORAGE_KEY` : `radiosphere_premium_news_v1_3_seen` → `radiosphere_premium_news_v1_4_collections_seen` pour que les Premium existants revoient la modale une fois.
+- Ajouter une nouvelle section dans le corps de la modale (au-dessus de la section "langues", sous la section "recording") :
+  - Icône `FolderHeart` (ou `Sparkles` colorée différemment).
+  - Texte i18n `premiumNews.collectionsMessage` : "Nouveau privilège Premium : organisez vos favoris en **collections personnalisées** (Disney, Années 80, Jazz du dimanche…) pour les retrouver en un clin d'œil."
+- Style identique aux autres rows (`flex items-start gap-3 rounded-lg bg-accent/40 p-3`).
 
-### 2. Pont natif Android Auto (point critique)
+### 7. i18n — nouvelles clés (9 langues)
+- `paywall.title` — "Fonctionnalité Premium"
+- `paywall.collectionsTitle` — "Collections personnalisées"
+- `paywall.collectionsDesc` — "Organisez vos favoris en collections (Disney, Années 80…) accessibles à vie."
+- `paywall.benefitCollections` — "Collections personnalisées illimitées"
+- `paywall.benefitTBM` — "TimeBack Machine 30 min"
+- `paywall.benefitSleep` — "Minuterie de sommeil"
+- `paywall.unlockButton` — "Débloquer Premium à vie"
+- `paywall.laterButton` — "Plus tard"
+- `paywall.lifetimeNote` — "Achat unique, sans abonnement"
+- `favorites.premiumBadge` — "Premium"
+- `premiumNews.collectionsMessage` — voir §6
 
-**`src/contexts/FavoritesContext.tsx`** — Modifier l'effet de synchro :
-```ts
-useEffect(() => {
-  const autoStations = favorites.filter(s => s.isAndroidAuto === true);
-  syncFavoritesToNative(autoStations);
-}, [favorites]);
-```
-
-Seules les stations explicitement marquées `isAndroidAuto: true` sont envoyées au plugin `RadioAutoPlugin.syncFavorites`. Le reste des favoris web n'est jamais transmis à la voiture. La synchro des `recents` reste inchangée.
-
-Aucune modification du code Java natif n'est requise : la couche native continue de recevoir un `JSON.stringify(stations)`, simplement avec une liste pré-filtrée.
-
-### 3. UI — Page Favoris (`src/pages/LibraryPage.tsx`)
-
-**Pills de filtrage** au-dessus de la liste des favoris (sous les contrôles de tri existants alphabet/pays/genre) :
-- `Toutes` (état par défaut, sélectionné)
-- Une pill par `collectionName` unique extrait des favoris (générée dynamiquement, triée alphabétiquement)
-- Pill spéciale `🚗 Android Auto` avec icône `Car` (lucide-react), affichant uniquement `favorites.filter(s => s.isAndroidAuto)`
-
-Style : pills arrondies (`rounded-full`), gradient brand quand actives (`from-primary to-accent`), `bg-foreground/5` quand inactives. Scroll horizontal (`overflow-x-auto`) pour gérer un grand nombre de collections, comme les autres `ScrollableRow` du projet.
-
-État local `activeCollection: string | "all" | "android-auto"` qui filtre la liste affichée. Compatible avec les modes de tri existants (alphabet/pays/genre).
-
-### 4. UI — Édition d'un favori
-
-Création d'un nouveau composant **`src/components/FavoriteEditModal.tsx`** (basé sur `Dialog` shadcn) déclenché depuis :
-- Un bouton "menu" (icône `MoreVertical`) ajouté sur chaque carte favori dans `LibraryPage` (visible uniquement quand la station est en favori).
-
-Contenu de la modale :
-- **Nom de collection** : `Input` shadcn avec auto-complétion via un `Popover` listant les collections existantes filtrées par la saisie. Saisir un nom inexistant = création implicite. Champ vide = retirer de toute collection.
-- **Toggle Android Auto** : composant `Switch` shadcn déjà présent (`src/components/ui/switch.tsx`), libellé `🚗 Synchroniser avec Android Auto`, avec une note explicative courte ("Cette station apparaîtra dans l'interface voiture").
-- Boutons `Annuler` / `Enregistrer`.
-
-À la sauvegarde, appel à `updateFavoriteMeta(stationId, { collectionName, isAndroidAuto })` puis fermeture. Toast de confirmation (`useToast`).
-
-### 5. i18n
-
-Ajouter les clés suivantes dans `src/i18n/translations.ts` pour les 9 langues supportées (FR/EN principales, autres = même chaîne EN par défaut, alignement avec la pratique existante du projet) :
-- `favorites.filterAll`
-- `favorites.filterAndroidAuto`
-- `favorites.editFavorite`
-- `favorites.collectionName`
-- `favorites.collectionPlaceholder`
-- `favorites.androidAutoToggle`
-- `favorites.androidAutoHint`
-- `favorites.saved`
-- `favorites.cancel`
-- `favorites.save`
-
-### 6. Détails techniques
-
-- **Pas de migration localStorage nécessaire** : les nouvelles propriétés étant optionnelles, les anciens favoris sont valides ; ils apparaîtront simplement dans la vue "Toutes" et ne seront pas envoyés à Android Auto tant que l'utilisateur ne les marque pas explicitement.
-- **CSV export/import** : `collectionName` et `isAndroidAuto` ne seront PAS ajoutés au CSV dans cette itération (rétrocompatibilité du format CSV utilisateur préservée). À discuter pour une v2 si besoin.
-- **Mémoire** : mettre à jour `mem://features/favorites-sorting-v2` (ou créer `mem://features/favorites-collections`) pour documenter le nouveau modèle (collections + flag Android Auto + filtre natif).
-- **Performance** : la dérivation des collections se fait via `useMemo` sur la liste de favoris (déjà petite, < quelques centaines).
-- **Hiérarchie z-index** : la `FavoriteEditModal` utilise le `Dialog` shadcn standard (z-50), sous l'`UpdateModal` (z-110), au-dessus du MiniPlayer/BottomNav (z-30).
+### 8. Détails techniques
+- **z-index** : `PremiumPaywallModal` = Dialog standard z-50, sous `UpdateModal` (z-110), au-dessus du MiniPlayer.
+- **Pas de modification native** : la liste `isAndroidAuto` côté `RadioAutoPlugin` reste accessible à tous, comme exigé.
+- **Compatibilité downgrade** : si un utilisateur perd l'état Premium (ou rare cas de désynchro), ses `collectionName` existants restent stockés en localStorage mais l'UI les masque/lock. Il pourra à nouveau les utiliser après réachat. Aucune perte de données.
+- **Pas de prix hardcodé** dans la modale paywall (mémoire monétisation respectée).
+- **Mémoire à mettre à jour** : 
+  - Mise à jour de `mem://features/favorites-collections` pour ajouter "Premium-gated".
+  - Mise à jour de `mem://features/premium-model` pour ajouter "Collections personnalisées" dans la liste des avantages.
+  - Mise à jour de `mem://features/purchase-celebration-ui` reste inchangée (le flux d'achat est inchangé, on réutilise `usePremium().purchasePremium()`).
 
 ### Fichiers impactés
-
-- **Modifié** : `src/types/radio.ts` (interface `RadioStation`)
-- **Modifié** : `src/hooks/useFavorites.ts` (méthode `updateFavoriteMeta`)
-- **Modifié** : `src/contexts/FavoritesContext.tsx` (filtre Android Auto + expose `collections` & `updateFavoriteMeta`)
-- **Modifié** : `src/pages/LibraryPage.tsx` (pills de filtrage + bouton menu sur carte)
-- **Créé** : `src/components/FavoriteEditModal.tsx`
-- **Modifié** : `src/i18n/translations.ts` (nouvelles clés)
-- **Mémoire** : nouvelle entrée `mem://features/favorites-collections` + mise à jour de l'index
+- **Créé** : `src/components/PremiumPaywallModal.tsx`
+- **Modifié** : `src/components/FavoriteEditModal.tsx` (lock du champ collection, paywall trigger)
+- **Modifié** : `src/pages/LibraryPage.tsx` (pills de collections lockées pour non-Premium)
+- **Modifié** : `src/components/PremiumNewsModal.tsx` (nouvelle section collections + nouvelle storage key)
+- **Modifié** : `src/i18n/translations.ts` (~10 clés × 9 langues)
+- **Mémoire** : update `mem://features/favorites-collections` + `mem://features/premium-model`
 

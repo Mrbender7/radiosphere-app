@@ -11,6 +11,7 @@ import { PremiumProvider } from "@/contexts/PremiumContext";
 import { StreamBufferProvider } from "@/contexts/StreamBufferContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import { UpdateModal } from "@/components/UpdateModal";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <UpdateModal />
             </BrowserRouter>
           </CoreProviders>
         </FavoritesProvider>

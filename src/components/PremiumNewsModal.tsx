@@ -95,6 +95,14 @@ export function PremiumNewsModal() {
             </p>
           </div>
 
+          {/* Collections message (v1.4) */}
+          <div className="flex items-start gap-3 rounded-lg bg-accent/40 p-3">
+            <FolderHeart className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+            <p className="text-sm leading-relaxed">
+              {t("premiumNews.collectionsMessage")}
+            </p>
+          </div>
+
           {/* Languages section */}
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground text-center">

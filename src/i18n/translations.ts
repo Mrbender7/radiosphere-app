@@ -341,6 +341,8 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.chromecastDesc": "Cast your stations to your TV or connected speaker via Chromecast",
     "premium.recorder": "TimeBack Machine",
     "premium.recorderDesc": "Our flagship feature! Rewind up to 5 minutes of live radio so you never miss a track, a news flash or a punchline. Capture the moment in MP3 (up to 30 minutes) and share it. Never again say « I should have recorded that ».",
+    "premium.collections": "Favorite Collections",
+    "premium.collectionsDesc": "Organize your stations into custom collections (Rock, Jazz, Morning, etc.) to instantly filter and access your favorite radios.",
     "premium.monthly": "One-time purchase",
     "premium.buyLifetime": "Unlock forever",
     "premium.priceNote": "The price shown is set by Google Play and includes applicable taxes for your country.",

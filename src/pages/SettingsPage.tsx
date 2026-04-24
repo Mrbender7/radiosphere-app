@@ -580,7 +580,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           }
         }}
       >
-        RadioSphere.be v1.2.5
+        RadioSphere.be v1.3
       </p>
 
       {/* Secret premium unlock dialog */}

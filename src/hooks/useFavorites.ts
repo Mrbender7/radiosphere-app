@@ -32,6 +32,26 @@ export function useFavorites() {
 
   const isFavorite = useCallback((id: string) => favorites.some(s => s.id === id), [favorites]);
 
+  const updateFavoriteMeta = useCallback(
+    (id: string, meta: { collectionName?: string; isAndroidAuto?: boolean }) => {
+      setFavorites(prev =>
+        prev.map(s => {
+          if (s.id !== id) return s;
+          const updated = { ...s };
+          if (meta.collectionName !== undefined) {
+            const trimmed = meta.collectionName.trim();
+            if (trimmed) updated.collectionName = trimmed;
+            else delete updated.collectionName;
+          }
+          if (meta.isAndroidAuto !== undefined) {
+            updated.isAndroidAuto = meta.isAndroidAuto;
+          }
+          return updated;
+        })
+      );
+    },
+    []
+  );
 
   const importFavorites = useCallback((stations: RadioStation[]) => {
     let addedCount = 0;
@@ -43,7 +63,14 @@ export function useFavorites() {
         if (existing) {
           // Update metadata if the incoming station has richer data (e.g. logo)
           if (s.logo && !existing.logo) {
-            existingUrls.set(s.streamUrl, { ...existing, ...s, id: s.id || existing.id });
+            // Préserver collectionName et isAndroidAuto déjà définis localement
+            existingUrls.set(s.streamUrl, {
+              ...existing,
+              ...s,
+              id: s.id || existing.id,
+              collectionName: existing.collectionName ?? s.collectionName,
+              isAndroidAuto: existing.isAndroidAuto ?? s.isAndroidAuto,
+            });
           }
         } else {
           newStations.push(s);
@@ -56,7 +83,7 @@ export function useFavorites() {
     return addedCount;
   }, []);
 
-  return { favorites, toggleFavorite, isFavorite, importFavorites };
+  return { favorites, toggleFavorite, isFavorite, importFavorites, updateFavoriteMeta };
 }
 
 export function useRecentStations() {

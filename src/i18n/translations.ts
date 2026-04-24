@@ -81,6 +81,8 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.chromecastDesc": "Diffusez vos stations sur votre TV ou enceinte connectée via Chromecast",
     "premium.recorder": "TimeBack Machine",
     "premium.recorderDesc": "Notre fonctionnalité phare ! Rembobinez jusqu'à 5 minutes en direct pour ne plus jamais manquer un titre, une info ou une punchline. Capturez l'instant en MP3 (jusqu'à 30 minutes) et partagez-le. Plus jamais « j'aurais dû enregistrer ça ».",
+    "premium.collections": "Collections de favoris",
+    "premium.collectionsDesc": "Organisez vos stations dans des collections personnalisées (Rock, Jazz, Matin, etc.) pour filtrer et retrouver instantanément vos radios préférées.",
     "premium.monthly": "Achat unique",
     "premium.buyLifetime": "Débloquer à vie",
     "premium.priceNote": "Le prix affiché est défini par Google Play et inclut les taxes applicables à votre pays.",

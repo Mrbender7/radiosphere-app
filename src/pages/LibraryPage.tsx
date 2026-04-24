@@ -2,9 +2,12 @@ import { useState, useRef, useCallback, useMemo } from "react";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
-import { Heart, ArrowUp, MoreVertical, Car } from "lucide-react";
+import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
+import { Heart, ArrowUp, MoreVertical, Car, Lock } from "lucide-react";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
+// Premium status is already resolved at app mount via BillingPlugin.queryPurchases() in PremiumProvider
+import { usePremium } from "@/contexts/PremiumContext";
 import { cn } from "@/lib/utils";
 
 interface LibraryPageProps {
@@ -18,11 +21,13 @@ type CollectionFilter = "all" | "android-auto" | string;
 export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: LibraryPageProps) {
   const { t } = useTranslation();
   const { collections } = useFavoritesContext();
+  const { isPremium } = usePremium();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sortMode, setSortMode] = useState<"name" | "country" | "genre">("name");
   const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -165,15 +170,20 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
             {collections.map(c => (
               <button
                 key={c}
-                onClick={() => setActiveCollection(c)}
+                onClick={() => {
+                  if (!isPremium) { setPaywallOpen(true); return; }
+                  setActiveCollection(c);
+                }}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0",
+                  "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0 flex items-center gap-1.5",
                   activeCollection === c
                     ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
-                    : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
+                    : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10",
+                  !isPremium && "opacity-70"
                 )}
               >
                 {c}
+                {!isPremium && <Lock className="w-3 h-3" />}
               </button>
             ))}
           </div>
@@ -230,6 +240,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         open={editingStation !== null}
         onOpenChange={open => { if (!open) setEditingStation(null); }}
       />
+      <PremiumPaywallModal open={paywallOpen} onOpenChange={setPaywallOpen} />
     </div>
   );
 }

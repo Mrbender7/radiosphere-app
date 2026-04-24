@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
-import { Sparkles, Timer, Star } from "lucide-react";
+import { Sparkles, Timer, Star, FolderHeart } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 
-const STORAGE_KEY = "radiosphere_premium_news_v1_3_seen";
+const STORAGE_KEY = "radiosphere_premium_news_v1_4_collections_seen";
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.fhm.radiosphere";
 const PLAY_STORE_MARKET_URL = "market://details?id=com.fhm.radiosphere";
 

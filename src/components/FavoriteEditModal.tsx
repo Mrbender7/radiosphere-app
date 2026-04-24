@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
-import { Car } from "lucide-react";
+import { Car, Crown, Lock } from "lucide-react";
 import { RadioStation } from "@/types/radio";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { usePremium } from "@/contexts/PremiumContext";
 import { useToast } from "@/hooks/use-toast";
+import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import {
   Dialog,
   DialogContent,
@@ -26,11 +28,13 @@ interface FavoriteEditModalProps {
 export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditModalProps) {
   const { t } = useTranslation();
   const { collections, updateFavoriteMeta } = useFavoritesContext();
+  const { isPremium } = usePremium();
   const { toast } = useToast();
 
   const [collectionName, setCollectionName] = useState("");
   const [isAndroidAuto, setIsAndroidAuto] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
 
   useEffect(() => {
     if (station && open) {
@@ -47,12 +51,24 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
 
   const handleSave = () => {
     if (!station) return;
-    updateFavoriteMeta(station.id, {
-      collectionName,
-      isAndroidAuto,
-    });
+    // Non-premium users can only update Android Auto flag; preserve existing collectionName
+    if (isPremium) {
+      updateFavoriteMeta(station.id, { collectionName, isAndroidAuto });
+    } else {
+      updateFavoriteMeta(station.id, { isAndroidAuto });
+    }
     toast({ title: t("favorites.saved") });
     onOpenChange(false);
+  };
+
+  const blockIfNotPremium = (e: React.SyntheticEvent) => {
+    if (!isPremium) {
+      e.preventDefault();
+      (e.target as HTMLElement)?.blur?.();
+      setPaywallOpen(true);
+      return true;
+    }
+    return false;
   };
 
   return (
@@ -66,24 +82,42 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
           <div className="space-y-5 py-2">
             <p className="text-sm text-muted-foreground truncate">{station.name}</p>
 
-            {/* Collection avec auto-complétion */}
-            <div className="relative space-y-2">
-              <Label htmlFor="collection-input" className="text-sm">
+            {/* Collection avec auto-complétion (Premium) */}
+            <div className={cn("relative space-y-2", !isPremium && "opacity-60")}>
+              <Label htmlFor="collection-input" className="text-sm flex items-center gap-1.5">
                 {t("favorites.collectionName")}
+                {!isPremium && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-semibold uppercase tracking-wide">
+                    <Crown className="w-3 h-3" />
+                    {t("favorites.premiumBadge")}
+                  </span>
+                )}
               </Label>
-              <Input
-                id="collection-input"
-                value={collectionName}
-                onChange={e => {
-                  setCollectionName(e.target.value);
-                  setShowSuggestions(true);
-                }}
-                onFocus={() => setShowSuggestions(true)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                placeholder={t("favorites.collectionPlaceholder")}
-                autoComplete="off"
-              />
-              {showSuggestions && filteredSuggestions.length > 0 && (
+              <div className="relative">
+                <Input
+                  id="collection-input"
+                  value={collectionName}
+                  readOnly={!isPremium}
+                  onChange={e => {
+                    if (!isPremium) return;
+                    setCollectionName(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={(e) => {
+                    if (blockIfNotPremium(e)) return;
+                    setShowSuggestions(true);
+                  }}
+                  onMouseDown={(e) => { if (!isPremium) { e.preventDefault(); setPaywallOpen(true); } }}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                  placeholder={t("favorites.collectionPlaceholder")}
+                  autoComplete="off"
+                  className={!isPremium ? "cursor-pointer pr-9" : ""}
+                />
+                {!isPremium && (
+                  <Lock className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                )}
+              </div>
+              {isPremium && showSuggestions && filteredSuggestions.length > 0 && (
                 <div className="absolute left-0 right-0 top-full mt-1 z-10 max-h-40 overflow-y-auto rounded-md border border-border bg-popover shadow-lg">
                   {filteredSuggestions.map(c => (
                     <button
@@ -137,6 +171,7 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
           </Button>
         </DialogFooter>
       </DialogContent>
+      <PremiumPaywallModal open={paywallOpen} onOpenChange={setPaywallOpen} />
     </Dialog>
   );
 }

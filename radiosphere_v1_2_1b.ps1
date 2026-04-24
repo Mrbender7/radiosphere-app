@@ -1,15 +1,15 @@
-# radiosphere_v1_2_1b.ps1
-# v1.2.1b -- Build complet: Android Auto (MA-1 + Phantom Resume) + Widget + Cast + Billing
+# radiosphere_v1_3_0.ps1
+# v1.3.0 -- Build complet: Android Auto (MA-1 + Phantom Resume) + Widget + Cast + Billing
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 11
-$VersionName = "1.2.5"
+$VersionCode = 12
+$VersionName = "1.3.0"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.2.5 (version 11)"
+$ProjectFolder = "radiosphere-1.3.0 (version 12)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.2.5 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.3.0 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -817,7 +817,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
     private static final String KEY_RECENTS = "recents_json";
-    private static final String USER_AGENT = "RadioSphere/1.1";
+    private static final String USER_AGENT = "RadioSphere/1.3";
     private static final int STREAM_BUFFER_TIMEOUT_MS = 8000;
     private static final int RESOLVE_TIMEOUT_MS = 8000;
     private static final int NETWORK_TIMEOUT_MS = 5000;
@@ -1347,6 +1347,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.2.1 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.3.0 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

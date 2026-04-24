@@ -168,7 +168,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
+      <div className="relative flex items-start justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
         <button
           onClick={closeFullScreen}
           aria-label={t("player.nowPlaying")}
@@ -176,17 +176,28 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
         >
           <ChevronDown className="w-5 h-5" />
         </button>
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("player.nowPlaying")}</span>
-        <div className="flex items-center gap-1 -mr-2">
+        <span className="absolute left-1/2 -translate-x-1/2 text-xs font-medium uppercase tracking-wider text-muted-foreground" style={{ top: "max(env(safe-area-inset-top, 24px), 1.5rem)", lineHeight: "2.25rem" }}>
+          {t("player.nowPlaying")}
+        </span>
+        <div className="flex flex-col items-end gap-1.5 -mr-2">
+          <div className="flex items-center gap-1">
+            <CastButton />
+            <button
+              onClick={handleShare}
+              aria-label="Share"
+              className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+          </div>
           {currentStation.homepage && (
-            <button onClick={handleOpenWebsite} className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity">
+            <button
+              onClick={handleOpenWebsite}
+              className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
+            >
               www
             </button>
           )}
-          <CastButton />
-          <button onClick={handleShare} className="p-2">
-            <Share2 className="w-5 h-5 text-muted-foreground" />
-          </button>
         </div>
       </div>
 

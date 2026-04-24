@@ -4,7 +4,7 @@ import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { Switch } from "@/components/ui/switch";
@@ -123,6 +123,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const premiumFeatures = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
+    { icon: FolderHeart, title: t("premium.collections"), desc: t("premium.collectionsDesc") },
   ];
 
   return (

@@ -266,7 +266,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                     </p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-1 text-center">
                   {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
                 </p>
               </div>
@@ -280,7 +280,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
 
             {/* Tags */}
             {currentStation.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 justify-center">
                 {currentStation.tags.slice(0, 4).map((tag, i) => (
                   <button
                     key={i}

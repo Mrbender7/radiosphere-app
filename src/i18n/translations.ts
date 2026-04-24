@@ -2158,6 +2158,8 @@ const translations: Record<Language, Record<string, string>> = {
     "premium.chromecastDesc": "بث إذاعاتك إلى التلفاز أو السماعة الذكية عبر Chromecast",
     "premium.recorder": "آلة الزمن",
     "premium.recorderDesc": "ميزتنا الرئيسية! ارجع حتى 5 دقائق على البث المباشر حتى لا تفوّت أبدًا أغنية أو خبرًا أو عبارة. سجّل اللحظة بصيغة MP3 (حتى 30 دقيقة) وشاركها. لن تقول مجددًا «ليتني سجّلت ذلك».",
+    "premium.collections": "مجموعات المفضلة",
+    "premium.collectionsDesc": "نظّم محطاتك في مجموعات مخصصة (روك، جاز، الصباح، إلخ) لتصفية محطاتك المفضلة والوصول إليها فورًا.",
     "premium.monthly": "شراء لمرة واحدة",
     "premium.buyLifetime": "افتح مدى الحياة",
     "premium.priceNote": "السعر المعروض يحدده Google Play ويشمل الضرائب المطبقة في بلدك.",

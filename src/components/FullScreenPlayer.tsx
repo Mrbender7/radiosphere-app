@@ -266,9 +266,6 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                     </p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mt-1 text-center">
-                  {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
-                </p>
               </div>
               <button
                 onClick={() => toggleFavorite(currentStation)}

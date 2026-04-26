@@ -1,73 +1,59 @@
+# Section "Populaire près de chez vous" sur l'accueil
 
+## Objectif
 
-## Plan : Stratégie Freemium sur les Favoris
+Éviter l'effet "page vide" lors du premier lancement (juste après la modale d'accueil) en proposant immédiatement 10 stations populaires localisées dans le pays de l'utilisateur, avec un filtre langue. La section disparaît automatiquement dès que l'utilisateur a 3 favoris ou plus.
 
-### 1. Règles d'accès finales
-- **Gratuit** : toggle `🚗 Synchroniser avec Android Auto` actif pour tous (filtre natif déjà en place).
-- **Premium** : création / assignation / filtrage de `collectionName`. Les utilisateurs non-Premium voient l'UI mais elle déclenche un paywall.
+## Comportement utilisateur
 
-### 2. Nouveau composant `PremiumPaywallModal`
-Création de **`src/components/PremiumPaywallModal.tsx`** :
-- Dialog shadcn, style aligné sur `PurchaseSuccessModal` / `PremiumNewsModal` (gradient brand `from-primary to-accent`, icône `Crown` ou `FolderHeart` lucide, glow).
-- Titre i18n : "Fonctionnalité Premium" / sous-titre : "Créez et organisez vos collections personnalisées de stations à vie."
-- Liste de bénéfices (collections illimitées, TBM 30 min, Sleep Timer).
-- Bouton principal : "Débloquer Premium à vie" → appel à `usePremium().purchasePremium()` (qui invoque déjà `BillingPlugin.purchasePremium()` côté natif et gère le fallback web + `PurchaseSuccessModal`).
-- Bouton secondaire texte : "Plus tard" → ferme la modale.
-- Pas de prix hardcodé (mémoire `Monetization`).
-- Props : `open`, `onOpenChange`.
+- Affichage d'une nouvelle section sur `HomePage`, placée **avant** "Vos favoris" pour être immédiatement visible au premier lancement.
+- Titre : "Populaire près de chez vous" (avec une icône `MapPin`), traduit dans les 9 langues.
+- Liste des **10 stations les plus cliquées** (`order=clickcount`) du pays détecté.
+- **Sélecteur de langue** discret au-dessus de la liste (chip déroulant). Liste construite dynamiquement à partir des langues réellement présentes dans les stations renvoyées + option "Toutes les langues" par défaut.
+- Section **masquée automatiquement** dès que `favorites.length >= 3`.
+- Si la détection de pays échoue (offline / API down / refus) : section non affichée, pas d'erreur visible.
 
-### 3. Modifications `FavoriteEditModal`
-- Importer `usePremium`.
-- Si `!isPremium` : 
-  - Le champ "Collection" (Input + suggestions) est désactivé visuellement (opacity-50, badge `Crown`).
-  - Au focus/clic sur le champ ou sur une suggestion : `e.preventDefault()` + ouverture du `PremiumPaywallModal` (état local `paywallOpen`).
-  - Le toggle Android Auto reste pleinement fonctionnel.
-  - À la sauvegarde, on n'envoie que `isAndroidAuto` (on n'écrase pas un éventuel `collectionName` existant).
-- Affichage d'une petite étiquette "Premium" à côté du label de collection pour les utilisateurs non-Premium.
+## Détection du pays
 
-### 4. Modifications `LibraryPage`
-- Importer `usePremium`.
-- Pills de filtrage de collections personnalisées (`collections.map`) : si `!isPremium`, le clic ouvre le `PremiumPaywallModal` au lieu de filtrer. Visuel : ajout d'une mini-icône `Lock` à droite du nom de la collection. La pill `Toutes` et la pill `Android Auto` restent libres.
-- Même comportement de paywall si l'utilisateur tente d'accéder à une collection (cas de figure rare puisque les collections existent uniquement si elles ont été créées par un Premium précédent ou via un downgrade).
+- Utilisation de l'API gratuite `https://ipapi.co/json/` (sans clé, CORS ouvert) pour récupérer `country_name` et `country_code`.
+- Fallback secondaire : `https://ipwho.is/` (sans clé, CORS ouvert).
+- Mappage du `country_name` retourné vers la valeur attendue par Radio-Browser (ex. "United States" → "The United States Of America"). Mappage simple via une table couvrant les ~40 pays courants déjà utilisés dans `SearchPage`.
+- Résultat caché 7 jours dans `localStorage` (`radiosphere_geo_country`) pour éviter de refaire l'appel à chaque démarrage.
 
-### 5. Vérification d'achat au montage
-La vérification `BillingPlugin.queryPurchases()` est **déjà** effectuée au montage de `PremiumProvider` (`src/contexts/PremiumContext.tsx`). Aucun appel supplémentaire requis : `usePremium()` reflète l'état réel à l'ouverture des Favoris. On documentera cela dans un commentaire dans `LibraryPage`.
+## Récupération des stations
 
-### 6. Mise à jour de la modale d'annonce Premium (`PremiumNewsModal`)
-- Bumper la `STORAGE_KEY` : `radiosphere_premium_news_v1_3_seen` → `radiosphere_premium_news_v1_4_collections_seen` pour que les Premium existants revoient la modale une fois.
-- Ajouter une nouvelle section dans le corps de la modale (au-dessus de la section "langues", sous la section "recording") :
-  - Icône `FolderHeart` (ou `Sparkles` colorée différemment).
-  - Texte i18n `premiumNews.collectionsMessage` : "Nouveau privilège Premium : organisez vos favoris en **collections personnalisées** (Disney, Années 80, Jazz du dimanche…) pour les retrouver en un clin d'œil."
-- Style identique aux autres rows (`flex items-start gap-3 rounded-lg bg-accent/40 p-3`).
+- Nouveau hook `useNearbyPopular(country)` :
+  - Utilise `useQuery` (TanStack Query) avec `staleTime: 1h`.
+  - Appelle `radioBrowserProvider.searchStations({ country, order: "clickcount", reverse: "true", limit: 30, hidebroken: "true" })`.
+  - Récupère 30 stations puis filtre côté client par langue selon le sélecteur, et limite l'affichage à 10.
+  - Récupérer 30 (et non 10) permet d'avoir assez de diversité linguistique pour que le filtre soit utile.
 
-### 7. i18n — nouvelles clés (9 langues)
-- `paywall.title` — "Fonctionnalité Premium"
-- `paywall.collectionsTitle` — "Collections personnalisées"
-- `paywall.collectionsDesc` — "Organisez vos favoris en collections (Disney, Années 80…) accessibles à vie."
-- `paywall.benefitCollections` — "Collections personnalisées illimitées"
-- `paywall.benefitTBM` — "TimeBack Machine 30 min"
-- `paywall.benefitSleep` — "Minuterie de sommeil"
-- `paywall.unlockButton` — "Débloquer Premium à vie"
-- `paywall.laterButton` — "Plus tard"
-- `paywall.lifetimeNote` — "Achat unique, sans abonnement"
-- `favorites.premiumBadge` — "Premium"
-- `premiumNews.collectionsMessage` — voir §6
+## Plan d'implémentation
 
-### 8. Détails techniques
-- **z-index** : `PremiumPaywallModal` = Dialog standard z-50, sous `UpdateModal` (z-110), au-dessus du MiniPlayer.
-- **Pas de modification native** : la liste `isAndroidAuto` côté `RadioAutoPlugin` reste accessible à tous, comme exigé.
-- **Compatibilité downgrade** : si un utilisateur perd l'état Premium (ou rare cas de désynchro), ses `collectionName` existants restent stockés en localStorage mais l'UI les masque/lock. Il pourra à nouveau les utiliser après réachat. Aucune perte de données.
-- **Pas de prix hardcodé** dans la modale paywall (mémoire monétisation respectée).
-- **Mémoire à mettre à jour** : 
-  - Mise à jour de `mem://features/favorites-collections` pour ajouter "Premium-gated".
-  - Mise à jour de `mem://features/premium-model` pour ajouter "Collections personnalisées" dans la liste des avantages.
-  - Mise à jour de `mem://features/purchase-celebration-ui` reste inchangée (le flux d'achat est inchangé, on réutilise `usePremium().purchasePremium()`).
+1. **`src/utils/geoLocation.ts`** (nouveau) : fonction `detectUserCountry()` avec cache localStorage 7 jours, fallback sur 2 services IP, mappage vers nom Radio-Browser.
+2. **`src/hooks/useNearbyPopular.ts`** (nouveau) : hook React Query qui charge les 30 stations populaires du pays.
+3. **`src/components/NearbyPopularSection.tsx`** (nouveau) : composant qui contient le titre, le filtre langue (chips horizontaux) et la `ScrollableRow` de `StationCard`. Auto-déduit la liste des langues disponibles.
+4. **`src/pages/HomePage.tsx`** : importer la section, l'insérer juste avant "Vos favoris", la conditionner par `favorites.length < 3` et présence d'un pays détecté + données non vides.
+5. **`src/i18n/translations.ts`** : ajouter les clés `home.nearbyPopular`, `home.allLanguages`, `home.filterByLanguage` dans les 9 langues.
 
-### Fichiers impactés
-- **Créé** : `src/components/PremiumPaywallModal.tsx`
-- **Modifié** : `src/components/FavoriteEditModal.tsx` (lock du champ collection, paywall trigger)
-- **Modifié** : `src/pages/LibraryPage.tsx` (pills de collections lockées pour non-Premium)
-- **Modifié** : `src/components/PremiumNewsModal.tsx` (nouvelle section collections + nouvelle storage key)
-- **Modifié** : `src/i18n/translations.ts` (~10 clés × 9 langues)
-- **Mémoire** : update `mem://features/favorites-collections` + `mem://features/premium-model`
+## Détails techniques
 
+```
+Affichage section:
+  show = (favorites.length < 3) && country && stations.length > 0
+```
+
+```text
+[Header HomePage]
+[Recently played]   (si recent.length > 0)
+[Populaire près de chez vous 📍]  ← NOUVEAU, conditionnel
+  └─ chips: [Toutes] [Français] [Néerlandais] ...
+  └─ ScrollableRow de 10 cards
+[Vos favoris]
+[Découvertes hebdo]
+[Genres]
+```
+
+- Pas de demande de permission de géolocalisation (on utilise uniquement l'IP, transparent pour l'utilisateur).
+- Aucun appel réseau supplémentaire si `favorites.length >= 3` (le hook ne se déclenche pas, condition de rendu en amont).
+- Les noms de langues affichés réutilisent `translateLanguageName` déjà présent dans `src/i18n/languageNames.ts`.

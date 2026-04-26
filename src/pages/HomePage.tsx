@@ -8,6 +8,7 @@ import { useWeeklyDiscoveries } from "@/hooks/useWeeklyDiscoveries";
 import { Heart, Sparkles, RefreshCw, ChevronRight, ArrowUp } from "lucide-react";
 import { GenreAnimation } from "@/components/GenreAnimations";
 import { CastButton } from "@/components/CastButton";
+import { NearbyPopularSection } from "@/components/NearbyPopularSection";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 
 const GENRES = ["60s", "70s", "80s", "90s", "ambient", "blues", "chillout", "classical", "country", "electronic", "funk", "hiphop", "jazz", "latin", "metal", "news", "pop", "r&b", "reggae", "rock", "soul", "techno", "trance", "world"];
@@ -62,6 +63,13 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
           </ScrollableRow>
         </section>
       )}
+
+      {/* Popular near you — auto-hides once user has 3+ favorites */}
+      <NearbyPopularSection
+        enabled={favorites.length < 3}
+        isFavorite={isFavorite}
+        onToggleFavorite={onToggleFavorite}
+      />
 
       {/* Favorites section */}
       <section className="mb-3">

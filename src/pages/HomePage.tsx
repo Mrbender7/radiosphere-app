@@ -64,6 +64,13 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
         </section>
       )}
 
+      {/* Popular near you — auto-hides once user has 3+ favorites */}
+      <NearbyPopularSection
+        enabled={favorites.length < 3}
+        isFavorite={isFavorite}
+        onToggleFavorite={onToggleFavorite}
+      />
+
       {/* Favorites section */}
       <section className="mb-3">
         <h2 className="text-lg font-heading font-semibold mb-2 bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent flex items-center gap-2">

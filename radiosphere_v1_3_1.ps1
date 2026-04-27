@@ -1402,6 +1402,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.3.0 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.3.1 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

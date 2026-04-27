@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
+import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
 const STORAGE_KEY = "radiosphere_premium_news_v1_4_collections_seen";
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.fhm.radiosphere";
@@ -50,19 +51,8 @@ export function PremiumNewsModal() {
   };
 
   const handleRate = async () => {
-    if (Capacitor.getPlatform() === "android") {
-      // market:// deeplink ouvre directement l'app Play Store sur la fiche (avec bouton Noter visible)
-      try {
-        window.location.href = PLAY_STORE_MARKET_URL;
-        setTimeout(() => {
-          window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer");
-        }, 800);
-      } catch {
-        window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer");
-      }
-    } else {
-      window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer");
-    }
+    // Use Google Play In-App Review (with fallback to Play Store deep link)
+    await triggerInAppReview();
   };
 
   // Build recording message with bold {minutes}

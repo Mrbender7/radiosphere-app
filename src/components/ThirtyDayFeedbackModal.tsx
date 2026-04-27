@@ -27,6 +27,15 @@ export function ThirtyDayFeedbackModal() {
   useEffect(() => {
     const id = window.setTimeout(() => {
       try {
+        // Test triggers: ?feedback=1 in URL or localStorage flag
+        const url = new URL(window.location.href);
+        const force =
+          url.searchParams.get("feedback") === "1" ||
+          localStorage.getItem("radiosphere_feedback_force") === "1";
+        if (force) {
+          setOpen(true);
+          return;
+        }
         if (localStorage.getItem(SEEN_KEY) === "true") return;
         const snoozeUntil = Number(localStorage.getItem(SNOOZE_KEY) || "0");
         if (snoozeUntil && Date.now() < snoozeUntil) return;

@@ -1290,6 +1290,58 @@ $RadioBrowserServiceJava = $RadioBrowserServiceJava -replace '__PACKAGE__', $Act
 Write-Host "    Tous les fichiers Java generes avec succes!" -ForegroundColor Green
 
 # ===================================================================
+# 6.bis -- InAppReviewPlugin.java (Google Play In-App Review API)
+# ===================================================================
+Write-Host ">>> Generation InAppReviewPlugin.java..." -ForegroundColor Yellow
+$InAppReviewJava = @'
+package __PACKAGE__;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
+import com.google.android.play.core.tasks.Task;
+
+@CapacitorPlugin(name = "InAppReviewPlugin")
+public class InAppReviewPlugin extends Plugin {
+
+    @PluginMethod
+    public void requestReview(final PluginCall call) {
+        try {
+            final ReviewManager manager = ReviewManagerFactory.create(getContext());
+            Task<ReviewInfo> request = manager.requestReviewFlow();
+            request.addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    JSObject ret = new JSObject();
+                    ret.put("shown", false);
+                    call.resolve(ret);
+                    return;
+                }
+                ReviewInfo reviewInfo = task.getResult();
+                Task<Void> flow = manager.launchReviewFlow(getActivity(), reviewInfo);
+                flow.addOnCompleteListener(t -> {
+                    JSObject ret = new JSObject();
+                    ret.put("shown", true);
+                    call.resolve(ret);
+                });
+            });
+        } catch (Exception e) {
+            call.reject("In-App Review failed: " + e.getMessage(), e);
+        }
+    }
+}
+'@
+$InAppReviewJava = $InAppReviewJava -replace '__PACKAGE__', $ActualPackage
+[System.IO.File]::WriteAllText((Join-Path $PackageDir "InAppReviewPlugin.java"), $InAppReviewJava, $UTF8NoBOM)
+Write-Host "    InAppReviewPlugin.java cree" -ForegroundColor DarkGray
+
+
+# ===================================================================
 # 7. Patch MainActivity.java -- WebView + NotificationChannel + Plugins
 # ===================================================================
 $MainAct = Get-ChildItem -Path "android/app/src/main/java" -Filter "MainActivity.java" -Recurse | Select-Object -First 1

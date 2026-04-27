@@ -27,11 +27,6 @@ export function ThirtyDayFeedbackModal() {
   useEffect(() => {
     const id = window.setTimeout(() => {
       try {
-        // PREVIEW DEBUG — force open. Remove this block before release.
-        if (import.meta.env.DEV) {
-          setOpen(true);
-          return;
-        }
         // Test triggers: ?feedback=1 in URL or localStorage flag
         const url = new URL(window.location.href);
         const force =

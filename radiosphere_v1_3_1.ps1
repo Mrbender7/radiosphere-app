@@ -1,15 +1,15 @@
-# radiosphere_v1_3_0.ps1
-# v1.3.0 -- Build complet: Android Auto (MA-1 + Phantom Resume) + Widget + Cast + Billing
+# radiosphere_v1_3_1.ps1
+# v1.3.1 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 12
-$VersionName = "1.3.0"
+$VersionCode = 13
+$VersionName = "1.3.1"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.3.0 (version 12)"
+$ProjectFolder = "radiosphere-1.3.1 (version 13)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.3.0 - MA-1 + Phantom Resume + Widget + Cast" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.3.1 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

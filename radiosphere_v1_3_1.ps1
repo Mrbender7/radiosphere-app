@@ -1300,6 +1300,7 @@ if ($MainAct) {
     if ($Java -notmatch 'RadioAutoPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.RadioAutoPlugin;" }
     if ($Java -notmatch 'CastPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.CastPlugin;" }
     if ($Java -notmatch 'BillingPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.BillingPlugin;" }
+    if ($Java -notmatch 'InAppReviewPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.InAppReviewPlugin;" }
 
     $OnCreatePatch = @"
   @Override
@@ -1307,6 +1308,7 @@ if ($MainAct) {
     registerPlugin(RadioAutoPlugin.class);
     registerPlugin(CastPlugin.class);
     registerPlugin(BillingPlugin.class);
+    registerPlugin(InAppReviewPlugin.class);
     super.onCreate(savedInstanceState);
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);

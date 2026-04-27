@@ -3,30 +3,16 @@ import { Capacitor } from "@capacitor/core";
 import { Share } from "@capacitor/share";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { toast } from "@/hooks/use-toast";
+import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
-const PACKAGE_ID = "com.fhm.radiosphere";
-const PLAY_STORE_WEB = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const PLAY_STORE_MARKET = `market://details?id=${PACKAGE_ID}`;
 const SHARE_URL = "https://radiosphere.be";
 
 export function ShareRateButtons() {
   const { t } = useTranslation();
 
-  const handleRate = () => {
-    if (Capacitor.getPlatform() === "android") {
-      // Try market:// deeplink first, fallback to web
-      try {
-        window.location.href = PLAY_STORE_MARKET;
-        // Fallback after a short delay if market app didn't open
-        setTimeout(() => {
-          window.open(PLAY_STORE_WEB, "_blank", "noopener,noreferrer");
-        }, 800);
-      } catch {
-        window.open(PLAY_STORE_WEB, "_blank", "noopener,noreferrer");
-      }
-    } else {
-      window.open(PLAY_STORE_WEB, "_blank", "noopener,noreferrer");
-    }
+  const handleRate = async () => {
+    // Try the Google Play In-App Review flow first; falls back to the Play Store deep link.
+    await triggerInAppReview();
   };
 
   const handleShare = async () => {

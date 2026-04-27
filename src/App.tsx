@@ -12,6 +12,7 @@ import { StreamBufferProvider } from "@/contexts/StreamBufferContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { UpdateModal } from "@/components/UpdateModal";
+import { ThirtyDayFeedbackModal } from "@/components/ThirtyDayFeedbackModal";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <UpdateModal />
+              <ThirtyDayFeedbackModal />
             </BrowserRouter>
           </CoreProviders>
         </FavoritesProvider>

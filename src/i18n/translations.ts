@@ -284,6 +284,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "Un mois que vous écoutez le monde avec nous ! Si l'expérience vous plaît, aidez un développeur indépendant à rester visible face aux géants.",
     "feedback30d.body2": "Une note de 5 étoiles, c'est 30 secondes pour vous, mais un boost immense pour notre petite équipe (1 humain, 2 IA super sympas et un shiba imaginaire).",
     "feedback30d.supportButton": "Soutenir le projet",
+    "feedback30d.supportSubtitle": "Notez notre application sur le Google Play Store !",
     "feedback30d.laterButton": "Pas maintenant",
   },
   en: {
@@ -554,6 +555,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "A whole month listening to the world with us! If you're enjoying the ride, help an indie developer stay visible against the giants.",
     "feedback30d.body2": "A 5-star rating takes 30 seconds for you, but it's a huge boost for our tiny team (1 human, 2 super-friendly AIs, and one imaginary shiba).",
     "feedback30d.supportButton": "Support the project",
+    "feedback30d.supportSubtitle": "Rate our app on the Google Play Store!",
     "feedback30d.laterButton": "Not now",
   },
   es: {
@@ -824,6 +826,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "¡Llevas un mes escuchando el mundo con nosotros! Si la experiencia te gusta, ayuda a un desarrollador independiente a seguir visible frente a los gigantes.",
     "feedback30d.body2": "Una valoración de 5 estrellas son 30 segundos para ti, pero un impulso enorme para nuestro pequeño equipo (1 humano, 2 IA muy simpáticas y un shiba imaginario).",
     "feedback30d.supportButton": "Apoyar el proyecto",
+    "feedback30d.supportSubtitle": "¡Valora nuestra app en Google Play Store!",
     "feedback30d.laterButton": "Ahora no",
   },
   de: {
@@ -1094,6 +1097,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "Einen Monat hörst du die Welt schon mit uns! Wenn dir die Erfahrung gefällt, hilf einem unabhängigen Entwickler, gegen die Großen sichtbar zu bleiben.",
     "feedback30d.body2": "Eine 5-Sterne-Bewertung kostet dich 30 Sekunden, ist aber ein riesiger Schub für unser kleines Team (1 Mensch, 2 super sympathische KIs und ein imaginärer Shiba).",
     "feedback30d.supportButton": "Projekt unterstützen",
+    "feedback30d.supportSubtitle": "Bewerte unsere App im Google Play Store!",
     "feedback30d.laterButton": "Nicht jetzt",
   },
   ja: {
@@ -1364,6 +1368,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "もう1か月も一緒に世界の音を聴いてきましたね！体験を気に入っていただけたなら、巨大企業に埋もれそうな個人開発者を応援してください。",
     "feedback30d.body2": "★5の評価はあなたにとってわずか30秒、でも私たちの小さなチーム（人間1人、とても優しいAI2体、想像上の柴犬1匹）にとっては大きな後押しになります。",
     "feedback30d.supportButton": "プロジェクトを応援",
+    "feedback30d.supportSubtitle": "Google Play ストアでアプリを評価してください！",
     "feedback30d.laterButton": "あとで",
   },
   nl: {
@@ -1633,6 +1638,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "Al een maand luister je samen met ons naar de wereld! Als je het fijn vindt, help dan een onafhankelijke ontwikkelaar zichtbaar te blijven tegenover de reuzen.",
     "feedback30d.body2": "Een 5-sterrenbeoordeling kost jou 30 seconden, maar is een enorme boost voor ons kleine team (1 mens, 2 supervriendelijke AI's en een denkbeeldige shiba).",
     "feedback30d.supportButton": "Steun het project",
+    "feedback30d.supportSubtitle": "Beoordeel onze app in de Google Play Store!",
     "feedback30d.laterButton": "Niet nu",
   },
   "zh-CN": {
@@ -1902,6 +1908,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "你已经和我们一起聆听世界一个月了！如果你喜欢这段体验，请帮一位独立开发者在巨头面前保持可见。",
     "feedback30d.body2": "一个 5 星好评对你来说只需 30 秒，但对我们这个小团队（1 个人、2 位超友好的 AI 和一只想象中的柴犬）却是巨大的推动力。",
     "feedback30d.supportButton": "支持本项目",
+    "feedback30d.supportSubtitle": "请在 Google Play 商店为我们的应用评分！",
     "feedback30d.laterButton": "暂时不用",
   },
   "zh-TW": {
@@ -2171,6 +2178,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "你已經和我們一起聆聽世界一個月了！如果你喜歡這份體驗，請幫一位獨立開發者在巨頭面前保持能見度。",
     "feedback30d.body2": "一個 5 星好評對你來說只需 30 秒，但對我們這個小團隊（1 個人、2 位超友善的 AI 和一隻想像中的柴犬）卻是巨大的推動力。",
     "feedback30d.supportButton": "支持本專案",
+    "feedback30d.supportSubtitle": "請在 Google Play 商店為我們的應用程式評分！",
     "feedback30d.laterButton": "暫時不用",
   },
   ar: {
@@ -2440,6 +2448,7 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback30d.body1": "شهر كامل وأنت تستمع إلى العالم معنا! إذا أعجبتك التجربة، ساعد مطوّرًا مستقلًا على البقاء مرئيًا أمام العمالقة.",
     "feedback30d.body2": "تقييم بخمس نجوم لا يكلّفك سوى 30 ثانية، لكنه دفعة ضخمة لفريقنا الصغير (إنسان واحد، روبوتا ذكاء اصطناعي لطيفان جدًا، وكلب شيبا خيالي).",
     "feedback30d.supportButton": "ادعم المشروع",
+    "feedback30d.supportSubtitle": "قيّم تطبيقنا على متجر Google Play!",
     "feedback30d.laterButton": "ليس الآن",
   },
 };

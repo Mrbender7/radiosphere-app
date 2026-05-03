@@ -62,8 +62,8 @@ export function PremiumNewsModal() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md bg-card border-border">
-        <DialogHeader className="items-center text-center space-y-3">
+      <DialogContent className="max-w-md bg-card border-border max-h-[85vh] overflow-y-auto p-4">
+        <DialogHeader className="items-center text-center space-y-2">
           <div
             className="flex items-center justify-center w-14 h-14 rounded-full"
             style={{
@@ -81,7 +81,7 @@ export function PremiumNewsModal() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 py-2">
+        <div className="space-y-3 py-1">
           {/* Recording message */}
           <div className="flex items-start gap-3 rounded-lg bg-accent/40 p-3">
             <Timer className="w-5 h-5 mt-0.5 shrink-0 text-primary" />

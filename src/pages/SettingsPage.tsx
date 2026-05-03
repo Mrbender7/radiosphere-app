@@ -106,15 +106,11 @@ interface SettingsPageProps {
 
 export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps) {
   const { language, setLanguage, t } = useTranslation();
-  const { isPremium, unlockWithPassword, lockPremium, restorePurchases, purchasePremium } = usePremium();
+  const { isPremium, lockPremium, restorePurchases, purchasePremium } = usePremium();
   const { isActive, formattedTime, startTimer, cancelTimer } = useSleepTimer();
   const { favorites, importFavorites } = useFavoritesContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [premiumCode, setPremiumCode] = useState("");
-  const [codeError, setCodeError] = useState(false);
-  const [tapCount, setTapCount] = useState(0);
-  const [showSecretDialog, setShowSecretDialog] = useState(false);
-  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   
   const [customMinutes, setCustomMinutes] = useState("");
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);

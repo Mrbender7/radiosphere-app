@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { Car, Crown, Lock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Car, Crown, Lock, FolderOpen, Check } from "lucide-react";
 import { RadioStation } from "@/types/radio";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -33,25 +33,18 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
 
   const [collectionName, setCollectionName] = useState("");
   const [isAndroidAuto, setIsAndroidAuto] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
 
   useEffect(() => {
     if (station && open) {
       setCollectionName(station.collectionName ?? "");
       setIsAndroidAuto(station.isAndroidAuto === true);
-      setShowSuggestions(false);
     }
   }, [station, open]);
 
-  const filteredSuggestions = useMemo(() => {
-    const q = collectionName.trim().toLowerCase();
-    return collections.filter(c => c.toLowerCase() !== q && (q === "" || c.toLowerCase().includes(q)));
-  }, [collections, collectionName]);
-
   const handleSave = () => {
     if (!station) return;
-    // Non-premium users can only update Android Auto flag; preserve existing collectionName
     if (isPremium) {
       updateFavoriteMeta(station.id, { collectionName, isAndroidAuto });
     } else {
@@ -82,8 +75,8 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
           <div className="space-y-5 py-2">
             <p className="text-sm text-muted-foreground truncate">{station.name}</p>
 
-            {/* Collection avec auto-complétion (Premium) */}
-            <div className={cn("relative space-y-2", !isPremium && "opacity-60")}>
+            {/* Collection (Premium) */}
+            <div className={cn("space-y-2", !isPremium && "opacity-60")}>
               <Label htmlFor="collection-input" className="text-sm flex items-center gap-1.5">
                 {t("favorites.collectionName")}
                 {!isPremium && (
@@ -101,14 +94,9 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
                   onChange={e => {
                     if (!isPremium) return;
                     setCollectionName(e.target.value);
-                    setShowSuggestions(true);
                   }}
-                  onFocus={(e) => {
-                    if (blockIfNotPremium(e)) return;
-                    setShowSuggestions(true);
-                  }}
+                  onFocus={(e) => { blockIfNotPremium(e); }}
                   onMouseDown={(e) => { if (!isPremium) { e.preventDefault(); setPaywallOpen(true); } }}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                   placeholder={t("favorites.collectionPlaceholder")}
                   autoComplete="off"
                   className={!isPremium ? "cursor-pointer pr-9" : ""}
@@ -117,24 +105,6 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
                   <Lock className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                 )}
               </div>
-              {isPremium && showSuggestions && filteredSuggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1 z-10 max-h-40 overflow-y-auto rounded-md border border-border bg-popover shadow-lg">
-                  {filteredSuggestions.map(c => (
-                    <button
-                      key={c}
-                      type="button"
-                      onMouseDown={e => {
-                        e.preventDefault();
-                        setCollectionName(c);
-                        setShowSuggestions(false);
-                      }}
-                      className="block w-full text-left px-3 py-2 text-sm hover:bg-accent transition-colors"
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Toggle Android Auto */}
@@ -159,6 +129,19 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
                 onCheckedChange={setIsAndroidAuto}
               />
             </div>
+
+            {/* Bouton "Choisir une collection" si au moins une existe */}
+            {isPremium && collections.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-start gap-2"
+                onClick={() => setCollectionsOpen(true)}
+              >
+                <FolderOpen className="w-4 h-4 text-primary" />
+                {t("favorites.chooseCollection")}
+              </Button>
+            )}
           </div>
         )}
 
@@ -171,6 +154,49 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Modale de sélection de collection */}
+      <Dialog open={collectionsOpen} onOpenChange={setCollectionsOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-base flex items-center gap-2">
+              <FolderOpen className="w-4 h-4 text-primary" />
+              {t("favorites.collectionsModalTitle")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[50vh] overflow-y-auto space-y-1 py-1">
+            {collections.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                {t("favorites.noCollections")}
+              </p>
+            ) : (
+              collections.map(c => {
+                const selected = c === collectionName;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setCollectionName(c);
+                      setCollectionsOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm text-left transition-colors",
+                      selected
+                        ? "bg-primary/15 text-primary font-medium"
+                        : "hover:bg-accent text-foreground"
+                    )}
+                  >
+                    <span className="truncate">{c}</span>
+                    {selected && <Check className="w-4 h-4 shrink-0" />}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <PremiumPaywallModal open={paywallOpen} onOpenChange={setPaywallOpen} />
     </Dialog>
   );

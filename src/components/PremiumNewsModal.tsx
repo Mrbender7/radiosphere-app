@@ -82,7 +82,6 @@ export function PremiumNewsModal() {
         </DialogHeader>
 
         <div className="space-y-3 py-1">
-        <search>
           {/* Recording message */}
           <div className="flex items-start gap-3 rounded-lg bg-accent/40 p-3">
             <Timer className="w-5 h-5 mt-0.5 shrink-0 text-primary" />

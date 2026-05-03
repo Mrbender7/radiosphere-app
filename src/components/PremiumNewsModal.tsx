@@ -62,8 +62,8 @@ export function PremiumNewsModal() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md bg-card border-border">
-        <DialogHeader className="items-center text-center space-y-3">
+      <DialogContent className="max-w-md bg-card border-border max-h-[85vh] overflow-y-auto p-4">
+        <DialogHeader className="items-center text-center space-y-2">
           <div
             className="flex items-center justify-center w-14 h-14 rounded-full"
             style={{

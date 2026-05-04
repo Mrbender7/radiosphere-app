@@ -157,3 +157,17 @@ export async function stopNativeService(): Promise<void> {
     console.log('[RadioAuto] stopService not available (expected in browser)', e);
   }
 }
+
+/**
+ * v1.3.2: Set the country used for the Android Auto "Discoveries" menu.
+ * Pass an empty string to fall back to global top-voted stations.
+ */
+export async function setDiscoveriesCountryNative(country: string): Promise<void> {
+  if (!isCapacitorAndroid()) return;
+  try {
+    await RadioAutoPlugin.setDiscoveriesCountry({ country: country || '' });
+    console.log('[RadioAuto] Discoveries country set to:', country || '(worldwide)');
+  } catch (e) {
+    console.log('[RadioAuto] setDiscoveriesCountry not available (expected in browser)', e);
+  }
+}

@@ -707,16 +707,24 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
+            // v1.3.4: Defensive seed — if queue is empty/stale (e.g. mirror mode at vehicle
+            // startup never went through playStation), align it to Favorites first.
+            if (playbackQueue.isEmpty()) {
+                seedPlaybackQueueFromFavorites(currentStation);
+            }
             if (playbackQueue.isEmpty()) return;
-            playbackIndex = (playbackIndex + 1) % playbackQueue.size();
+            playbackIndex = playbackIndex < 0 ? 0 : (playbackIndex + 1) % playbackQueue.size();
             Log.d(TAG, "skipToNext -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
         }
 
         @Override
         public void onSkipToPrevious() {
+            if (playbackQueue.isEmpty()) {
+                seedPlaybackQueueFromFavorites(currentStation);
+            }
             if (playbackQueue.isEmpty()) return;
-            playbackIndex = playbackIndex - 1 < 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
+            playbackIndex = playbackIndex <= 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
             Log.d(TAG, "skipToPrevious -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
         }

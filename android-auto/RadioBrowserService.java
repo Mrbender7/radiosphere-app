@@ -353,10 +353,28 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         if (ACTION_UPDATE.equals(action)) {
             String name = intent.getStringExtra("station_name");
             String logo = intent.getStringExtra("station_logo");
+            String stationId = intent.getStringExtra("station_id");
+            String streamUrl = intent.getStringExtra("stream_url");
+            String country = intent.getStringExtra("station_country");
+            String tags = intent.getStringExtra("station_tags");
             boolean isPlaying = intent.getBooleanExtra("is_playing", false);
 
             if (name == null) name = "Radio Sphere";
             if (logo == null) logo = "";
+            if (stationId == null) stationId = "";
+            if (streamUrl == null) streamUrl = "";
+            if (country == null) country = "";
+            if (tags == null) tags = "";
+
+            // v1.3.4: Build a lightweight currentStation from the mirror payload so that
+            // seedPlaybackQueueFromFavorites() can match against the saved Favorites list.
+            if (!stationId.isEmpty()) {
+                currentStation = new StationData(stationId, name, streamUrl, logo, country, tags);
+            }
+            // v1.3.4: Re-seed the playback queue from Favorites at every mirror update.
+            // This guarantees that Next/Previous on steering wheel navigate inside Favorites
+            // from the moment the vehicle starts the app — not into a stale browsing list.
+            seedPlaybackQueueFromFavorites(currentStation);
 
             final String finalLogo = logo;
             final String finalName = name;

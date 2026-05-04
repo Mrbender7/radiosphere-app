@@ -90,6 +90,7 @@ public class RadioAutoPlugin extends Plugin {
                 .remove(KEY_FAVORITES)
                 .remove(KEY_RECENTS)
                 .remove(KEY_PLAYBACK_STATE)
+                .remove(KEY_DISCOVERIES_COUNTRY)
                 .apply();
 
             Context ctx = getContext();

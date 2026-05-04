@@ -116,7 +116,33 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [customMinutes, setCustomMinutes] = useState("");
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
-  
+
+  // v1.3.2: Android Auto Discoveries country preference
+  const AA_DISCOVERIES_KEY = "radiosphere_aa_discoveries_country";
+  const [aaCountry, setAaCountry] = useState<string>(() => {
+    try { return localStorage.getItem(AA_DISCOVERIES_KEY) || ""; } catch { return ""; }
+  });
+  const [aaCountries, setAaCountries] = useState<CountryInfo[]>([]);
+  const [aaCountriesLoading, setAaCountriesLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAaCountriesLoading(true);
+    getCountries()
+      .then(list => { if (!cancelled) setAaCountries(list); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setAaCountriesLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleAaCountryChange = (value: string) => {
+    const next = value === "__worldwide__" ? "" : value;
+    setAaCountry(next);
+    try { localStorage.setItem(AA_DISCOVERIES_KEY, next); } catch {}
+    setDiscoveriesCountryNative(next);
+  };
+
+
   const premiumFeatures = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },

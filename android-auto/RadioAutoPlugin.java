@@ -25,6 +25,7 @@ public class RadioAutoPlugin extends Plugin {
     private static final String KEY_FAVORITES = "favorites_json";
     private static final String KEY_RECENTS = "recents_json";
     private static final String KEY_PLAYBACK_STATE = "playback_state_json";
+    private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";
     public static RadioAutoPlugin getActiveInstance() {
         return activeInstance;
     }
@@ -70,6 +71,18 @@ public class RadioAutoPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * v1.3.2: Persist the country used for the Android Auto "Découvertes" menu
+     * and notify the running service so the node refreshes immediately.
+     */
+    @PluginMethod
+    public void setDiscoveriesCountry(PluginCall call) {
+        String country = call.getString("country", "");
+        getPrefs().edit().putString(KEY_DISCOVERIES_COUNTRY, country == null ? "" : country).apply();
+        RadioBrowserService.updateDiscoveries();
+        call.resolve();
+    }
+
     @PluginMethod
     public void clearAppData(PluginCall call) {
         try {
@@ -77,6 +90,7 @@ public class RadioAutoPlugin extends Plugin {
                 .remove(KEY_FAVORITES)
                 .remove(KEY_RECENTS)
                 .remove(KEY_PLAYBACK_STATE)
+                .remove(KEY_DISCOVERIES_COUNTRY)
                 .apply();
 
             Context ctx = getContext();

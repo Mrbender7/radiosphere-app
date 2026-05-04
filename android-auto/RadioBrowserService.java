@@ -55,6 +55,8 @@ import android.content.IntentFilter;
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
  * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
+ * v1.3.2: Replaced "Top Stations" menu with country-filterable "Découvertes" (10 max).
+ *         New menu order: Favoris -> Récents -> Découvertes.
  */
 public class RadioBrowserService extends MediaBrowserServiceCompat {
 
@@ -62,13 +64,16 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private static final String ROOT_ID = "root";
     private static final String FAVORITES_ID = "favorites";
     private static final String RECENTS_ID = "recents";
-    private static final String TOP_STATIONS_ID = "top_stations";
+    // v1.3.2: Replaced Top Stations menu with country-filterable Discoveries (10 max).
+    private static final String DISCOVERIES_ID = "discoveries";
 
     private static final String STATION_PREFIX = "station:";
 
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
     private static final String KEY_RECENTS = "recents_json";
+    private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";
+    private static final int DISCOVERIES_LIMIT = 10;
 
     private static final String USER_AGENT = "RadioSphere/1.0";
     private static final int STREAM_BUFFER_TIMEOUT_MS = 8000;
@@ -160,6 +165,17 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "updateRecents called, instance=" + (activeInstance != null));
         if (activeInstance != null) {
             activeInstance.notifyChildrenChanged(RECENTS_ID);
+        }
+    }
+
+    /**
+     * Called by RadioAutoPlugin.setDiscoveriesCountry() to refresh the
+     * Discoveries node when the user changes the country preference.
+     */
+    public static void updateDiscoveries() {
+        Log.d(TAG, "updateDiscoveries called, instance=" + (activeInstance != null));
+        if (activeInstance != null) {
+            activeInstance.notifyChildrenChanged(DISCOVERIES_ID);
         }
     }
 
@@ -484,9 +500,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         switch (parentId) {
             case ROOT_ID: {
                 List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-                items.add(buildBrowsableItem(TOP_STATIONS_ID, "Top Stations", "Les stations les plus populaires"));
+                // v1.3.2: New order Favoris -> Récents -> Découvertes (Top Stations removed).
                 items.add(buildBrowsableItem(FAVORITES_ID, "Mes Favoris", "Vos stations pr\u00e9f\u00e9r\u00e9es"));
                 items.add(buildBrowsableItem(RECENTS_ID, "R\u00e9cents", "Derni\u00e8res stations \u00e9cout\u00e9es"));
+                items.add(buildBrowsableItem(DISCOVERIES_ID, "D\u00e9couvertes", "10 stations populaires \u00e0 d\u00e9couvrir"));
                 result.sendResult(items);
                 break;
             }
@@ -515,12 +532,20 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 }
                 break;
             }
-            case TOP_STATIONS_ID: {
+            case DISCOVERIES_ID: {
                 result.detach();
                 new Thread(() -> {
-                    List<StationData> stations = fetchTopStations(25);
+                    String country = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .getString(KEY_DISCOVERIES_COUNTRY, "");
+                    List<StationData> stations = fetchDiscoveries(country, DISCOVERIES_LIMIT);
                     currentStations = stations;
-                    result.sendResult(toMediaItems(stations));
+                    if (stations.isEmpty()) {
+                        List<MediaBrowserCompat.MediaItem> empty = new ArrayList<>();
+                        empty.add(buildInfoItem("Aucune d\u00e9couverte", "R\u00e9essayez plus tard"));
+                        result.sendResult(empty);
+                    } else {
+                        result.sendResult(toMediaItems(stations));
+                    }
                 }).start();
                 break;
             }
@@ -1097,12 +1122,28 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         return list;
     }
 
-    private List<StationData> fetchTopStations(int limit) {
+    /**
+     * v1.3.2: Fetch up to `limit` discovery stations.
+     * If country is provided, returns the most-clicked stations for that country.
+     * Otherwise falls back to global top-voted stations.
+     */
+    private List<StationData> fetchDiscoveries(String country, int limit) {
+        boolean hasCountry = country != null && !country.trim().isEmpty();
         for (String mirror : API_MIRRORS) {
             try {
-                String url = mirror + "/json/stations/topvote"
-                    + "?limit=" + limit + "&hidebroken=true";
-                return parseApiResponse(httpGet(url));
+                String url;
+                if (hasCountry) {
+                    url = mirror + "/json/stations/search"
+                        + "?country=" + Uri.encode(country)
+                        + "&order=clickcount&reverse=true"
+                        + "&limit=" + limit
+                        + "&hidebroken=true";
+                } else {
+                    url = mirror + "/json/stations/topvote"
+                        + "?limit=" + limit + "&hidebroken=true";
+                }
+                List<StationData> result = parseApiResponse(httpGet(url));
+                if (!result.isEmpty()) return result;
             } catch (Exception e) { /* next */ }
         }
         return new ArrayList<>();

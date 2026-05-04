@@ -4,7 +4,7 @@ import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { Switch } from "@/components/ui/switch";
@@ -22,8 +22,9 @@ import { Share } from "@capacitor/share";
 import { UserGuideModal } from "@/components/UserGuideModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState, useRef, useCallback } from "react";
-import { searchStationByUrl } from "@/services/RadioService";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { searchStationByUrl, getCountries, type CountryInfo } from "@/services/RadioService";
+import { setDiscoveriesCountryNative } from "@/plugins/RadioAutoPlugin";
 import {
   Dialog,
   DialogContent,
@@ -115,7 +116,33 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [customMinutes, setCustomMinutes] = useState("");
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
-  
+
+  // v1.3.2: Android Auto Discoveries country preference
+  const AA_DISCOVERIES_KEY = "radiosphere_aa_discoveries_country";
+  const [aaCountry, setAaCountry] = useState<string>(() => {
+    try { return localStorage.getItem(AA_DISCOVERIES_KEY) || ""; } catch { return ""; }
+  });
+  const [aaCountries, setAaCountries] = useState<CountryInfo[]>([]);
+  const [aaCountriesLoading, setAaCountriesLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAaCountriesLoading(true);
+    getCountries()
+      .then(list => { if (!cancelled) setAaCountries(list); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setAaCountriesLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleAaCountryChange = (value: string) => {
+    const next = value === "__worldwide__" ? "" : value;
+    setAaCountry(next);
+    try { localStorage.setItem(AA_DISCOVERIES_KEY, next); } catch {}
+    setDiscoveriesCountryNative(next);
+  };
+
+
   const premiumFeatures = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
@@ -490,6 +517,32 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       </CollapsibleSection>
 
+      {/* Android Auto Discoveries (v1.3.2) */}
+      <CollapsibleSection icon={Car} title={t("settings.aaDiscoveriesTitle")}>
+        <p className="text-xs text-muted-foreground mb-3">
+          {t("settings.aaDiscoveriesHint")}
+        </p>
+        <label className="text-xs font-medium text-foreground mb-2 block">
+          {t("settings.aaDiscoveriesCountryLabel")}
+        </label>
+        <Select
+          value={aaCountry === "" ? "__worldwide__" : aaCountry}
+          onValueChange={handleAaCountryChange}
+        >
+          <SelectTrigger className="w-full rounded-lg bg-secondary text-foreground">
+            <SelectValue placeholder={aaCountriesLoading ? "..." : t("settings.aaDiscoveriesWorldwide")} />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value="__worldwide__">🌍 {t("settings.aaDiscoveriesWorldwide")}</SelectItem>
+            {aaCountries.map((c) => (
+              <SelectItem key={c.iso_3166_1 || c.name} value={c.name}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </CollapsibleSection>
+
       {/* User Guide */}
       <UserGuideModal onReopenWelcome={onReopenWelcome} />
 
@@ -563,7 +616,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       {/* App version */}
       <p className="text-center text-[10px] text-muted-foreground mb-6 select-none">
-        RadioSphere.be v1.3
+        RadioSphere.be v1.3.2
       </p>
 
       {/* Unavailable stations dialog after import */}

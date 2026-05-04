@@ -1,15 +1,15 @@
-# radiosphere_v1_3_3.ps1
-# v1.3.3 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
+# radiosphere_v1_3_4.ps1
+# v1.3.4 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 15
-$VersionName = "1.3.3"
+$VersionCode = 16
+$VersionName = "1.3.4"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.3.3 (version 15)"
+$ProjectFolder = "radiosphere-1.3.4 (version 16)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.3.3 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.3.4 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -1402,6 +1402,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.3.3 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.3.4 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

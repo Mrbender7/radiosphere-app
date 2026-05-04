@@ -517,6 +517,32 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       </CollapsibleSection>
 
+      {/* Android Auto Discoveries (v1.3.2) */}
+      <CollapsibleSection icon={Car} title={t("settings.aaDiscoveriesTitle")}>
+        <p className="text-xs text-muted-foreground mb-3">
+          {t("settings.aaDiscoveriesHint")}
+        </p>
+        <label className="text-xs font-medium text-foreground mb-2 block">
+          {t("settings.aaDiscoveriesCountryLabel")}
+        </label>
+        <Select
+          value={aaCountry === "" ? "__worldwide__" : aaCountry}
+          onValueChange={handleAaCountryChange}
+        >
+          <SelectTrigger className="w-full rounded-lg bg-secondary text-foreground">
+            <SelectValue placeholder={aaCountriesLoading ? "..." : t("settings.aaDiscoveriesWorldwide")} />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value="__worldwide__">🌍 {t("settings.aaDiscoveriesWorldwide")}</SelectItem>
+            {aaCountries.map((c) => (
+              <SelectItem key={c.iso_3166_1 || c.name} value={c.name}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </CollapsibleSection>
+
       {/* User Guide */}
       <UserGuideModal onReopenWelcome={onReopenWelcome} />
 

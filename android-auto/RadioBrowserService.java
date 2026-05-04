@@ -416,10 +416,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setMetadata(metaBuilder.build());
 
         int state = isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+        // v1.3.4: Expose SKIP_TO_NEXT/PREVIOUS in mirror mode too, so the steering wheel
+        // controls remain functional during the WebView-driven playback at vehicle startup.
         long actions = PlaybackStateCompat.ACTION_PLAY
             | PlaybackStateCompat.ACTION_PAUSE
             | PlaybackStateCompat.ACTION_STOP
-            | PlaybackStateCompat.ACTION_PLAY_PAUSE;
+            | PlaybackStateCompat.ACTION_PLAY_PAUSE
+            | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+            | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS;
         mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
             .setActions(actions)
             .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)

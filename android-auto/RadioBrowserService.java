@@ -55,6 +55,8 @@ import android.content.IntentFilter;
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
  * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
+ * v1.3.2: Replaced "Top Stations" menu with country-filterable "Découvertes" (10 max).
+ *         New menu order: Favoris -> Récents -> Découvertes.
  */
 public class RadioBrowserService extends MediaBrowserServiceCompat {
 

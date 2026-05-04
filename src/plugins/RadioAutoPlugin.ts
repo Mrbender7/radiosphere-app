@@ -22,6 +22,7 @@ export interface VehicleDisconnectedEvent {
 export interface RadioAutoPluginInterface {
   syncFavorites(options: { stations: string }): Promise<void>;
   syncRecents(options: { stations: string }): Promise<void>;
+  setDiscoveriesCountry(options: { country: string }): Promise<void>;
   clearAppData(): Promise<void>;
   stopService(): Promise<void>;
   notifyPlaybackState(options: {

@@ -1040,7 +1040,49 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "Playback queue = single station");
     }
 
-    private void playStation(StationData station) {
+    /**
+     * v1.3.4: Mirror-mode aware seed of the playback queue.
+     * Called from onStartCommand(ACTION_UPDATE) and defensively from onSkipTo* handlers
+     * so the steering wheel Next/Previous always navigates inside Favorites — even when
+     * playback was started by the WebView at vehicle startup (mirror mode bypasses
+     * playStation() and therefore updatePlaybackQueueFor()).
+     *
+     * Behaviour:
+     *  - Current station is in Favorites -> queue = Favorites, index = its position.
+     *  - Current station NOT in Favorites but Favorites non-empty -> queue = Favorites,
+     *    index = -1 (Next jumps to first favorite, Previous jumps to last).
+     *  - Favorites empty + a current station -> single-item queue (no-op skip).
+     *  - No favorites and no current station -> empty queue (skip handlers no-op).
+     */
+    private void seedPlaybackQueueFromFavorites(StationData station) {
+        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        if (!favorites.isEmpty()) {
+            if (station != null) {
+                for (int i = 0; i < favorites.size(); i++) {
+                    if (favorites.get(i).id.equals(station.id)) {
+                        playbackQueue = favorites;
+                        playbackIndex = i;
+                        Log.d(TAG, "[seed] queue = FAVORITES (" + favorites.size() + "), index=" + i + " (current is favorite)");
+                        return;
+                    }
+                }
+            }
+            playbackQueue = favorites;
+            playbackIndex = -1;
+            Log.d(TAG, "[seed] queue = FAVORITES (" + favorites.size() + "), index=-1 (current not in favorites)");
+            return;
+        }
+        if (station != null) {
+            playbackQueue = new ArrayList<>();
+            playbackQueue.add(station);
+            playbackIndex = 0;
+            Log.d(TAG, "[seed] queue = single (no favorites)");
+        } else {
+            playbackQueue = new ArrayList<>();
+            playbackIndex = -1;
+            Log.d(TAG, "[seed] queue empty (no favorites, no current station)");
+        }
+    }
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
         updatePlaybackQueueFor(station);

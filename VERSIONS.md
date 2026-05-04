@@ -2,20 +2,26 @@
 
 ---
 
-## v1.3.4 — Mai 2026 — *Correctif Android Auto : Next/Prev au démarrage véhicule*
+## v1.3.3 — Mai 2026 — *Correctif build In-App Review + Android Auto Next/Prev au démarrage*
 
-**Statut :** Prêt pour build AAB
-**Package :** `com.fhm.radiosphere` — VersionCode **16**
+**Statut :** Prêt pour build AAB (non publié — itérations cumulées sur la même version)
+**Package :** `com.fhm.radiosphere` — VersionCode **15**
 
-### Corrections
+### Corrections — Build In-App Review
+- 🐛 Build AAB échouait sur `InAppReviewPlugin.java` : `package com.google.android.play.core.tasks does not exist`.
+- 🔧 Cause : depuis `com.google.android.play:review:2.x`, la classe `Task` provient de **Google Play Services Tasks** (`com.google.android.gms.tasks.Task`), plus de l'ancien package `com.google.android.play.core.tasks`.
+- ✅ Fix : remplacement de l'import dans `android-auto/InAppReviewPlugin.java`. Aucune autre logique modifiée.
+- 📝 Doc `README-IN-APP-REVIEW.md` mise à jour avec un avertissement explicite.
+
+### Corrections — Android Auto Next/Prev au démarrage véhicule
 - 🐛 Au démarrage du véhicule, les touches Suivant/Précédent du volant naviguaient dans une liste périmée (ancien Top Stations ou liste de browsing) au lieu des Favoris.
 - 🔧 Cause : le mode "miroir" (lecture relancée par la WebView au démarrage) court-circuitait `playStation()` et donc `updatePlaybackQueueFor()`, laissant `playbackQueue` vide ou stale.
 - ✅ Fix : ajout de `seedPlaybackQueueFromFavorites()` dans `RadioBrowserService`, appelé à chaque `ACTION_UPDATE` du mode miroir et défensivement dans `onSkipToNext/Previous`. La file de lecture s'aligne désormais toujours sur les Favoris au démarrage.
 - ✅ Mode miroir expose désormais aussi `ACTION_SKIP_TO_NEXT/PREVIOUS` dans la `MediaSession` (auparavant seulement Play/Pause/Stop).
 - ✅ `RadioAutoPlugin.notifyPlaybackState` transmet désormais `station_id`, `stream_url`, `country` et `tags` au service pour permettre le matching dans Favoris.
 
-### Comportement attendu
-| Situation | Next/Prev au volant |
+### Comportement attendu Next/Prev au volant
+| Situation | Comportement |
 |---|---|
 | Démarrage véhicule, dernière station = un favori | Navigue dans Favoris à partir de cette station |
 | Démarrage véhicule, dernière station hors Favoris | Saute au 1er favori (Next) / dernier (Prev) |
@@ -24,19 +30,6 @@
 
 ---
 
-
-## v1.3.3 — Mai 2026 — *Correctif build In-App Review*
-
-**Statut :** Prêt pour build AAB
-**Package :** `com.fhm.radiosphere` — VersionCode **15**
-
-### Corrections
-- 🐛 Build AAB échouait sur `InAppReviewPlugin.java` : `package com.google.android.play.core.tasks does not exist`.
-- 🔧 Cause : depuis `com.google.android.play:review:2.x`, la classe `Task` provient de **Google Play Services Tasks** (`com.google.android.gms.tasks.Task`), plus de l'ancien package `com.google.android.play.core.tasks`.
-- ✅ Fix : remplacement de l'import dans `android-auto/InAppReviewPlugin.java`. Aucune autre logique modifiée.
-- 📝 Doc `README-IN-APP-REVIEW.md` mise à jour avec un avertissement explicite.
-
----
 
 
 ## v1.1.3 — 10 mars 2026 — *Correctifs écran de verrouillage, double-clic pause, redémarrage auto, service zombie*

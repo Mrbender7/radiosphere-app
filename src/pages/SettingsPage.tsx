@@ -616,7 +616,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       {/* App version */}
       <p className="text-center text-[10px] text-muted-foreground mb-6 select-none">
-        RadioSphere.be v1.3
+        RadioSphere.be v1.3.2
       </p>
 
       {/* Unavailable stations dialog after import */}

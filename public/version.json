@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.3.0",
-  "releaseNotes": "Découvrez la nouvelle TimeBack Machine, le nouveau Widget Android et une interface améliorée !",
+  "latestVersion": "1.3.2",
+  "releaseNotes": "Android Auto : nouveau menu Découvertes (10 stations) filtrable par pays. Le menu Top Stations est remplacé. Ordre : Favoris → Récents → Découvertes.",
   "forceUpdate": false
 }

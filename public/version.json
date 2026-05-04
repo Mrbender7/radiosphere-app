@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.3.4",
-  "releaseNotes": "Correctif Android Auto : Suivant/Précédent au volant navigue maintenant dans les Favoris dès le démarrage du véhicule.",
+  "latestVersion": "1.3.3",
+  "releaseNotes": "Correctif build In-App Review + Android Auto : Suivant/Précédent au volant navigue maintenant dans les Favoris dès le démarrage du véhicule.",
   "forceUpdate": false
 }

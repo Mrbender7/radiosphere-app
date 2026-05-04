@@ -2,6 +2,20 @@
 
 ---
 
+## v1.3.3 — Mai 2026 — *Correctif build In-App Review*
+
+**Statut :** Prêt pour build AAB
+**Package :** `com.fhm.radiosphere` — VersionCode **15**
+
+### Corrections
+- 🐛 Build AAB échouait sur `InAppReviewPlugin.java` : `package com.google.android.play.core.tasks does not exist`.
+- 🔧 Cause : depuis `com.google.android.play:review:2.x`, la classe `Task` provient de **Google Play Services Tasks** (`com.google.android.gms.tasks.Task`), plus de l'ancien package `com.google.android.play.core.tasks`.
+- ✅ Fix : remplacement de l'import dans `android-auto/InAppReviewPlugin.java`. Aucune autre logique modifiée.
+- 📝 Doc `README-IN-APP-REVIEW.md` mise à jour avec un avertissement explicite.
+
+---
+
+
 ## v1.1.3 — 10 mars 2026 — *Correctifs écran de verrouillage, double-clic pause, redémarrage auto, service zombie*
 
 **Statut :** En préparation  

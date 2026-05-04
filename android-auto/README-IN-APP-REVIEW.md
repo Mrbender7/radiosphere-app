@@ -1,5 +1,8 @@
 # RadioSphere — Google Play In-App Review Setup
 
+> ⚠️ **Important (v1.3.3+)**: depuis `com.google.android.play:review:2.x`, la classe `Task` provient de **Google Play Services Tasks**.
+> Utiliser `import com.google.android.gms.tasks.Task;` (et **PAS** l'ancien `com.google.android.play.core.tasks.Task`, qui n'existe plus → erreur "package does not exist").
+
 Ce plugin Capacitor (`InAppReviewPlugin`) déclenche le flow officiel **Google Play In-App Review** depuis l'app, sans quitter RadioSphere.
 
 ## 1. Dépendance Gradle

@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.3.2",
-  "releaseNotes": "Android Auto : nouveau menu Découvertes (10 stations) filtrable par pays. Le menu Top Stations est remplacé. Ordre : Favoris → Récents → Découvertes.",
+  "latestVersion": "1.3.3",
+  "releaseNotes": "Correctif build : import Java corrigé pour Google Play In-App Review (com.google.android.gms.tasks.Task).",
   "forceUpdate": false
 }

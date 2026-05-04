@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.3.3",
-  "releaseNotes": "Correctif build : import Java corrigé pour Google Play In-App Review (com.google.android.gms.tasks.Task).",
+  "latestVersion": "1.3.4",
+  "releaseNotes": "Correctif Android Auto : Suivant/Précédent au volant navigue maintenant dans les Favoris dès le démarrage du véhicule.",
   "forceUpdate": false
 }

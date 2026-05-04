@@ -2,6 +2,29 @@
 
 ---
 
+## v1.3.4 — Mai 2026 — *Correctif Android Auto : Next/Prev au démarrage véhicule*
+
+**Statut :** Prêt pour build AAB
+**Package :** `com.fhm.radiosphere` — VersionCode **16**
+
+### Corrections
+- 🐛 Au démarrage du véhicule, les touches Suivant/Précédent du volant naviguaient dans une liste périmée (ancien Top Stations ou liste de browsing) au lieu des Favoris.
+- 🔧 Cause : le mode "miroir" (lecture relancée par la WebView au démarrage) court-circuitait `playStation()` et donc `updatePlaybackQueueFor()`, laissant `playbackQueue` vide ou stale.
+- ✅ Fix : ajout de `seedPlaybackQueueFromFavorites()` dans `RadioBrowserService`, appelé à chaque `ACTION_UPDATE` du mode miroir et défensivement dans `onSkipToNext/Previous`. La file de lecture s'aligne désormais toujours sur les Favoris au démarrage.
+- ✅ Mode miroir expose désormais aussi `ACTION_SKIP_TO_NEXT/PREVIOUS` dans la `MediaSession` (auparavant seulement Play/Pause/Stop).
+- ✅ `RadioAutoPlugin.notifyPlaybackState` transmet désormais `station_id`, `stream_url`, `country` et `tags` au service pour permettre le matching dans Favoris.
+
+### Comportement attendu
+| Situation | Next/Prev au volant |
+|---|---|
+| Démarrage véhicule, dernière station = un favori | Navigue dans Favoris à partir de cette station |
+| Démarrage véhicule, dernière station hors Favoris | Saute au 1er favori (Next) / dernier (Prev) |
+| Aucun favori | No-op sûr (reste sur la station) |
+| Lancé depuis menu Favoris à l'écran | Inchangé (déjà OK avant) |
+
+---
+
+
 ## v1.3.3 — Mai 2026 — *Correctif build In-App Review*
 
 **Statut :** Prêt pour build AAB

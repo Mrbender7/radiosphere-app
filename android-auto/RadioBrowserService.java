@@ -353,10 +353,28 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         if (ACTION_UPDATE.equals(action)) {
             String name = intent.getStringExtra("station_name");
             String logo = intent.getStringExtra("station_logo");
+            String stationId = intent.getStringExtra("station_id");
+            String streamUrl = intent.getStringExtra("stream_url");
+            String country = intent.getStringExtra("station_country");
+            String tags = intent.getStringExtra("station_tags");
             boolean isPlaying = intent.getBooleanExtra("is_playing", false);
 
             if (name == null) name = "Radio Sphere";
             if (logo == null) logo = "";
+            if (stationId == null) stationId = "";
+            if (streamUrl == null) streamUrl = "";
+            if (country == null) country = "";
+            if (tags == null) tags = "";
+
+            // v1.3.4: Build a lightweight currentStation from the mirror payload so that
+            // seedPlaybackQueueFromFavorites() can match against the saved Favorites list.
+            if (!stationId.isEmpty()) {
+                currentStation = new StationData(stationId, name, streamUrl, logo, country, tags);
+            }
+            // v1.3.4: Re-seed the playback queue from Favorites at every mirror update.
+            // This guarantees that Next/Previous on steering wheel navigate inside Favorites
+            // from the moment the vehicle starts the app — not into a stale browsing list.
+            seedPlaybackQueueFromFavorites(currentStation);
 
             final String finalLogo = logo;
             final String finalName = name;
@@ -398,10 +416,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setMetadata(metaBuilder.build());
 
         int state = isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+        // v1.3.4: Expose SKIP_TO_NEXT/PREVIOUS in mirror mode too, so the steering wheel
+        // controls remain functional during the WebView-driven playback at vehicle startup.
         long actions = PlaybackStateCompat.ACTION_PLAY
             | PlaybackStateCompat.ACTION_PAUSE
             | PlaybackStateCompat.ACTION_STOP
-            | PlaybackStateCompat.ACTION_PLAY_PAUSE;
+            | PlaybackStateCompat.ACTION_PLAY_PAUSE
+            | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+            | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS;
         mediaSession.setPlaybackState(new PlaybackStateCompat.Builder()
             .setActions(actions)
             .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
@@ -685,16 +707,24 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
+            // v1.3.4: Defensive seed — if queue is empty/stale (e.g. mirror mode at vehicle
+            // startup never went through playStation), align it to Favorites first.
+            if (playbackQueue.isEmpty()) {
+                seedPlaybackQueueFromFavorites(currentStation);
+            }
             if (playbackQueue.isEmpty()) return;
-            playbackIndex = (playbackIndex + 1) % playbackQueue.size();
+            playbackIndex = playbackIndex < 0 ? 0 : (playbackIndex + 1) % playbackQueue.size();
             Log.d(TAG, "skipToNext -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
         }
 
         @Override
         public void onSkipToPrevious() {
+            if (playbackQueue.isEmpty()) {
+                seedPlaybackQueueFromFavorites(currentStation);
+            }
             if (playbackQueue.isEmpty()) return;
-            playbackIndex = playbackIndex - 1 < 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
+            playbackIndex = playbackIndex <= 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
             Log.d(TAG, "skipToPrevious -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
         }
@@ -1010,7 +1040,49 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "Playback queue = single station");
     }
 
-    private void playStation(StationData station) {
+    /**
+     * v1.3.4: Mirror-mode aware seed of the playback queue.
+     * Called from onStartCommand(ACTION_UPDATE) and defensively from onSkipTo* handlers
+     * so the steering wheel Next/Previous always navigates inside Favorites — even when
+     * playback was started by the WebView at vehicle startup (mirror mode bypasses
+     * playStation() and therefore updatePlaybackQueueFor()).
+     *
+     * Behaviour:
+     *  - Current station is in Favorites -> queue = Favorites, index = its position.
+     *  - Current station NOT in Favorites but Favorites non-empty -> queue = Favorites,
+     *    index = -1 (Next jumps to first favorite, Previous jumps to last).
+     *  - Favorites empty + a current station -> single-item queue (no-op skip).
+     *  - No favorites and no current station -> empty queue (skip handlers no-op).
+     */
+    private void seedPlaybackQueueFromFavorites(StationData station) {
+        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        if (!favorites.isEmpty()) {
+            if (station != null) {
+                for (int i = 0; i < favorites.size(); i++) {
+                    if (favorites.get(i).id.equals(station.id)) {
+                        playbackQueue = favorites;
+                        playbackIndex = i;
+                        Log.d(TAG, "[seed] queue = FAVORITES (" + favorites.size() + "), index=" + i + " (current is favorite)");
+                        return;
+                    }
+                }
+            }
+            playbackQueue = favorites;
+            playbackIndex = -1;
+            Log.d(TAG, "[seed] queue = FAVORITES (" + favorites.size() + "), index=-1 (current not in favorites)");
+            return;
+        }
+        if (station != null) {
+            playbackQueue = new ArrayList<>();
+            playbackQueue.add(station);
+            playbackIndex = 0;
+            Log.d(TAG, "[seed] queue = single (no favorites)");
+        } else {
+            playbackQueue = new ArrayList<>();
+            playbackIndex = -1;
+            Log.d(TAG, "[seed] queue empty (no favorites, no current station)");
+        }
+    }
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
         updatePlaybackQueueFor(station);

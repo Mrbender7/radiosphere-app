@@ -132,8 +132,12 @@ public class RadioAutoPlugin extends Plugin {
         Context ctx = getContext();
         Intent serviceIntent = new Intent(ctx, RadioBrowserService.class);
         serviceIntent.setAction(RadioBrowserService.ACTION_UPDATE);
+        serviceIntent.putExtra("station_id", stationId);
         serviceIntent.putExtra("station_name", name);
         serviceIntent.putExtra("station_logo", logo);
+        serviceIntent.putExtra("stream_url", streamUrl);
+        serviceIntent.putExtra("station_country", country);
+        serviceIntent.putExtra("station_tags", tags);
         serviceIntent.putExtra("is_playing", isPlaying);
 
         if (isPlaying) {

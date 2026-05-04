@@ -5,6 +5,12 @@
 
 ---
 
+## v1.3.4 — Mai 2026
+
+- **Android Auto — Next/Prev au démarrage véhicule** : la file de lecture utilisée par les touches Suivant/Précédent du volant s'aligne désormais toujours sur les Favoris dès le démarrage de l'app par le véhicule (mode miroir). Auparavant la queue restait vide ou stale (parfois l'ancien Top Stations), provoquant une navigation aléatoire au volant. Ajout du helper `seedPlaybackQueueFromFavorites()` dans `RadioBrowserService`, exposition de `ACTION_SKIP_TO_NEXT/PREVIOUS` dans la MediaSession en mode miroir, et transmission du `station_id` (+ stream/country/tags) par `RadioAutoPlugin.notifyPlaybackState`.
+
+---
+
 ## v2.5.x — Session en cours (Mars 2026)
 
 ### Améliorations récentes (session active)

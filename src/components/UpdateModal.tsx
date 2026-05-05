@@ -87,10 +87,6 @@ export const UpdateModal = () => {
           Mise à jour disponible !
         </h2>
 
-        <p className="text-foreground/70 mb-2 text-center text-sm">
-          Version {updateData?.latestVersion}
-        </p>
-
         {updateData?.releaseNotes && (
           <div className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-3 mb-6">
             <p className="text-sm text-foreground/90 text-center italic">

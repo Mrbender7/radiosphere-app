@@ -614,11 +614,6 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         </AlertDialog>
       )}
 
-      {/* App version */}
-      <p className="text-center text-[10px] text-muted-foreground mb-6 select-none">
-        RadioSphere.be v1.3.2
-      </p>
-
       {/* Unavailable stations dialog after import */}
       <Dialog open={showUnavailableDialog} onOpenChange={setShowUnavailableDialog}>
         <DialogContent className="max-w-sm rounded-xl">

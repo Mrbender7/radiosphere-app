@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, Download, X } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
+import shibaOk from '@/assets/shiba-ok.png';
 
 // VERSION ACTUELLE DE L'APP (À incrémenter manuellement ici avant chaque déploiement Play Store)
 const CURRENT_APP_VERSION = "1.3.0";
@@ -66,7 +67,14 @@ export const UpdateModal = () => {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-md bg-background border border-primary/30 rounded-2xl p-6 flex flex-col items-center shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+      <div className="relative w-full max-w-md bg-background border border-primary/30 rounded-2xl p-6 flex flex-col items-center shadow-2xl animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
+        <img
+          src={shibaOk}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -top-6 -left-6 w-40 h-40 opacity-25 z-0"
+        />
+        <div className="relative z-10 w-full flex flex-col items-center">
         {!updateData?.forceUpdate && (
           <button
             onClick={handleDismiss}

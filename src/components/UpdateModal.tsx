@@ -95,7 +95,7 @@ export const UpdateModal = () => {
 
         <button
           onClick={handleUpdate}
-          className="w-full py-3 px-4 bg-gradient-to-r from-primary to-accent hover:opacity-90 text-primary-foreground font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2"
+          className="w-full py-3 px-4 bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] hover:opacity-90 text-white font-bold rounded-xl transition-all shadow-lg shadow-[hsla(250,80%,60%,0.4)] flex items-center justify-center gap-2"
         >
           <Download size={20} />
           Mettre à jour

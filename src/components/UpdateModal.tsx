@@ -19,10 +19,8 @@ export const UpdateModal = () => {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    // Ne pas revérifier si l'utilisateur a déjà fermé la modale pendant cette session
-    if (sessionStorage.getItem('updateModalDismissed')) {
-      return;
-    }
+    // Reset dismissal so the modal shows again on next mount
+    try { sessionStorage.removeItem('updateModalDismissed'); } catch {}
 
     const checkForUpdates = async () => {
       try {

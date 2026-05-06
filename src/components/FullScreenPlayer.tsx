@@ -268,30 +268,30 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           </div>
         </div>
 
-        {/* Title + Volume right layout */}
-        <div className="flex items-start gap-3">
-          {/* Left: tags + controls */}
-          <div className="flex-1 min-w-0 space-y-4">
+        {/* Tags — full width centered */}
+        {currentStation.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 justify-center w-full">
+            {currentStation.tags.slice(0, 4).map((tag, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  if (onTagClick) {
+                    closeFullScreen();
+                    onTagClick(tag);
+                  }
+                }}
+                className="px-3 py-1 rounded-full bg-accent text-xs text-foreground font-medium hover:bg-primary/20 active:bg-primary/30 transition-colors"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
 
-            {/* Tags */}
-            {currentStation.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 justify-center">
-                {currentStation.tags.slice(0, 4).map((tag, i) => (
-                  <button
-                    key={i}
-                    onClick={() => {
-                      if (onTagClick) {
-                        closeFullScreen();
-                        onTagClick(tag);
-                      }
-                    }}
-                    className="px-3 py-1 rounded-full bg-accent text-xs text-foreground font-medium hover:bg-primary/20 active:bg-primary/30 transition-colors"
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            )}
+        {/* Shiba + Volume layout */}
+        <div className="flex items-start gap-3">
+          {/* Left: Shiba + controls */}
+          <div className="flex-1 min-w-0 space-y-4">
 
             {/* Shiba Lottie animation */}
             <ShibaPlayerAnimation />

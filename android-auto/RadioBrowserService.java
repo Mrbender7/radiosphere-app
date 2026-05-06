@@ -130,6 +130,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private BroadcastReceiver noisyReceiver;
     private boolean noisyReceiverRegistered = false;
 
+    // v2.5.4: Auto-reconnect on transient stream errors (4G handover, pre-roll ad cuts, ...)
+    private static final int MAX_RECONNECT_ATTEMPTS = 3;
+    private static final long[] RECONNECT_BACKOFF_MS = { 1000L, 3000L, 6000L };
+    private int reconnectAttempts = 0;
+    private Runnable reconnectRunnable;
+
     private static class StationData {
         final String id;
         final String name;

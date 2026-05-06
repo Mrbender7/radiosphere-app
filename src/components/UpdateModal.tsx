@@ -72,7 +72,7 @@ export const UpdateModal = () => {
           src={shibaOk}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute -top-6 -left-6 w-40 h-40 opacity-25 z-0"
+          className="pointer-events-none select-none absolute top-2 left-2 w-24 h-24 opacity-25 z-0"
         />
         <div className="relative z-10 w-full flex flex-col items-center">
         {!updateData?.forceUpdate && (

@@ -787,10 +787,14 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.media.MediaBrowserServiceCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.LoadControl;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.audio.AudioAttributes;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -858,6 +862,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private BroadcastReceiver noisyReceiver;
     private boolean noisyReceiverRegistered = false;
+
+    // v2.5.4: Auto-reconnect on transient stream errors (4G handover, pre-roll ad cuts).
+    private static final int MAX_RECONNECT_ATTEMPTS = 3;
+    private static final long[] RECONNECT_BACKOFF_MS = { 1000L, 3000L, 6000L };
+    private int reconnectAttempts = 0;
+    private Runnable reconnectRunnable;
 
     private static class StationData {
         final String id, name, streamUrl, logo, country, tags;
@@ -953,7 +963,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         activeInstance = this;
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         createNotificationChannel();
-        player = new ExoPlayer.Builder(this).build();
+        // v2.5.4: setHandleAudioBecomingNoisy + AudioFocus + relaxed LoadControl
+        AudioAttributes audioAttrs = new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build();
+        LoadControl loadControl = new DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 2500, 5000).build();
+        player = new ExoPlayer.Builder(this).setLoadControl(loadControl).setAudioAttributes(audioAttrs, true).setHandleAudioBecomingNoisy(true).build();
         player.addListener(playerListener);
         mediaSession = new MediaSessionCompat(this, "RadioSphereSession");
         mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
@@ -1193,14 +1206,16 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlaybackStateChanged(int playbackState) {
             switch (playbackState) {
                 case Player.STATE_BUFFERING: updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING); startBufferingTimeout(); break;
-                case Player.STATE_READY: cancelBufferingTimeout(); triedProtocolFallback = false; if (player.isPlaying()) { updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); if (currentStation != null) startAsForeground(currentStation.name, true); } break;
-                case Player.STATE_ENDED: cancelBufferingTimeout(); updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); break;
+                case Player.STATE_READY: cancelBufferingTimeout(); triedProtocolFallback = false; reconnectAttempts = 0; cancelReconnect(); if (player.isPlaying()) { updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); if (currentStation != null) startAsForeground(currentStation.name, true); } break;
+                case Player.STATE_ENDED: cancelBufferingTimeout(); if (currentStation == null || !scheduleReconnect()) updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); break;
                 case Player.STATE_IDLE: cancelBufferingTimeout(); break;
             }
         }
         @Override
         public void onPlayerError(PlaybackException error) {
             cancelBufferingTimeout();
+            int code = error.errorCode;
+            if (currentStation != null && isRecoverableError(code) && scheduleReconnect()) return;
             if (!triedProtocolFallback && currentStation != null) { tryProtocolFallback(); } else { updatePlaybackState(PlaybackStateCompat.STATE_ERROR); }
         }
         @Override
@@ -1212,7 +1227,33 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private void startBufferingTimeout() { cancelBufferingTimeout(); bufferingTimeoutRunnable = () -> { if (currentStation != null && !triedProtocolFallback) tryProtocolFallback(); }; handler.postDelayed(bufferingTimeoutRunnable, STREAM_BUFFER_TIMEOUT_MS); }
     private void cancelBufferingTimeout() { if (bufferingTimeoutRunnable != null) { handler.removeCallbacks(bufferingTimeoutRunnable); bufferingTimeoutRunnable = null; } }
-    private void forceResetPlayerForSwitch() { cancelBufferingTimeout(); player.setPlayWhenReady(false); player.pause(); player.stop(); player.clearMediaItems(); updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); }
+    private void forceResetPlayerForSwitch() { cancelBufferingTimeout(); cancelReconnect(); reconnectAttempts = 0; player.setPlayWhenReady(false); player.pause(); player.stop(); player.clearMediaItems(); updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); }
+
+    private boolean isRecoverableError(int code) {
+        switch (code) {
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
+            case PlaybackException.ERROR_CODE_IO_UNSPECIFIED:
+            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS:
+            case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
+            case PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED:
+                return true;
+            default: return false;
+        }
+    }
+    private boolean scheduleReconnect() {
+        if (currentStation == null) return false;
+        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) return false;
+        long delay = RECONNECT_BACKOFF_MS[Math.min(reconnectAttempts, RECONNECT_BACKOFF_MS.length - 1)];
+        reconnectAttempts++;
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+        cancelReconnect();
+        reconnectRunnable = () -> { if (currentStation == null) return; try { player.stop(); player.clearMediaItems(); player.setMediaItem(MediaItem.fromUri(currentStation.streamUrl)); player.prepare(); player.setVolume(1.0f); player.play(); } catch (Exception e) { Log.e(TAG, "Reconnect failed: " + e.getMessage(), e); } };
+        handler.postDelayed(reconnectRunnable, delay);
+        return true;
+    }
+    private void cancelReconnect() { if (reconnectRunnable != null) { handler.removeCallbacks(reconnectRunnable); reconnectRunnable = null; } }
 
     private void tryProtocolFallback() {
         triedProtocolFallback = true; if (currentStation == null) return;

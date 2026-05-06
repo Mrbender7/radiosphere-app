@@ -26,10 +26,14 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.media.MediaBrowserServiceCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.LoadControl;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.audio.AudioAttributes;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -54,6 +58,9 @@ import android.content.IntentFilter;
  * Handles BOTH Android Auto (browse tree + ExoPlayer) AND standard notification
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
+ * v2.5.4: ExoPlayer hardening — setHandleAudioBecomingNoisy + AudioFocus via AudioAttributes,
+ *         relaxed DefaultLoadControl (15s/50s/2.5s/5s), auto-reconnect with backoff (1s/3s/6s)
+ *         on transient IO/parsing errors and unexpected STATE_ENDED (4G handover, pre-roll ads).
  * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
  * v1.3.2: Replaced "Top Stations" menu with country-filterable "Découvertes" (10 max).
  *         New menu order: Favoris -> Récents -> Découvertes.
@@ -125,6 +132,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private final AtomicInteger playbackRequestSeq = new AtomicInteger(0);
     private BroadcastReceiver noisyReceiver;
     private boolean noisyReceiverRegistered = false;
+
+    // v2.5.4: Auto-reconnect on transient stream errors (4G handover, pre-roll ad cuts, ...)
+    private static final int MAX_RECONNECT_ATTEMPTS = 3;
+    private static final long[] RECONNECT_BACKOFF_MS = { 1000L, 3000L, 6000L };
+    private int reconnectAttempts = 0;
+    private Runnable reconnectRunnable;
 
     private static class StationData {
         final String id;
@@ -302,7 +315,25 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         activeInstance = this;
         createNotificationChannel();
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        player = new ExoPlayer.Builder(this).build();
+        // v2.5.4: Build ExoPlayer with native AudioBecomingNoisy + AudioFocus handling,
+        // and a relaxed LoadControl tolerant to radio stream jitter (4G handover, pre-roll ads).
+        AudioAttributes audioAttrs = new AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build();
+        LoadControl loadControl = new DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                15000,  // minBufferMs
+                50000,  // maxBufferMs
+                2500,   // bufferForPlaybackMs
+                5000    // bufferForPlaybackAfterRebufferMs
+            )
+            .build();
+        player = new ExoPlayer.Builder(this)
+            .setLoadControl(loadControl)
+            .setAudioAttributes(audioAttrs, true)         // handleAudioFocus = true
+            .setHandleAudioBecomingNoisy(true)             // pause on BT/headset/vehicle disconnect
+            .build();
         player.addListener(playerListener);
 
         mediaSession = new MediaSessionCompat(this, "RadioSphereSession");
@@ -768,6 +799,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 case Player.STATE_READY:
                     cancelBufferingTimeout();
                     triedProtocolFallback = false;
+                    reconnectAttempts = 0; // v2.5.4: stream healthy again
+                    cancelReconnect();
                     if (player.isPlaying()) {
                         updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                         Log.d(TAG, "Stream is now playing");
@@ -779,7 +812,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 case Player.STATE_ENDED:
                     cancelBufferingTimeout();
                     Log.w(TAG, "Stream ended unexpectedly");
-                    updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                    // v2.5.4: A live radio stream should never END — treat as transient and retry.
+                    if (currentStation != null && scheduleReconnect()) {
+                        Log.d(TAG, "STATE_ENDED: scheduling auto-reconnect");
+                    } else {
+                        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                    }
                     break;
                 case Player.STATE_IDLE:
                     cancelBufferingTimeout();
@@ -791,8 +829,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         @Override
         public void onPlayerError(PlaybackException error) {
             cancelBufferingTimeout();
-            Log.e(TAG, "ExoPlayer error: " + error.getMessage()
-                + " | errorCode=" + error.errorCode, error);
+            int code = error.errorCode;
+            Log.e(TAG, "ExoPlayer error: " + error.getMessage() + " | errorCode=" + code, error);
+
+            // v2.5.4: Auto-reconnect on transient/recoverable errors before any fallback.
+            if (currentStation != null && isRecoverableError(code) && scheduleReconnect()) {
+                return;
+            }
+
             if (!triedProtocolFallback && currentStation != null) {
                 tryProtocolFallback();
             } else {
@@ -829,8 +873,65 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
     }
 
+    // --- v2.5.4: Auto-reconnect on transient stream errors ---
+
+    private boolean isRecoverableError(int code) {
+        switch (code) {
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
+            case PlaybackException.ERROR_CODE_IO_UNSPECIFIED:
+            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS:
+            case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
+            case PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean scheduleReconnect() {
+        if (currentStation == null) return false;
+        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+            Log.w(TAG, "scheduleReconnect: max attempts reached (" + MAX_RECONNECT_ATTEMPTS + ")");
+            return false;
+        }
+        long delay = RECONNECT_BACKOFF_MS[Math.min(reconnectAttempts, RECONNECT_BACKOFF_MS.length - 1)];
+        reconnectAttempts++;
+        final int attempt = reconnectAttempts;
+        Log.d(TAG, "scheduleReconnect: attempt " + attempt + "/" + MAX_RECONNECT_ATTEMPTS + " in " + delay + "ms");
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+        cancelReconnect();
+        reconnectRunnable = () -> {
+            if (currentStation == null) return;
+            String url = currentStation.streamUrl;
+            Log.d(TAG, "Reconnect attempt " + attempt + " on " + url);
+            try {
+                player.stop();
+                player.clearMediaItems();
+                player.setMediaItem(MediaItem.fromUri(url));
+                player.prepare();
+                player.setVolume(1.0f);
+                player.play();
+            } catch (Exception e) {
+                Log.e(TAG, "Reconnect attempt " + attempt + " failed: " + e.getMessage(), e);
+            }
+        };
+        handler.postDelayed(reconnectRunnable, delay);
+        return true;
+    }
+
+    private void cancelReconnect() {
+        if (reconnectRunnable != null) {
+            handler.removeCallbacks(reconnectRunnable);
+            reconnectRunnable = null;
+        }
+    }
+
     private void forceResetPlayerForSwitch() {
         cancelBufferingTimeout();
+        cancelReconnect();
+        reconnectAttempts = 0; // v2.5.4: fresh counter for new station
         player.setPlayWhenReady(false);
         player.pause();
         player.stop();

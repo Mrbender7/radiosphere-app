@@ -61,7 +61,7 @@ function CollapsibleSection({ icon: Icon, iconSrc, title, badge, children }: { i
         type="button"
       >
         {iconSrc ? (
-          <img src={iconSrc} alt="" aria-hidden="true" className="w-6 h-6 object-contain shrink-0" />
+          <img src={iconSrc} alt="" aria-hidden="true" className="w-12 h-12 object-contain shrink-0" />
         ) : (
           <Icon className="w-5 h-5 text-amber-400" />
         )}

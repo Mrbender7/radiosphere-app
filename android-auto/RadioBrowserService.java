@@ -796,6 +796,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 case Player.STATE_READY:
                     cancelBufferingTimeout();
                     triedProtocolFallback = false;
+                    reconnectAttempts = 0; // v2.5.4: stream healthy again
+                    cancelReconnect();
                     if (player.isPlaying()) {
                         updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                         Log.d(TAG, "Stream is now playing");
@@ -807,7 +809,12 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 case Player.STATE_ENDED:
                     cancelBufferingTimeout();
                     Log.w(TAG, "Stream ended unexpectedly");
-                    updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                    // v2.5.4: A live radio stream should never END — treat as transient and retry.
+                    if (currentStation != null && scheduleReconnect()) {
+                        Log.d(TAG, "STATE_ENDED: scheduling auto-reconnect");
+                    } else {
+                        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                    }
                     break;
                 case Player.STATE_IDLE:
                     cancelBufferingTimeout();
@@ -819,8 +826,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         @Override
         public void onPlayerError(PlaybackException error) {
             cancelBufferingTimeout();
-            Log.e(TAG, "ExoPlayer error: " + error.getMessage()
-                + " | errorCode=" + error.errorCode, error);
+            int code = error.errorCode;
+            Log.e(TAG, "ExoPlayer error: " + error.getMessage() + " | errorCode=" + code, error);
+
+            // v2.5.4: Auto-reconnect on transient/recoverable errors before any fallback.
+            if (currentStation != null && isRecoverableError(code) && scheduleReconnect()) {
+                return;
+            }
+
             if (!triedProtocolFallback && currentStation != null) {
                 tryProtocolFallback();
             } else {

@@ -927,6 +927,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private void forceResetPlayerForSwitch() {
         cancelBufferingTimeout();
+        cancelReconnect();
+        reconnectAttempts = 0; // v2.5.4: fresh counter for new station
         player.setPlayWhenReady(false);
         player.pause();
         player.stop();

@@ -870,6 +870,61 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
     }
 
+    // --- v2.5.4: Auto-reconnect on transient stream errors ---
+
+    private boolean isRecoverableError(int code) {
+        switch (code) {
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
+            case PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
+            case PlaybackException.ERROR_CODE_IO_UNSPECIFIED:
+            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS:
+            case PlaybackException.ERROR_CODE_IO_NO_PERMISSION:
+            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
+            case PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean scheduleReconnect() {
+        if (currentStation == null) return false;
+        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+            Log.w(TAG, "scheduleReconnect: max attempts reached (" + MAX_RECONNECT_ATTEMPTS + ")");
+            return false;
+        }
+        long delay = RECONNECT_BACKOFF_MS[Math.min(reconnectAttempts, RECONNECT_BACKOFF_MS.length - 1)];
+        reconnectAttempts++;
+        final int attempt = reconnectAttempts;
+        Log.d(TAG, "scheduleReconnect: attempt " + attempt + "/" + MAX_RECONNECT_ATTEMPTS + " in " + delay + "ms");
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+        cancelReconnect();
+        reconnectRunnable = () -> {
+            if (currentStation == null) return;
+            String url = currentStation.streamUrl;
+            Log.d(TAG, "Reconnect attempt " + attempt + " on " + url);
+            try {
+                player.stop();
+                player.clearMediaItems();
+                player.setMediaItem(MediaItem.fromUri(url));
+                player.prepare();
+                player.setVolume(1.0f);
+                player.play();
+            } catch (Exception e) {
+                Log.e(TAG, "Reconnect attempt " + attempt + " failed: " + e.getMessage(), e);
+            }
+        };
+        handler.postDelayed(reconnectRunnable, delay);
+        return true;
+    }
+
+    private void cancelReconnect() {
+        if (reconnectRunnable != null) {
+            handler.removeCallbacks(reconnectRunnable);
+            reconnectRunnable = null;
+        }
+    }
+
     private void forceResetPlayerForSwitch() {
         cancelBufferingTimeout();
         player.setPlayWhenReady(false);

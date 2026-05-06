@@ -67,31 +67,28 @@ export const UpdateModal = () => {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-md bg-background border border-primary/30 rounded-2xl p-6 flex flex-col items-center shadow-2xl animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
+      <div className="relative w-full max-w-md bg-background border border-primary/30 rounded-2xl p-6 pt-24 flex flex-col items-center shadow-2xl animate-in fade-in zoom-in-95 duration-300">
         <img
           src={shibaOk}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute top-2 left-2 w-24 h-24 opacity-25 z-0"
+          className="pointer-events-none select-none absolute -top-20 left-1/2 -translate-x-1/2 w-44 h-44 z-10 drop-shadow-[0_8px_20px_rgba(0,0,0,0.6)]"
         />
-        <div className="relative z-10 w-full flex flex-col items-center">
+        <div className="relative z-0 w-full flex flex-col items-center">
         {!updateData?.forceUpdate && (
           <button
             onClick={handleDismiss}
-            className="absolute top-4 right-4 text-foreground/50 hover:text-foreground transition-colors"
+            className="absolute -top-20 right-0 text-foreground/50 hover:text-foreground transition-colors z-20"
             aria-label="Fermer"
           >
             <X size={24} />
           </button>
         )}
 
-        <div className="w-16 h-16 mb-4 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-          <AlertCircle size={32} className="text-primary" />
-        </div>
-
         <h2 className="text-2xl font-bold text-foreground mb-2 text-center">
           Mise à jour disponible !
         </h2>
+
 
 
 

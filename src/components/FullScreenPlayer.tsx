@@ -6,7 +6,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
 import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download } from "lucide-react";
 import { CastButton } from "@/components/CastButton";
-import { AudioVisualizer } from "@/components/AudioVisualizer";
+import { ShibaPlayerAnimation } from "@/components/ShibaPlayerAnimation";
 import { TimebackMachine } from "@/components/TimebackMachine";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
@@ -251,7 +251,6 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               <div className="min-w-0 flex-1">
                 {/* Station name with visualizer + marquee */}
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  {isPlaying && <AudioVisualizer size="medium" />}
                   {/* Hidden measurer */}
                   <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
                   <div ref={textContainerRef} className="overflow-hidden flex-1 min-w-0">
@@ -294,6 +293,9 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                 ))}
               </div>
             )}
+
+            {/* Shiba Lottie animation */}
+            <ShibaPlayerAnimation />
 
             {/* Controls: TBM + Play/Pause centered */}
             <div className="flex items-center justify-center gap-5">

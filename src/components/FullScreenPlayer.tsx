@@ -202,24 +202,26 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
       </div>
 
       {/* Artwork */}
-      <div className="flex-1 flex items-center justify-center gap-3 px-6">
-        <div
-          className="aspect-square rounded-2xl bg-accent shadow-2xl flex items-center justify-center overflow-hidden w-full max-w-[225px]"
-          style={{ boxShadow: '0 20px 60px -10px hsla(250, 80%, 50%, 0.5), 0 10px 30px -5px hsla(220, 90%, 60%, 0.3)' }}
-        >
-          {currentStation.logo ? (
-            <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
-          ) : (
-            <img src={stationPlaceholder} alt={currentStation.name} className="w-full h-full object-cover" />
-          )}
+      <div className="flex-1 flex items-center justify-center px-14">
+        <div className="relative w-full max-w-[225px]">
+          <div
+            className="aspect-square rounded-2xl bg-accent shadow-2xl flex items-center justify-center overflow-hidden w-full"
+            style={{ boxShadow: '0 20px 60px -10px hsla(250, 80%, 50%, 0.5), 0 10px 30px -5px hsla(220, 90%, 60%, 0.3)' }}
+          >
+            {currentStation.logo ? (
+              <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
+            ) : (
+              <img src={stationPlaceholder} alt={currentStation.name} className="w-full h-full object-cover" />
+            )}
+          </div>
+          <button
+            onClick={() => toggleFavorite(currentStation)}
+            aria-label="Favorite"
+            className="absolute bottom-2 right-2 p-2 rounded-full bg-background/70 backdrop-blur-sm hover:bg-background/90 transition-colors"
+          >
+            <Heart className={`w-6 h-6 ${fav ? "fill-[hsl(280,80%,60%)] text-[hsl(280,80%,60%)]" : "text-muted-foreground"}`} />
+          </button>
         </div>
-        <button
-          onClick={() => toggleFavorite(currentStation)}
-          aria-label="Favorite"
-          className="flex-shrink-0 p-2 rounded-full hover:bg-accent transition-colors"
-        >
-          <Heart className={`w-6 h-6 ${fav ? "fill-[hsl(280,80%,60%)] text-[hsl(280,80%,60%)]" : "text-muted-foreground"}`} />
-        </button>
       </div>
 
       {/* Cast indicator */}

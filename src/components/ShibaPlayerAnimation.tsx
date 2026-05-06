@@ -1,5 +1,6 @@
 import { usePlayer } from "@/contexts/PlayerContext";
-import shibaSvg from "@/assets/shiba.svg";
+import shibaAnimated from "@/assets/shiba.webp";
+import shibaStatic from "@/assets/shiba-frame1.png";
 
 export function ShibaPlayerAnimation() {
   const { isPlaying } = usePlayer();
@@ -7,9 +8,8 @@ export function ShibaPlayerAnimation() {
   return (
     <div className="w-full mx-auto flex items-center justify-center" style={{ maxWidth: 220 }}>
       <img
-        src={shibaSvg}
+        src={isPlaying ? shibaAnimated : shibaStatic}
         alt="Shiba"
-        className={isPlaying ? "shiba-walk" : "shiba-breathe"}
         style={{ width: "100%", height: "auto" }}
       />
     </div>

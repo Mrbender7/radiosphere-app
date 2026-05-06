@@ -963,7 +963,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         activeInstance = this;
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         createNotificationChannel();
-        player = new ExoPlayer.Builder(this).build();
+        // v2.5.4: setHandleAudioBecomingNoisy + AudioFocus + relaxed LoadControl
+        AudioAttributes audioAttrs = new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build();
+        LoadControl loadControl = new DefaultLoadControl.Builder().setBufferDurationsMs(15000, 50000, 2500, 5000).build();
+        player = new ExoPlayer.Builder(this).setLoadControl(loadControl).setAudioAttributes(audioAttrs, true).setHandleAudioBecomingNoisy(true).build();
         player.addListener(playerListener);
         mediaSession = new MediaSessionCompat(this, "RadioSphereSession");
         mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);

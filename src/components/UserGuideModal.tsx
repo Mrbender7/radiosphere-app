@@ -68,7 +68,7 @@ export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
                 >
                   <Icon className="w-4.5 h-4.5 text-primary shrink-0" />
                   <span className="text-sm font-semibold text-foreground flex-1">{t(titleKey)}</span>
-                  {isPremium && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                  {isPremium && <img src={shibaRoyal} alt="" aria-hidden="true" className="w-10 h-10 -my-3 object-contain shrink-0" />}
                   <ChevronDown
                     className={cn(
                       "w-4 h-4 text-muted-foreground transition-transform duration-300",

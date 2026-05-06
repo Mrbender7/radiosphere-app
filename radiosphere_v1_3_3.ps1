@@ -1206,14 +1206,16 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlaybackStateChanged(int playbackState) {
             switch (playbackState) {
                 case Player.STATE_BUFFERING: updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING); startBufferingTimeout(); break;
-                case Player.STATE_READY: cancelBufferingTimeout(); triedProtocolFallback = false; if (player.isPlaying()) { updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); if (currentStation != null) startAsForeground(currentStation.name, true); } break;
-                case Player.STATE_ENDED: cancelBufferingTimeout(); updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); break;
+                case Player.STATE_READY: cancelBufferingTimeout(); triedProtocolFallback = false; reconnectAttempts = 0; cancelReconnect(); if (player.isPlaying()) { updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); if (currentStation != null) startAsForeground(currentStation.name, true); } break;
+                case Player.STATE_ENDED: cancelBufferingTimeout(); if (currentStation == null || !scheduleReconnect()) updatePlaybackState(PlaybackStateCompat.STATE_STOPPED); break;
                 case Player.STATE_IDLE: cancelBufferingTimeout(); break;
             }
         }
         @Override
         public void onPlayerError(PlaybackException error) {
             cancelBufferingTimeout();
+            int code = error.errorCode;
+            if (currentStation != null && isRecoverableError(code) && scheduleReconnect()) return;
             if (!triedProtocolFallback && currentStation != null) { tryProtocolFallback(); } else { updatePlaybackState(PlaybackStateCompat.STATE_ERROR); }
         }
         @Override

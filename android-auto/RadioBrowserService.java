@@ -58,6 +58,9 @@ import android.content.IntentFilter;
  * Handles BOTH Android Auto (browse tree + ExoPlayer) AND standard notification
  * (mirror mode from WebView via RadioAutoPlugin intents).
  *
+ * v2.5.4: ExoPlayer hardening — setHandleAudioBecomingNoisy + AudioFocus via AudioAttributes,
+ *         relaxed DefaultLoadControl (15s/50s/2.5s/5s), auto-reconnect with backoff (1s/3s/6s)
+ *         on transient IO/parsing errors and unexpected STATE_ENDED (4G handover, pre-roll ads).
  * v2.5.3: Added AUDIO_BECOMING_NOISY receiver for vehicle disconnect silence.
  * v1.3.2: Replaced "Top Stations" menu with country-filterable "Découvertes" (10 max).
  *         New menu order: Favoris -> Récents -> Découvertes.

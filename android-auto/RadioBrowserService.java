@@ -312,7 +312,25 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         activeInstance = this;
         createNotificationChannel();
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        player = new ExoPlayer.Builder(this).build();
+        // v2.5.4: Build ExoPlayer with native AudioBecomingNoisy + AudioFocus handling,
+        // and a relaxed LoadControl tolerant to radio stream jitter (4G handover, pre-roll ads).
+        AudioAttributes audioAttrs = new AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build();
+        LoadControl loadControl = new DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                15000,  // minBufferMs
+                50000,  // maxBufferMs
+                2500,   // bufferForPlaybackMs
+                5000    // bufferForPlaybackAfterRebufferMs
+            )
+            .build();
+        player = new ExoPlayer.Builder(this)
+            .setLoadControl(loadControl)
+            .setAudioAttributes(audioAttrs, true)         // handleAudioFocus = true
+            .setHandleAudioBecomingNoisy(true)             // pause on BT/headset/vehicle disconnect
+            .build();
         player.addListener(playerListener);
 
         mediaSession = new MediaSessionCompat(this, "RadioSphereSession");

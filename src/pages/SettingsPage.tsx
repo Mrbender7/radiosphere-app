@@ -3,6 +3,7 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
+import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
 import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -50,7 +51,7 @@ import { toast } from "@/hooks/use-toast";
 import { RadioStation } from "@/types/radio";
 
 
-function CollapsibleSection({ icon: Icon, title, badge, children }: { icon: React.ElementType; title: string; badge?: React.ReactNode; children: React.ReactNode }) {
+function CollapsibleSection({ icon: Icon, iconSrc, title, badge, children }: { icon: React.ElementType; iconSrc?: string; title: string; badge?: React.ReactNode; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="w-full rounded-xl bg-accent p-4 mb-4 text-left transition-all">
@@ -59,7 +60,11 @@ function CollapsibleSection({ icon: Icon, title, badge, children }: { icon: Reac
         className="w-full flex items-center gap-2"
         type="button"
       >
-        <Icon className="w-5 h-5 text-amber-400" />
+        {iconSrc ? (
+          <img src={iconSrc} alt="" aria-hidden="true" className="w-6 h-6 object-contain shrink-0" />
+        ) : (
+          <Icon className="w-5 h-5 text-amber-400" />
+        )}
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         {badge && <span className="ml-auto">{badge}</span>}
         <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform duration-300 ml-auto", open && "rotate-180")} />
@@ -448,6 +453,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       <CollapsibleSection
         icon={Crown}
+        iconSrc={shibaRoyal}
         title={t("premium.title")}
         badge={
           isPremium ? (

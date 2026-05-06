@@ -1,62 +1,58 @@
-## Diagnostic
+## Contexte
 
-Tu as raison : au démarrage du véhicule, Next/Previous au volant ne navigue PAS dans les Favoris comme prévu, et ce **indépendamment** de la suppression du menu "Top Stations". Voici pourquoi.
+Le service natif Android `android-auto/RadioBrowserService.java` gère ExoPlayer (v2.19.1) pour Android Auto + le mode "mirror" depuis la WebView. Deux bugs natifs à corriger :
 
-### Ce qui se passe au démarrage du véhicule
+1. **Audio Becoming Noisy** : à la coupure du moteur (déconnexion BT/Auto), le son bascule sur le HP du téléphone. Un receiver `ACTION_AUDIO_BECOMING_NOISY` existe déjà (l.319-335) mais on ne s'appuie pas sur la gestion native d'ExoPlayer, qui est plus fiable (notamment quand l'app est en background et que le receiver custom peut tarder).
+2. **Coupures réseau / pre-roll ads** : `onPlayerError` (l.792) ne tente qu'un *protocol fallback* (http↔https) puis abandonne. Aucune logique de reconnexion réseau (handover 4G, micro-coupure pub→flux). Le `LoadControl` est celui par défaut, peu tolérant aux délais sur stream radio.
 
-1. La voiture se connecte au téléphone, la WebView relance la dernière station via le mode "miroir" : JS appelle `notifyNativePlaybackState(...)` → `RadioAutoPlugin.notifyPlaybackState` → envoie un `Intent ACTION_UPDATE` au service.
-2. Côté service (`RadioBrowserService.onStartCommand` → `updateMirrorSessionAndNotification`), on **met seulement à jour la MediaSession et la notification** (titre, artwork, état playing). 
-3. **La file de lecture `playbackQueue` n'est jamais touchée dans ce chemin.** Elle reste vide, ou pire, elle garde l'état stale d'une session précédente (par ex. l'ancien "Top Stations" lorsqu'il existait encore, ou une liste de browsing périmée).
-4. Quand tu appuies Next/Prev au volant → `onSkipToNext` / `onSkipToPrevious` itère sur ce `playbackQueue` stale → comportement aléatoire, exactement ce que tu décris.
+## Modifications dans `android-auto/RadioBrowserService.java`
 
-La logique `updatePlaybackQueueFor()` qui prend correctement les Favoris en priorité **n'est appelée que depuis `playStation()`**, donc uniquement quand la lecture passe par l'écran Android Auto (`onPlayFromMediaId`). Le mode miroir (démarrage véhicule) la contourne entièrement.
+### 1. Initialisation de l'ExoPlayer (l.305)
 
-C'est aussi pour ça que tu observes que naviguer **dans le menu Favoris à l'écran** fonctionne parfaitement : ce chemin-là passe bien par `onPlayFromMediaId` → `playStation` → `updatePlaybackQueueFor` → queue = Favoris.
+Remplacer :
+```java
+player = new ExoPlayer.Builder(this).build();
+```
+par un builder qui :
+- Active `setHandleAudioBecomingNoisy(true)` (ExoPlayer pause automatiquement à la déconnexion casque/BT — backup natif du receiver custom).
+- Active `setHandleAudioFocus(true)` via `setAudioAttributes(AudioAttributes(USAGE_MEDIA, CONTENT_TYPE_MUSIC), true)` pour que MediaSession/ExoPlayer gèrent l'AudioFocus de façon cohérente.
+- Utilise un `DefaultLoadControl` assoupli pour streams radio :
+  - `minBufferMs = 15000`, `maxBufferMs = 50000`
+  - `bufferForPlaybackMs = 2500`, `bufferForPlaybackAfterRebufferMs = 5000`
 
-### Pourquoi ton souvenir de "Top Stations" est cohérent
+Le receiver `ACTION_AUDIO_BECOMING_NOISY` reste en place (il sert aussi à notifier la WebView via `notifyJsVehicleDisconnected()`), mais ExoPlayer aura sa propre garde.
 
-Avant v1.3.2, si la dernière station écoutée venait du menu Top Stations, `currentStations` (browsing list) contenait cette liste, et `updatePlaybackQueueFor` tombait sur le fallback "browsing list" — donc Next/Prev naviguait dans Top Stations. Maintenant que Top Stations est supprimé, le bug subsiste sous une autre forme : la queue reste vide ou stale au démarrage véhicule.
+### 2. Reconnexion automatique dans `onPlayerError` (l.791-801)
 
-## Correctif proposé
+Ajouter une logique avec compteur de retries :
+- Nouvelle variable `private int reconnectAttempts = 0;` et constante `MAX_RECONNECT_ATTEMPTS = 3`.
+- Reset de `reconnectAttempts` à 0 dans `STATE_READY` (l.768) lorsque la lecture reprend.
+- Dans `onPlayerError` :
+  - Identifier les erreurs récupérables (réseau / IO) :
+    - `ERROR_CODE_IO_NETWORK_CONNECTION_FAILED`
+    - `ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT`
+    - `ERROR_CODE_IO_BAD_HTTP_STATUS` (sauf 4xx définitives)
+    - `ERROR_CODE_IO_UNSPECIFIED`
+    - `ERROR_CODE_PARSING_CONTAINER_MALFORMED` (typique fin de pre-roll)
+  - Si récupérable et `reconnectAttempts < MAX_RECONNECT_ATTEMPTS` :
+    - `reconnectAttempts++`
+    - backoff exponentiel : `handler.postDelayed(...)` à 1s, 3s, 6s
+    - `player.stop(); player.clearMediaItems(); player.setMediaItem(...); player.prepare(); player.play();` avec l'URL résolue de `currentStation`.
+    - `updatePlaybackState(STATE_BUFFERING)` pendant l'attente.
+  - Sinon, fallback existant `tryProtocolFallback()` puis `STATE_ERROR`.
 
-**Toujours réamorcer la file de lecture vers les Favoris au démarrage du mode miroir**, et de manière défensive sur `onPlay()` quand la queue est vide.
+### 3. Vérification du callback MediaSession
 
-### 1. `android-auto/RadioBrowserService.java`
+Confirmer que `mediaSessionCallback.onPause()` appelle bien `player.pause()` + `abandonAudioFocus()` côté MediaSession (à vérifier dans la suite du fichier ; ajuster si la chaîne AudioFocus ne pause pas le flux). C'est déjà le cas via `audioFocusChangeListener` (l.184), donc rien à changer sauf si un trou est trouvé à l'inspection finale.
 
-a) Dans `onStartCommand` (branche `ACTION_UPDATE`, mode miroir) : après avoir mis à jour la MediaSession, **ré-aligner `playbackQueue` sur les Favoris** en cherchant la station courante dedans. Si la station n'est pas dans les Favoris → la queue = Favoris quand même, avec `playbackIndex = -1` (de sorte que Next saute au premier favori, Previous au dernier). Si Favoris vide → fallback queue d'1 élément (la station courante) pour ne pas casser.
+## Versionning
 
-b) Dans `onPlay()` (callback MediaSession) : si `playbackQueue.isEmpty()`, appeler le même réamorçage avant de laisser `onSkipToNext/Previous` opérer.
+Conformément à la règle mémoire : **ne pas bumper VersionName/VersionCode** sans confirmation. Ces fixes sont critiques mais on cumule dans la version `1.3.3` non publiée actuelle (script `radiosphere_v1_3_3.ps1`). Je mettrai juste à jour le commentaire d'en-tête du service (`v2.5.4` interne) et la note du script PS1.
 
-c) Refactor : extraire la logique en `seedPlaybackQueueFromFavorites(StationData currentStationOrNull)` réutilisable, et l'appeler aussi en fin de `updateMirrorSessionAndNotification` (ou juste après, dans `ACTION_UPDATE`).
+**Question** : on cumule dans 1.3.3 (par défaut) ou tu veux qu'on bumpe ?
 
-d) Stocker dans `currentStation` les infos minimales reçues par le mode miroir (id, name, streamUrl, logo, country, tags) afin que `seedPlaybackQueueFromFavorites` puisse fonctionner même sans avoir lu via `playStation`. On peut récupérer l'id via le payload `KEY_PLAYBACK_STATE` déjà persisté par `RadioAutoPlugin.notifyPlaybackState`.
+## Détails techniques
 
-e) Étendre `RadioAutoPlugin.notifyPlaybackState` pour passer aussi `stationId` dans l'`Intent ACTION_UPDATE` (extras), pour que le service puisse matcher dans les Favoris sans relire le JSON.
-
-### 2. `android-auto/RadioAutoPlugin.java`
-
-Ajouter `serviceIntent.putExtra("station_id", stationId);` (et idéalement `stream_url`, `country`, `tags`) dans `notifyPlaybackState`, pour que le service ait tout le contexte nécessaire au seed de la queue.
-
-### 3. Versionning
-
-- Bump v1.3.4 (VersionCode 16)
-- `public/version.json` → `1.3.4`, message : "Correctif Android Auto : Next/Précédent au volant navigue maintenant dans les Favoris dès le démarrage du véhicule."
-- `VERSIONS.md` : ajouter entrée v1.3.4
-- Créer `radiosphere_v1_3_4.ps1` (copie de v1.3.3, VersionCode 16)
-- Archiver `radiosphere_v1_3_3.ps1` dans `archives/`
-
-### Fichiers modifiés
-- `android-auto/RadioBrowserService.java` (logique de seed + appels)
-- `android-auto/RadioAutoPlugin.java` (extras supplémentaires dans l'intent)
-- `public/version.json`, `VERSIONS.md`, `.lovable/changelog.md`
-- Création `radiosphere_v1_3_4.ps1`, archive `radiosphere_v1_3_3.ps1`
-
-## Comportement attendu après correctif
-
-| Situation | Next/Prev au volant |
-|---|---|
-| Démarrage véhicule, dernière station = un favori | Navigue dans Favoris à partir de cette station ✓ |
-| Démarrage véhicule, dernière station PAS dans Favoris | Saute au 1er favori (Next) / dernier (Prev) ✓ |
-| Aucun favori enregistré | Reste sur la station courante (no-op sûr) ✓ |
-| Lecture lancée depuis le menu Favoris à l'écran | Inchangé, navigue dans Favoris ✓ (déjà OK) |
-| Lecture lancée depuis Récents ou Découvertes à l'écran | Inchangé, navigue dans la liste browsée ✓ (déjà OK) |
+- ExoPlayer 2.19.1 → `setHandleAudioBecomingNoisy`, `setAudioAttributes(attrs, true)`, `DefaultLoadControl.Builder().setBufferDurationsMs(...)` sont tous disponibles.
+- Aucun nouveau import requis hormis `com.google.android.exoplayer2.DefaultLoadControl`, `com.google.android.exoplayer2.audio.AudioAttributes`, `com.google.android.exoplayer2.C`.
+- Aucun changement côté TS / WebView.

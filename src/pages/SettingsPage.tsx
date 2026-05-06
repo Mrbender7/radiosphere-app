@@ -453,6 +453,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
       <CollapsibleSection
         icon={Crown}
+        iconSrc={shibaRoyal}
         title={t("premium.title")}
         badge={
           isPremium ? (

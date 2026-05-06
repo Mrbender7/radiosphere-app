@@ -333,8 +333,8 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
             </div>
           </div>
 
-          {/* Right: vertical volume slider */}
-          <div className="flex flex-col items-center gap-2 pt-2 flex-shrink-0" style={{ height: '160px' }}>
+          {/* Right: vertical volume slider — aligned with Shiba */}
+          <div className="flex flex-col items-center gap-2 mt-32 flex-shrink-0" style={{ height: '160px' }}>
             <Volume2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             <Slider
               value={[volume * 100]}

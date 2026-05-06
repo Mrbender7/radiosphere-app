@@ -112,6 +112,7 @@ export const UpdateModal = () => {
             Plus tard
           </button>
         )}
+        </div>
       </div>
     </div>
   );

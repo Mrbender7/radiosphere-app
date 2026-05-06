@@ -294,6 +294,9 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               </div>
             )}
 
+            {/* Shiba Lottie animation */}
+            <ShibaPlayerAnimation />
+
             {/* Controls: TBM + Play/Pause centered */}
             <div className="flex items-center justify-center gap-5">
               {/* TBM Button — w-32 h-32 (doubled from w-16) */}

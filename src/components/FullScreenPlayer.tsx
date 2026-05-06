@@ -252,30 +252,26 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
 
       {/* Info & Controls */}
       <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+6rem)] space-y-4">
+        {/* Station name — full width centered */}
+        <div className="flex items-center gap-2 w-full min-w-0">
+          <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
+          <div ref={textContainerRef} className="overflow-hidden flex-1 min-w-0">
+            <p
+              className={`text-3xl sm:text-4xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap ${needsMarquee ? "w-fit animate-marquee" : "text-center"}`}
+              style={needsMarquee ? { animationDuration: `${marqueeDuration}s` } : undefined}
+            >
+              {needsMarquee
+                ? <>{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
+                : currentStation.name
+              }
+            </p>
+          </div>
+        </div>
+
         {/* Title + Volume right layout */}
         <div className="flex items-start gap-3">
-          {/* Left: title + tags + controls */}
+          {/* Left: tags + controls */}
           <div className="flex-1 min-w-0 space-y-4">
-            <div className="flex items-start justify-center gap-3">
-              <div className="min-w-0 flex-1">
-                {/* Station name with visualizer + marquee */}
-                <div className="flex items-center gap-2 flex-1 min-w-0">
-                  {/* Hidden measurer */}
-                  <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
-                  <div ref={textContainerRef} className="overflow-hidden flex-1 min-w-0">
-                    <p
-                      className={`text-3xl sm:text-4xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap ${needsMarquee ? "w-fit animate-marquee" : "text-center"}`}
-                      style={needsMarquee ? { animationDuration: `${marqueeDuration}s` } : undefined}
-                    >
-                      {needsMarquee
-                        ? <>{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
-                        : currentStation.name
-                      }
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* Tags */}
             {currentStation.tags.length > 0 && (

@@ -251,7 +251,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
       </div>
 
       {/* Info & Controls */}
-      <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+6rem)] space-y-4">
+      <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+6rem)] space-y-3">
         {/* Station name — full width centered */}
         <div className="flex items-center gap-2 w-full min-w-0">
           <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>

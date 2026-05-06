@@ -3,6 +3,7 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
+import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
 import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";

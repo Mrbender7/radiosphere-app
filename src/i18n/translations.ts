@@ -1,4 +1,4 @@
-export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar";
+export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar" | "hi" | "ru" | "pt-BR";
 
 export const RTL_LANGUAGES: ReadonlySet<Language> = new Set<Language>(["ar"]);
 export const isRTL = (lang: Language) => RTL_LANGUAGES.has(lang);
@@ -13,6 +13,9 @@ export const LANGUAGE_OPTIONS: { value: Language; flag: string; label: string }[
   { value: "zh-CN", flag: "🇨🇳", label: "简体中文" },
   { value: "zh-TW", flag: "🇹🇼", label: "繁體中文" },
   { value: "ar", flag: "🇸🇦", label: "العربية" },
+  { value: "hi", flag: "🇮🇳", label: "हिन्दी" },
+  { value: "ru", flag: "🇷🇺", label: "Русский" },
+  { value: "pt-BR", flag: "🇧🇷", label: "Português (BR)" },
 ];
 
 const translations: Record<Language, Record<string, string>> = {

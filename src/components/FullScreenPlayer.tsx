@@ -288,49 +288,12 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           </div>
         )}
 
-        {/* Shiba + Volume layout */}
-        <div className="flex items-start gap-3">
-          {/* Left: Shiba + controls */}
-          <div className="flex-1 min-w-0 space-y-4">
+        {/* Shiba (centered full width) with volume slider absolutely on the right */}
+        <div className="relative w-full">
+          <ShibaPlayerAnimation />
 
-            {/* Shiba Lottie animation */}
-            <ShibaPlayerAnimation />
-
-            {/* Controls: TBM + Play/Pause centered */}
-            <div className="flex items-center justify-center gap-5">
-              {/* TBM Button — w-32 h-32 (doubled from w-16) */}
-              <div className="relative">
-                <button
-                  onClick={() => setShowTimeback(true)}
-                  className={`w-32 h-32 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
-                    bufferAvailable
-                      ? "animate-tbm-glow"
-                      : "animate-tbm-glow-idle"
-                  }`}
-                  style={{
-                    background: 'hsl(0,0%,2%)',
-                    border: '2px solid hsla(0,0%,10%,0.5)',
-                    boxShadow: bufferAvailable
-                      ? undefined
-                      : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
-                  }}
-                >
-                  <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full" />
-                </button>
-              </div>
-
-              {/* Play/Pause */}
-              <button
-                onClick={togglePlay}
-                className={`w-16 h-16 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
-              >
-                {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Right: vertical volume slider — aligned with Shiba */}
-          <div className="flex flex-col items-center gap-2 mt-32 flex-shrink-0" style={{ height: '160px' }}>
+          {/* Vertical volume slider — vertically centered on Shiba, on the right */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" style={{ height: '160px' }}>
             <Volume2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             <Slider
               value={[volume * 100]}
@@ -341,6 +304,36 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               className="h-full [&_[role=slider]]:bg-gradient-to-b [&_[role=slider]]:from-[hsl(220,90%,60%)] [&_[role=slider]]:to-[hsl(280,80%,60%)] [&_[role=slider]]:border-0 [&_.absolute]:bg-gradient-to-b [&_.absolute]:from-[hsl(220,90%,60%)] [&_.absolute]:to-[hsl(280,80%,60%)]"
             />
           </div>
+        </div>
+
+        {/* Controls: TBM + Play/Pause centered on the page */}
+        <div className="flex items-center justify-center gap-5 w-full">
+          <div className="relative">
+            <button
+              onClick={() => setShowTimeback(true)}
+              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
+                bufferAvailable
+                  ? "animate-tbm-glow"
+                  : "animate-tbm-glow-idle"
+              }`}
+              style={{
+                background: 'hsl(0,0%,2%)',
+                border: '2px solid hsla(0,0%,10%,0.5)',
+                boxShadow: bufferAvailable
+                  ? undefined
+                  : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
+              }}
+            >
+              <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full" />
+            </button>
+          </div>
+
+          <button
+            onClick={togglePlay}
+            className={`w-16 h-16 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+          >
+            {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
+          </button>
         </div>
 
         {/* Codec / Bitrate / Language info */}

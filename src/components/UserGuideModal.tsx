@@ -4,6 +4,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Rewind, Wifi, Database, Globe, ExternalLink, FolderHeart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestAllPermissions } from "@/utils/permissions";
+import shibaRoyal from "@/assets/shiba-royal.png";
 
 const SECTIONS = [
   { id: "home", icon: Home, titleKey: "guide.home", contentKey: "guide.homeContent" },

@@ -166,7 +166,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
+    <div className="fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
       {/* Header */}
       <div className="relative flex items-start justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
         <button

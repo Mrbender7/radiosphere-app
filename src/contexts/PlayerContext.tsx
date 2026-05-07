@@ -199,7 +199,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         startHeartbeat();
         requestWakeLock();
         if (station) {
-          notifyNativePlaybackState(station, true);
+          pushNative(station, true);
         }
         console.log("[RadioSphere] Stream reloaded successfully");
       }).catch(() => {
@@ -259,7 +259,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
     setState(s => {
       if (s.currentStation) {
-        notifyNativePlaybackState(s.currentStation, true);
+        pushNative(s.currentStation, true);
         updateMediaSession(s.currentStation, true);
       }
       return { ...s, isPlaying: true };
@@ -278,7 +278,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
     setState(s => {
       if (s.currentStation) {
-        notifyNativePlaybackState(s.currentStation, false);
+        pushNative(s.currentStation, false);
         updateMediaSession(s.currentStation, false);
       }
       return { ...s, isPlaying: false };
@@ -385,12 +385,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
               isBuffering: false,
             }));
             updateMediaSession(syncedStation, false);
-            notifyNativePlaybackState(syncedStation, false);
+            pushNative(syncedStation, false);
             console.log("[RadioSphere] Station synced from vehicle:", syncedStation.name);
           } else {
             // No station data, just force pause state
             setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
-            notifyNativePlaybackState(null, false);
+            pushNative(null, false);
           }
 
           releaseWakeLock();
@@ -421,7 +421,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false }));
       stopSilentLoop();
       stopHeartbeat();
-      notifyNativePlaybackState(null, false);
+      pushNative(null, false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
       toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
     };
@@ -503,7 +503,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
 
         const secureLogo = station.logo?.replace('http://', 'https://');
         updateMediaSession({ ...station, logo: secureLogo }, true);
-        notifyNativePlaybackState(station, true);
+        pushNative(station, true);
 
         onStationPlay?.(station);
         reportStationClick(station.id);
@@ -555,14 +555,14 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             isPlayingRef.current = true;
             setState(s => ({ ...s, isPlaying: true, isBuffering: false }));
-            notifyNativePlaybackState(station, true);
+            pushNative(station, true);
             startSilentLoop();
             startHeartbeat();
-            notifyNativePlaybackState(station, true);
+            pushNative(station, true);
           })
           .catch((e) => {
             console.error("[RadioSphere] Playback failed", e);
-            notifyNativePlaybackState(null, false);
+            pushNative(null, false);
             stopSilentLoop();
             stopHeartbeat();
             releaseWakeLock();
@@ -585,7 +585,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
           console.warn("[RadioSphere] Stream timeout — no canplay after 15s");
           audio.pause();
           audio.removeAttribute('src');
-          notifyNativePlaybackState(null, false);
+          pushNative(null, false);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
           setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
           toast({ title: t("player.timeout"), description: t("player.timeoutDesc"), variant: "destructive" });
@@ -621,12 +621,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       // When casting: only control Chromecast, don't touch local audio
       toggleCastPlayPause();
       if (state.isPlaying) {
-        notifyNativePlaybackState(state.currentStation, false);
+        pushNative(state.currentStation, false);
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
         setState(s => ({ ...s, isPlaying: false }));
         updateMediaSession(state.currentStation, false);
       } else {
-        notifyNativePlaybackState(state.currentStation, true);
+        pushNative(state.currentStation, true);
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
         setState(s => ({ ...s, isPlaying: true }));
         updateMediaSession(state.currentStation, true);
@@ -642,7 +642,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       stopHeartbeat();
       releaseWakeLock();
       retryCountRef.current = 0;
-      notifyNativePlaybackState(state.currentStation, false);
+      pushNative(state.currentStation, false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       setState(s => ({ ...s, isPlaying: false }));
       updateMediaSession(state.currentStation, false);
@@ -670,7 +670,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
           startSilentLoop();
           startHeartbeat();
           requestWakeLock();
-          notifyNativePlaybackState(state.currentStation!, true);
+          pushNative(state.currentStation!, true);
           updateMediaSession(state.currentStation!, true);
         }).catch(() => {
           console.log("[RadioSphere] togglePlay: play() failed, performing hard reset");

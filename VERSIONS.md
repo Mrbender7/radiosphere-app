@@ -11,6 +11,11 @@
 
 - 🎨 Remplacement des icônes couronnes Premium par le Shiba Royal dans la page Réglages et le Mode d'emploi
 - ✨ Redesign de la modale de mise à jour (UpdateModal) avec illustration Shiba OK et bouton aux couleurs du thème
+- 🐛 **FIX critique Android Auto** : le script de build PowerShell embarquait une copie obsolète de `RadioBrowserService.java` et `RadioAutoPlugin.java` qui écrasait à chaque build les sources corrigées d'`android-auto/`. Conséquences observées en voiture (toutes corrigées) :
+  - Menu AA affichait toujours "Top Stations" en tête au lieu de Favoris → Récents → Découvertes.
+  - Next/Previous au volant naviguait dans cette liste fantôme « Top Stations » tant qu'on n'entrait pas dans Favoris (la file `playbackQueue` n'était jamais ré-ancrée sur les favoris).
+  - À la déconnexion BT/USB du véhicule, la lecture redémarrait sur le téléphone (`AUDIO_BECOMING_NOISY` n'était pas relayé à JS, donc `PlayerContext` ne coupait pas vraiment l'audio).
+- ✅ Le script copie désormais directement `android-auto/RadioBrowserService.java` et `android-auto/RadioAutoPlugin.java` — fini les divergences entre source et build.
 
 ---
 

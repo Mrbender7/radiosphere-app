@@ -95,7 +95,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // Mirror mode constants (replaces MediaPlaybackService)
     public static final String ACTION_UPDATE = "com.fhm.radiosphere.ACTION_UPDATE_MEDIA";
     public static final String ACTION_STOP = "com.fhm.radiosphere.ACTION_STOP_MEDIA";
+    public static final String ACTION_DISMISS = "com.fhm.radiosphere.ACTION_DISMISS_NOTIFICATION";
     public static final String BROADCAST_TOGGLE = "com.fhm.radiosphere.TOGGLE_PLAYBACK";
+
+    // v1.3.5: True when playback is driven by the WebView/<audio> (mirror mode).
+    // In that case, MediaSession callbacks must NOT touch ExoPlayer — they forward
+    // commands to JS so the WebView audio is the single source of truth.
+    private boolean mirrorMode = false;
 
     // Mirror mode artwork cache
     private Bitmap cachedMirrorArtwork;
@@ -278,6 +284,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         PendingIntent togglePendingIntent = PendingIntent.getBroadcast(this, 0,
             toggleIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+        // v1.3.5: deleteIntent fires when user swipes the notification away.
+        // We route to a service action so we can stop playback AND notify JS to exit.
+        Intent dismissIntent = new Intent(this, RadioBrowserService.class);
+        dismissIntent.setAction(ACTION_DISMISS);
+        PendingIntent dismissPendingIntent = PendingIntent.getService(this, 0,
+            dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         int toggleIcon = isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
         String toggleLabel = isPlaying ? "Pause" : "Play";
 
@@ -287,8 +300,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .setSubText("Live")
             .setSmallIcon(getApplicationInfo().icon)
             .setContentIntent(contentIntent)
+            .setDeleteIntent(dismissPendingIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(isPlaying)
+            // v1.3.5: Always dismissable. Foreground service stays alive on swipe;
+            // we react to the deleteIntent ourselves (stop service + close app).
+            .setOngoing(false)
             .setShowWhen(false)
             .addAction(toggleIcon, toggleLabel, togglePendingIntent)
             .setStyle(new MediaStyle()
@@ -379,6 +395,28 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 foregroundStarted = false;
             }
             return START_NOT_STICKY;
+        }
+
+        // v1.3.5: User swiped the notification away → notify JS to exit, then stop service.
+        if (ACTION_DISMISS.equals(action)) {
+            Log.d(TAG, "ACTION_DISMISS: notification swiped away, requesting app exit");
+            notifyJsCommand("dismiss");
+            try {
+                if (player != null) { player.pause(); player.stop(); }
+            } catch (Exception ignored) {}
+            abandonAudioFocus();
+            if (foregroundStarted) {
+                stopForeground(true);
+                foregroundStarted = false;
+            }
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        // Any ACTION_UPDATE coming from the JS layer marks us as in mirror mode
+        // (so MediaSession callbacks know to forward commands instead of touching ExoPlayer).
+        if (ACTION_UPDATE.equals(action)) {
+            mirrorMode = true;
         }
 
         if (ACTION_UPDATE.equals(action)) {
@@ -516,6 +554,24 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "vehicleDisconnected event sent to JS");
     }
 
+    /**
+     * v1.3.5: Forward a media-control command issued from the system notification
+     * (lock screen / shade / steering wheel) to the JS layer so the WebView audio
+     * stays the single source of truth in mirror mode.
+     * Commands: "play" | "pause" | "next" | "previous" | "dismiss".
+     */
+    private void notifyJsCommand(String command) {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) {
+            Log.w(TAG, "notifyJsCommand(" + command + "): no active plugin instance");
+            return;
+        }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("command", command);
+        plugin.notifyListenersExternal("mediaCommand", data);
+        Log.d(TAG, "mediaCommand sent to JS: " + command);
+    }
+
     @Override
     public void onDestroy() {
         activeInstance = null;
@@ -628,6 +684,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlayFromMediaId(String mediaId, Bundle extras) {
             if (mediaId == null) return;
             Log.d(TAG, "onPlayFromMediaId: " + mediaId);
+            // v1.3.5: Android Auto / Auto-like clients drive playback natively → leave mirror mode.
+            mirrorMode = false;
 
             // Strip "station:" prefix if present
             String stationId = mediaId.startsWith(STATION_PREFIX) ? mediaId.substring(STATION_PREFIX.length()) : mediaId;
@@ -706,7 +764,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
 
         @Override
+        @Override
         public void onPlay() {
+            // v1.3.5: In mirror mode (lecture pilotée par le WebView), on délègue au JS
+            // au lieu de démarrer ExoPlayer en parallèle (sinon: 2 sources audio simultanées).
+            if (mirrorMode) {
+                notifyJsCommand("play");
+                return;
+            }
             if (currentStation != null) {
                 startAsForeground(currentStation.name, true);
             }
@@ -718,6 +783,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPause() {
+            if (mirrorMode) {
+                notifyJsCommand("pause");
+                return;
+            }
             player.pause();
             updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
             if (currentStation != null) {
@@ -727,6 +796,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onStop() {
+            if (mirrorMode) {
+                notifyJsCommand("pause");
+                return;
+            }
             player.stop();
             abandonAudioFocus();
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
@@ -738,6 +811,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
+            if (mirrorMode) {
+                notifyJsCommand("next");
+                return;
+            }
             // v1.3.4: Defensive seed — if queue is empty/stale (e.g. mirror mode at vehicle
             // startup never went through playStation), align it to Favorites first.
             if (playbackQueue.isEmpty()) {
@@ -751,6 +828,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToPrevious() {
+            if (mirrorMode) {
+                notifyJsCommand("previous");
+                return;
+            }
             if (playbackQueue.isEmpty()) {
                 seedPlaybackQueueFromFavorites(currentStation);
             }
@@ -762,6 +843,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPlayFromSearch(String query, Bundle extras) {
+            mirrorMode = false;
             if (query == null || query.trim().isEmpty()) {
                 List<StationData> favorites = loadStations(KEY_FAVORITES);
                 if (!favorites.isEmpty()) {

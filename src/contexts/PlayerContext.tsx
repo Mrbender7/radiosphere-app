@@ -80,6 +80,8 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   const currentStationRef = useRef<RadioStation | null>(null);
   const streamDeadRef = useRef(false); // true when the stream died (error/stalled beyond recovery)
   const reloadStreamRef = useRef<() => void>(() => {});
+  const playRef = useRef<(s: RadioStation) => void>(() => {});
+  const lastNativePushRef = useRef<{ id: string; isPlaying: boolean; t: number } | null>(null);
   const [state, setState] = useState<PlayerState>({
     currentStation: null,
     isPlaying: false,
@@ -93,6 +95,18 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   useEffect(() => {
     currentStationRef.current = state.currentStation;
   }, [state.currentStation]);
+
+  // v1.3.5: Throttle native push to avoid recreating the foreground notification
+  // on every state mutation (which previously cancelled user swipe-to-dismiss).
+  const pushNative = useCallback((station: RadioStation | null, isPlaying: boolean) => {
+    const id = station?.id ?? '';
+    const last = lastNativePushRef.current;
+    if (last && last.id === id && last.isPlaying === isPlaying && Date.now() - last.t < 800) {
+      return;
+    }
+    lastNativePushRef.current = { id, isPlaying, t: Date.now() };
+    notifyNativePlaybackState(station, isPlaying);
+  }, []);
 
 
   const requestWakeLock = useCallback(async () => {
@@ -185,7 +199,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         startHeartbeat();
         requestWakeLock();
         if (station) {
-          notifyNativePlaybackState(station, true);
+          pushNative(station, true);
         }
         console.log("[RadioSphere] Stream reloaded successfully");
       }).catch(() => {
@@ -245,7 +259,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
     setState(s => {
       if (s.currentStation) {
-        notifyNativePlaybackState(s.currentStation, true);
+        pushNative(s.currentStation, true);
         updateMediaSession(s.currentStation, true);
       }
       return { ...s, isPlaying: true };
@@ -264,7 +278,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
     setState(s => {
       if (s.currentStation) {
-        notifyNativePlaybackState(s.currentStation, false);
+        pushNative(s.currentStation, false);
         updateMediaSession(s.currentStation, false);
       }
       return { ...s, isPlaying: false };
@@ -371,18 +385,66 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
               isBuffering: false,
             }));
             updateMediaSession(syncedStation, false);
-            notifyNativePlaybackState(syncedStation, false);
+            pushNative(syncedStation, false);
             console.log("[RadioSphere] Station synced from vehicle:", syncedStation.name);
           } else {
             // No station data, just force pause state
             setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
-            notifyNativePlaybackState(null, false);
+            pushNative(null, false);
           }
 
           releaseWakeLock();
           stopHeartbeat();
         }).then((listener: { remove: () => void }) => {
           vehicleDisconnectRemove = () => listener.remove();
+        });
+
+        // v1.3.5: Unified media command listener — system shade / lock-screen / steering wheel.
+        // In mirror mode the native service forwards every transport-control here so the
+        // WebView <audio> stays the single source of truth (avoids dual playback).
+        RadioAutoPlugin.addListener('mediaCommand', async (data: any) => {
+          const command = data?.command as string;
+          console.log("[RadioSphere] mediaCommand from native:", command);
+          if (command === 'play') {
+            handlePlay();
+          } else if (command === 'pause') {
+            handlePause();
+          } else if (command === 'next' || command === 'previous') {
+            const { getNativeMediaQueue } = await import('@/lib/nativeMediaQueue');
+            const queue = getNativeMediaQueue();
+            if (!queue.length) {
+              console.warn("[RadioSphere] mediaCommand", command, "ignored: empty queue");
+              return;
+            }
+            const currentId = currentStationRef.current?.id;
+            let idx = queue.findIndex(s => s.id === currentId);
+            if (idx < 0) idx = command === 'next' ? -1 : queue.length;
+            const nextIdx = command === 'next'
+              ? (idx + 1) % queue.length
+              : (idx - 1 + queue.length) % queue.length;
+            playRef.current(queue[nextIdx]);
+          } else if (command === 'dismiss') {
+            // User swiped the notification → close the app (expected UX).
+            try {
+              const audio = audioRef.current;
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+            } catch {}
+            stopSilentLoop();
+            stopHeartbeat();
+            isPlayingRef.current = false;
+            try {
+              const { App } = await import('@capacitor/app');
+              await App.exitApp();
+            } catch {
+              window.close();
+            }
+          }
+        }).then((listener: { remove: () => void }) => {
+          // Track this listener too — append cleanup chain.
+          const prev = vehicleDisconnectRemove;
+          vehicleDisconnectRemove = () => { try { prev?.(); } catch {} listener.remove(); };
         });
       })
       .catch(() => {});
@@ -407,7 +469,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false }));
       stopSilentLoop();
       stopHeartbeat();
-      notifyNativePlaybackState(null, false);
+      pushNative(null, false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
       toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
     };
@@ -443,7 +505,9 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     const keepAlive = () => {
       if (document.visibilityState === 'visible') {
         setTimeout(() => {
-          const recentPause = Date.now() - pausedAtRef.current < 2000;
+          // v1.3.5: 8s window so a pause coming from the native notification or
+          // lock-screen isn't fought back by visibility-driven auto-resume.
+          const recentPause = Date.now() - pausedAtRef.current < 8000;
           if (isPlayingRef.current && !recentPause) {
             audio.play().catch(() => {});
             startSilentLoop();
@@ -489,7 +553,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
 
         const secureLogo = station.logo?.replace('http://', 'https://');
         updateMediaSession({ ...station, logo: secureLogo }, true);
-        notifyNativePlaybackState(station, true);
+        pushNative(station, true);
 
         onStationPlay?.(station);
         reportStationClick(station.id);
@@ -541,14 +605,14 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             isPlayingRef.current = true;
             setState(s => ({ ...s, isPlaying: true, isBuffering: false }));
-            notifyNativePlaybackState(station, true);
+            pushNative(station, true);
             startSilentLoop();
             startHeartbeat();
-            notifyNativePlaybackState(station, true);
+            pushNative(station, true);
           })
           .catch((e) => {
             console.error("[RadioSphere] Playback failed", e);
-            notifyNativePlaybackState(null, false);
+            pushNative(null, false);
             stopSilentLoop();
             stopHeartbeat();
             releaseWakeLock();
@@ -571,7 +635,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
           console.warn("[RadioSphere] Stream timeout — no canplay after 15s");
           audio.pause();
           audio.removeAttribute('src');
-          notifyNativePlaybackState(null, false);
+          pushNative(null, false);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
           setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
           toast({ title: t("player.timeout"), description: t("player.timeoutDesc"), variant: "destructive" });
@@ -599,6 +663,10 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     }
   }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia]);
 
+  // v1.3.5: Keep a stable ref so native event handlers can call play() without re-subscribing.
+  useEffect(() => { playRef.current = play; }, [play]);
+
+
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
     if (!state.currentStation) return;
@@ -607,12 +675,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       // When casting: only control Chromecast, don't touch local audio
       toggleCastPlayPause();
       if (state.isPlaying) {
-        notifyNativePlaybackState(state.currentStation, false);
+        pushNative(state.currentStation, false);
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
         setState(s => ({ ...s, isPlaying: false }));
         updateMediaSession(state.currentStation, false);
       } else {
-        notifyNativePlaybackState(state.currentStation, true);
+        pushNative(state.currentStation, true);
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
         setState(s => ({ ...s, isPlaying: true }));
         updateMediaSession(state.currentStation, true);
@@ -628,7 +696,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       stopHeartbeat();
       releaseWakeLock();
       retryCountRef.current = 0;
-      notifyNativePlaybackState(state.currentStation, false);
+      pushNative(state.currentStation, false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
       setState(s => ({ ...s, isPlaying: false }));
       updateMediaSession(state.currentStation, false);
@@ -656,7 +724,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
           startSilentLoop();
           startHeartbeat();
           requestWakeLock();
-          notifyNativePlaybackState(state.currentStation!, true);
+          pushNative(state.currentStation!, true);
           updateMediaSession(state.currentStation!, true);
         }).catch(() => {
           console.log("[RadioSphere] togglePlay: play() failed, performing hard reset");

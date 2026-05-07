@@ -36,6 +36,7 @@ export interface RadioAutoPluginInterface {
   }): Promise<void>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
+  addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
 }
 
 export const RadioAutoPlugin = registerPlugin<RadioAutoPluginInterface>('RadioAutoPlugin');

@@ -1,7 +1,8 @@
-import { createContext, useContext, ReactNode, useEffect, useMemo } from "react";
+import { createContext, useContext, ReactNode, useEffect, useMemo, useRef } from "react";
 import { useFavorites, useRecentStations } from "@/hooks/useFavorites";
 import { RadioStation } from "@/types/radio";
 import { syncFavoritesToNative, syncRecentsToNative } from "@/plugins/RadioAutoPlugin";
+import { registerNativeMediaQueueProvider } from "@/lib/nativeMediaQueue";
 
 interface FavoritesContextType {
   favorites: RadioStation[];
@@ -35,10 +36,18 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   // CRITIQUE: ne synchroniser au plugin natif Android Auto QUE les stations
   // explicitement marquées par l'utilisateur (isAndroidAuto === true).
+  const autoFavoritesRef = useRef<RadioStation[]>([]);
   useEffect(() => {
     const autoStations = favorites.filter(s => s.isAndroidAuto === true);
+    autoFavoritesRef.current = autoStations;
     syncFavoritesToNative(autoStations);
   }, [favorites]);
+
+  // v1.3.5: Expose the Android-Auto-flagged favorites as the queue used by the
+  // native notification's Next/Previous buttons (mirror mode).
+  useEffect(() => {
+    registerNativeMediaQueueProvider(() => autoFavoritesRef.current);
+  }, []);
 
   // Sync recents to native Android Auto SharedPreferences
   useEffect(() => {

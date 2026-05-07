@@ -397,6 +397,28 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             return START_NOT_STICKY;
         }
 
+        // v1.3.5: User swiped the notification away → notify JS to exit, then stop service.
+        if (ACTION_DISMISS.equals(action)) {
+            Log.d(TAG, "ACTION_DISMISS: notification swiped away, requesting app exit");
+            notifyJsCommand("dismiss");
+            try {
+                if (player != null) { player.pause(); player.stop(); }
+            } catch (Exception ignored) {}
+            abandonAudioFocus();
+            if (foregroundStarted) {
+                stopForeground(true);
+                foregroundStarted = false;
+            }
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        // Any ACTION_UPDATE coming from the JS layer marks us as in mirror mode
+        // (so MediaSession callbacks know to forward commands instead of touching ExoPlayer).
+        if (ACTION_UPDATE.equals(action)) {
+            mirrorMode = true;
+        }
+
         if (ACTION_UPDATE.equals(action)) {
             String name = intent.getStringExtra("station_name");
             String logo = intent.getStringExtra("station_logo");

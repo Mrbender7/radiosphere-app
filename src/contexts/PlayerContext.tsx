@@ -80,6 +80,8 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   const currentStationRef = useRef<RadioStation | null>(null);
   const streamDeadRef = useRef(false); // true when the stream died (error/stalled beyond recovery)
   const reloadStreamRef = useRef<() => void>(() => {});
+  const playRef = useRef<(s: RadioStation) => void>(() => {});
+  const lastNativePushRef = useRef<{ id: string; isPlaying: boolean; t: number } | null>(null);
   const [state, setState] = useState<PlayerState>({
     currentStation: null,
     isPlaying: false,

@@ -307,7 +307,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
         </div>
 
         {/* Controls: TBM + Play/Pause centered on the page */}
-        <div className="flex items-center justify-center gap-5 w-full">
+        <div className="flex items-center justify-center gap-14 w-full">
           <div className="relative">
             <button
               onClick={() => setShowTimeback(true)}

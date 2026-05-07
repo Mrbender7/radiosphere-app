@@ -613,6 +613,10 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     }
   }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia]);
 
+  // v1.3.5: Keep a stable ref so native event handlers can call play() without re-subscribing.
+  useEffect(() => { playRef.current = play; }, [play]);
+
+
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
     if (!state.currentStation) return;

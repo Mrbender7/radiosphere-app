@@ -96,6 +96,18 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     currentStationRef.current = state.currentStation;
   }, [state.currentStation]);
 
+  // v1.3.5: Throttle native push to avoid recreating the foreground notification
+  // on every state mutation (which previously cancelled user swipe-to-dismiss).
+  const pushNative = useCallback((station: RadioStation | null, isPlaying: boolean) => {
+    const id = station?.id ?? '';
+    const last = lastNativePushRef.current;
+    if (last && last.id === id && last.isPlaying === isPlaying && Date.now() - last.t < 800) {
+      return;
+    }
+    lastNativePushRef.current = { id, isPlaying, t: Date.now() };
+    notifyNativePlaybackState(station, isPlaying);
+  }, []);
+
 
   const requestWakeLock = useCallback(async () => {
     if ('wakeLock' in navigator) {

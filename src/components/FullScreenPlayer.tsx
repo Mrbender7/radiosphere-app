@@ -311,7 +311,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           <div className="relative">
             <button
               onClick={() => setShowTimeback(true)}
-              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
+              className={`w-20 h-20 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
                 bufferAvailable
                   ? "animate-tbm-glow"
                   : "animate-tbm-glow-idle"

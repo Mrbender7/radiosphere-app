@@ -2,6 +2,11 @@
 # v1.3.4 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 # Notes cumulees v1.3.4: Remplacement des icones couronnes Premium par le Shiba Royal (Settings + UserGuide).
 # Notes cumulees v1.3.4: Redesign de la modale de mise a jour (UpdateModal) avec Shiba OK et bouton theme.
+# Notes cumulees v1.3.4: FIX critique Android Auto -- le script copie desormais directement
+#   android-auto/RadioBrowserService.java et android-auto/RadioAutoPlugin.java (au lieu d'une
+#   copie embarquee obsolete). Resultat: menu Favoris/Recents/Decouvertes (plus de Top Stations),
+#   navigation Next/Prev au volant ancree sur les Favoris des le demarrage vehicule, et arret
+#   reel de la lecture sur le telephone a la deconnexion BT/USB (vehicleDisconnected -> JS).
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================

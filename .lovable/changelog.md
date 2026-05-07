@@ -5,6 +5,23 @@
 
 ---
 
+## v1.3.4 — Mai 2026 (mise à jour cumulative, non publiée)
+
+- **Notification dynamique (system shade / lock screen) — Audit complet et refonte** :
+  - **Mode miroir délégué au JS** : les callbacks `MediaSession` (play, pause, next, previous) ne pilotent plus ExoPlayer en parallèle mais envoient un événement `mediaCommand` au `PlayerContext`. L'élément `<audio>` du WebView reste l'unique source de vérité, éliminant les doublons audio et les états incohérents.
+  - **Navigation Next/Previous fiabilisée** : les boutons natifs naviguent désormais dans les favoris marqués pour Android Auto (même logique que sur Android Auto), via le registre `nativeMediaQueue`.
+  - **Swipe-to-exit** : la notification est désormais toujours dismissable (`setOngoing(false)`). Un `deleteIntent` (action `ACTION_DISMISS`) notifie le JS qui appelle `App.exitApp()` et arrête proprement les services.
+  - **Toggle Play/Pause fixé** : `MediaToggleReceiver` appelle directement `RadioAutoPlugin.getActiveInstance().notifyToggleFromNotification()` — le mécanisme `setToggleListener` jamais branché est supprimé.
+  - **Auto-restart après pause supprimé** : la fenêtre de garde `keepAlive` passe de 2s à 8s et vérifie `pausedAtRef` pour éviter de redémarrer la lecture après une pause via la notification système.
+  - **Throttle des mises à jour notification** : `pushNative` déduplique les appels à moins de 800ms et même état, empêchant la notification de réapparaître après un swipe utilisateur.
+
+---
+
+> Ce fichier documente l'historique des modifications du projet RadioSphere depuis sa création.
+> Mis à jour manuellement à chaque session de développement.
+
+---
+
 ## v1.3.3 — Mai 2026 (mise à jour cumulative, non publiée)
 
 - **Build In-App Review** : import Java corrigé (`com.google.android.gms.tasks.Task` au lieu de `com.google.android.play.core.tasks.Task`) — fix de l'échec de build AAB.

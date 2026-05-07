@@ -764,7 +764,6 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
 
         @Override
-        @Override
         public void onPlay() {
             // v1.3.5: In mirror mode (lecture pilotée par le WebView), on délègue au JS
             // au lieu de démarrer ExoPlayer en parallèle (sinon: 2 sources audio simultanées).

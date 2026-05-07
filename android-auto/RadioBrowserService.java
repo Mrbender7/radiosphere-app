@@ -572,6 +572,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "mediaCommand sent to JS: " + command);
     }
 
+    @Override
+    public void onDestroy() {
         activeInstance = null;
         // Unregister noisy receiver
         if (noisyReceiverRegistered && noisyReceiver != null) {

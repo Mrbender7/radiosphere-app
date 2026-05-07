@@ -1,7 +1,7 @@
 # 🌍 Radio Sphere
 > **The ultimate gateway to global radio waves.**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/Mrbender7/remix-of-radio-sphere)
+[![Version](https://img.shields.io/badge/version-1.3.4-blue.svg)](https://github.com/Mrbender7/remix-of-radio-sphere)
 [![Platform](https://img.shields.io/badge/platform-Android-green.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)]()
 

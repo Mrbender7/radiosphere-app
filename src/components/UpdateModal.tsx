@@ -4,7 +4,6 @@ import { Browser } from '@capacitor/browser';
 import shibaOk from '@/assets/shiba-ok.png';
 
 // VERSION ACTUELLE DE L'APP (À incrémenter manuellement ici avant chaque déploiement Play Store)
-// VERSION ACTUELLE DE L'APP (À incrémenter manuellement ici avant chaque déploiement Play Store)
 const CURRENT_APP_VERSION = "1.3.4";
 
 interface VersionInfo {

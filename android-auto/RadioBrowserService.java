@@ -1184,6 +1184,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             Log.d(TAG, "[seed] queue empty (no favorites, no current station)");
         }
     }
+
+    private void playStation(StationData station) {
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
         updatePlaybackQueueFor(station);

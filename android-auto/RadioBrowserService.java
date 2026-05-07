@@ -95,7 +95,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // Mirror mode constants (replaces MediaPlaybackService)
     public static final String ACTION_UPDATE = "com.fhm.radiosphere.ACTION_UPDATE_MEDIA";
     public static final String ACTION_STOP = "com.fhm.radiosphere.ACTION_STOP_MEDIA";
+    public static final String ACTION_DISMISS = "com.fhm.radiosphere.ACTION_DISMISS_NOTIFICATION";
     public static final String BROADCAST_TOGGLE = "com.fhm.radiosphere.TOGGLE_PLAYBACK";
+
+    // v1.3.5: True when playback is driven by the WebView/<audio> (mirror mode).
+    // In that case, MediaSession callbacks must NOT touch ExoPlayer — they forward
+    // commands to JS so the WebView audio is the single source of truth.
+    private boolean mirrorMode = false;
 
     // Mirror mode artwork cache
     private Bitmap cachedMirrorArtwork;

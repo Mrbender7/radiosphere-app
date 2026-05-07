@@ -762,7 +762,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
 
         @Override
+        @Override
         public void onPlay() {
+            // v1.3.5: In mirror mode (lecture pilotée par le WebView), on délègue au JS
+            // au lieu de démarrer ExoPlayer en parallèle (sinon: 2 sources audio simultanées).
+            if (mirrorMode) {
+                notifyJsCommand("play");
+                return;
+            }
             if (currentStation != null) {
                 startAsForeground(currentStation.name, true);
             }
@@ -774,6 +781,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPause() {
+            if (mirrorMode) {
+                notifyJsCommand("pause");
+                return;
+            }
             player.pause();
             updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
             if (currentStation != null) {
@@ -783,6 +794,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onStop() {
+            if (mirrorMode) {
+                notifyJsCommand("pause");
+                return;
+            }
             player.stop();
             abandonAudioFocus();
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
@@ -794,6 +809,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
+            if (mirrorMode) {
+                notifyJsCommand("next");
+                return;
+            }
             // v1.3.4: Defensive seed — if queue is empty/stale (e.g. mirror mode at vehicle
             // startup never went through playStation), align it to Favorites first.
             if (playbackQueue.isEmpty()) {
@@ -807,6 +826,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToPrevious() {
+            if (mirrorMode) {
+                notifyJsCommand("previous");
+                return;
+            }
             if (playbackQueue.isEmpty()) {
                 seedPlaybackQueueFromFavorites(currentStation);
             }

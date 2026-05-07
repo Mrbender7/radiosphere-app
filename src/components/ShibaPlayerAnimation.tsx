@@ -19,7 +19,7 @@ export function ShibaPlayerAnimation() {
   }, [isPlaying]);
 
   return (
-    <div className="w-full mx-auto flex items-center justify-center" style={{ maxWidth: 198 }}>
+    <div className="w-full mx-auto flex items-center justify-center" style={{ maxWidth: 99 }}>
       <video
         ref={videoRef}
         src={shibaVideo}

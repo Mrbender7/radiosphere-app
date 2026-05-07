@@ -6,27 +6,25 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * MediaToggleReceiver — Receives TOGGLE_PLAYBACK broadcast from MediaPlaybackService
- * notification buttons and forwards to any registered listener (WebView via Capacitor).
+ * MediaToggleReceiver — Receives TOGGLE_PLAYBACK broadcast from the unified
+ * MediaStyle notification (Pause/Play action) and forwards it to the JS layer
+ * via RadioAutoPlugin so the WebView's <audio> element is the one that toggles.
  *
- * This receiver is registered in AndroidManifest.xml.
+ * v1.3.5: Forward directly to RadioAutoPlugin (the previous setToggleListener
+ * mechanism was never wired and silently dropped every tap).
  */
 public class MediaToggleReceiver extends BroadcastReceiver {
 
     private static final String TAG = "MediaToggleReceiver";
 
-    // Static listener that PlayerContext can register via RadioAutoPlugin
-    private static Runnable toggleListener;
-
-    public static void setToggleListener(Runnable listener) {
-        toggleListener = listener;
-    }
-
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "TOGGLE_PLAYBACK broadcast received");
-        if (toggleListener != null) {
-            toggleListener.run();
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin != null) {
+            plugin.notifyToggleFromNotification();
+        } else {
+            Log.w(TAG, "No active RadioAutoPlugin instance — toggle dropped");
         }
     }
 }

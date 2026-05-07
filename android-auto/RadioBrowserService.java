@@ -284,6 +284,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         PendingIntent togglePendingIntent = PendingIntent.getBroadcast(this, 0,
             toggleIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+        // v1.3.5: deleteIntent fires when user swipes the notification away.
+        // We route to a service action so we can stop playback AND notify JS to exit.
+        Intent dismissIntent = new Intent(this, RadioBrowserService.class);
+        dismissIntent.setAction(ACTION_DISMISS);
+        PendingIntent dismissPendingIntent = PendingIntent.getService(this, 0,
+            dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         int toggleIcon = isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
         String toggleLabel = isPlaying ? "Pause" : "Play";
 
@@ -293,8 +300,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .setSubText("Live")
             .setSmallIcon(getApplicationInfo().icon)
             .setContentIntent(contentIntent)
+            .setDeleteIntent(dismissPendingIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(isPlaying)
+            // v1.3.5: Always dismissable. Foreground service stays alive on swipe;
+            // we react to the deleteIntent ourselves (stop service + close app).
+            .setOngoing(false)
             .setShowWhen(false)
             .addAction(toggleIcon, toggleLabel, togglePendingIntent)
             .setStyle(new MediaStyle()

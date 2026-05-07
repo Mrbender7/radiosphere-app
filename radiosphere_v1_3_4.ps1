@@ -1,7 +1,7 @@
 # radiosphere_v1_3_4.ps1
 # v1.3.4 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
-# Notes cumulees v1.3.4: ExoPlayer setHandleAudioBecomingNoisy + auto-reconnect / DefaultLoadControl assoupli.
-# Notes cumulees v1.3.4: Ajout Hindi (hi), Russe (ru), Portugais bresilien (pt-BR) - 12 langues UI au total.
+# Notes cumulees v1.3.4: Remplacement des icones couronnes Premium par le Shiba Royal (Settings + UserGuide).
+# Notes cumulees v1.3.4: Redesign de la modale de mise a jour (UpdateModal) avec Shiba OK et bouton theme.
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================

@@ -398,6 +398,54 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         }).then((listener: { remove: () => void }) => {
           vehicleDisconnectRemove = () => listener.remove();
         });
+
+        // v1.3.5: Unified media command listener — system shade / lock-screen / steering wheel.
+        // In mirror mode the native service forwards every transport-control here so the
+        // WebView <audio> stays the single source of truth (avoids dual playback).
+        RadioAutoPlugin.addListener('mediaCommand', async (data: any) => {
+          const command = data?.command as string;
+          console.log("[RadioSphere] mediaCommand from native:", command);
+          if (command === 'play') {
+            handlePlay();
+          } else if (command === 'pause') {
+            handlePause();
+          } else if (command === 'next' || command === 'previous') {
+            const { getNativeMediaQueue } = await import('@/lib/nativeMediaQueue');
+            const queue = getNativeMediaQueue();
+            if (!queue.length) {
+              console.warn("[RadioSphere] mediaCommand", command, "ignored: empty queue");
+              return;
+            }
+            const currentId = currentStationRef.current?.id;
+            let idx = queue.findIndex(s => s.id === currentId);
+            if (idx < 0) idx = command === 'next' ? -1 : queue.length;
+            const nextIdx = command === 'next'
+              ? (idx + 1) % queue.length
+              : (idx - 1 + queue.length) % queue.length;
+            playRef.current(queue[nextIdx]);
+          } else if (command === 'dismiss') {
+            // User swiped the notification → close the app (expected UX).
+            try {
+              const audio = audioRef.current;
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+            } catch {}
+            stopSilentLoop();
+            stopHeartbeat();
+            isPlayingRef.current = false;
+            try {
+              const { App } = await import('@capacitor/app');
+              await App.exitApp();
+            } catch {
+              window.close();
+            }
+          }
+        }).then((listener: { remove: () => void }) => {
+          // Track this listener too — append cleanup chain.
+          const prev = vehicleDisconnectRemove;
+          vehicleDisconnectRemove = () => { try { prev?.(); } catch {} listener.remove(); };
+        });
       })
       .catch(() => {});
 

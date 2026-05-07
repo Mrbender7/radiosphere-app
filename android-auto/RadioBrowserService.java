@@ -684,6 +684,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlayFromMediaId(String mediaId, Bundle extras) {
             if (mediaId == null) return;
             Log.d(TAG, "onPlayFromMediaId: " + mediaId);
+            // v1.3.5: Android Auto / Auto-like clients drive playback natively → leave mirror mode.
+            mirrorMode = false;
 
             // Strip "station:" prefix if present
             String stationId = mediaId.startsWith(STATION_PREFIX) ? mediaId.substring(STATION_PREFIX.length()) : mediaId;

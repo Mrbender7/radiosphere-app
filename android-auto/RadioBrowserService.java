@@ -554,8 +554,24 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "vehicleDisconnected event sent to JS");
     }
 
-    @Override
-    public void onDestroy() {
+    /**
+     * v1.3.5: Forward a media-control command issued from the system notification
+     * (lock screen / shade / steering wheel) to the JS layer so the WebView audio
+     * stays the single source of truth in mirror mode.
+     * Commands: "play" | "pause" | "next" | "previous" | "dismiss".
+     */
+    private void notifyJsCommand(String command) {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) {
+            Log.w(TAG, "notifyJsCommand(" + command + "): no active plugin instance");
+            return;
+        }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("command", command);
+        plugin.notifyListenersExternal("mediaCommand", data);
+        Log.d(TAG, "mediaCommand sent to JS: " + command);
+    }
+
         activeInstance = null;
         // Unregister noisy receiver
         if (noisyReceiverRegistered && noisyReceiver != null) {

@@ -2,6 +2,18 @@
 
 ---
 
+## v1.3.4 — Mai 2026 — *UI : Shiba Royal et modale de mise à jour redesignée*
+
+**Statut :** En préparation  
+**Package :** `com.fhm.radiosphere` — VersionCode **16**
+
+### Changements
+
+- 🎨 Remplacement des icônes couronnes Premium par le Shiba Royal dans la page Réglages et le Mode d'emploi
+- ✨ Redesign de la modale de mise à jour (UpdateModal) avec illustration Shiba OK et bouton aux couleurs du thème
+
+---
+
 ## v1.3.3 — Mai 2026 — *Correctif build In-App Review + Android Auto Next/Prev au démarrage*
 
 **Statut :** Prêt pour build AAB (non publié — itérations cumulées sur la même version)

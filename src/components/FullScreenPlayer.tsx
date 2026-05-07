@@ -311,7 +311,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           <div className="relative">
             <button
               onClick={() => setShowTimeback(true)}
-              className={`w-32 h-32 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
+              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
                 bufferAvailable
                   ? "animate-tbm-glow"
                   : "animate-tbm-glow-idle"
@@ -324,7 +324,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                   : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
               }}
             >
-              <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full" />
+              <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full scale-125" />
             </button>
           </div>
 

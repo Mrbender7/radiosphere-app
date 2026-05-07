@@ -5,7 +5,7 @@
 ## v1.3.4 — Mai 2026 — *UI : Shiba Royal et modale de mise à jour redesignée*
 
 **Statut :** En préparation  
-**Package :** `com.fhm.radiosphere` — VersionCode **16**
+**Package :** `com.fhm.radiosphere` — VersionCode **17**
 
 ### Changements
 

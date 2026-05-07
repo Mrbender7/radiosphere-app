@@ -505,7 +505,9 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     const keepAlive = () => {
       if (document.visibilityState === 'visible') {
         setTimeout(() => {
-          const recentPause = Date.now() - pausedAtRef.current < 2000;
+          // v1.3.5: 8s window so a pause coming from the native notification or
+          // lock-screen isn't fought back by visibility-driven auto-resume.
+          const recentPause = Date.now() - pausedAtRef.current < 8000;
           if (isPlayingRef.current && !recentPause) {
             audio.play().catch(() => {});
             startSilentLoop();

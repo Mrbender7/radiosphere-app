@@ -1,44 +1,24 @@
-# Add 3 new languages: Hindi, Russian, Portuguese (pt-BR)
+Je confirme le vrai problème : ce n’est pas “tout le code” qui foire. Le build échoue uniquement sur 3 fichiers XML d’icônes Android (`ic_launcher.xml`, `ic_launcher_round.xml`, `ic_launcher_background.xml`). L’erreur `<?xml ...?> à la ligne 16` veut dire qu’un XML complet a été concaténé une 2e fois dans le même fichier.
 
-## Goal
-Add full UI translations for **Hindi (hi)**, **Russian (ru)**, and **Brazilian Portuguese (pt-BR)** to RadioSphere.be — the 3 highest converting locales on the Play Store.
+Le coupable le plus probable est la “correction” ajoutée après coup dans `radiosphere_v1_4_0.ps1` : elle réécrit manuellement les icônes adaptatives avant/après `npx cap sync`. La version `1.3.4` ne faisait pas ça et buildait.
 
-## Files to modify
+Plan de correction :
 
-### 1. `src/i18n/translations.ts` (core)
-- Extend the `Language` union type:
-  ```ts
-  export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar" | "hi" | "ru" | "pt-BR";
-  ```
-- Add 3 entries to `LANGUAGE_OPTIONS` with proper flags:
-  - `{ value: "hi", flag: "🇮🇳", label: "हिन्दी" }`
-  - `{ value: "ru", flag: "🇷🇺", label: "Русский" }`
-  - `{ value: "pt-BR", flag: "🇧🇷", label: "Português (BR)" }`
-- Add 3 full translation blocks (`hi: {...}`, `ru: {...}`, `pt-BR: {...}`) covering **all ~280 keys** present in the existing `en` block, fully translated (no English fallback strings left in).
-- These languages are **LTR**, so no change to `RTL_LANGUAGES`.
+1. Revenir au flux sain de `radiosphere_v1_3_4.ps1`
+   - Supprimer du script `1.4.0` les fonctions et blocs ajoutés pour réécrire `ic_launcher*.xml`.
+   - Garder uniquement les changements voulus : `VersionCode = 18`, `VersionName = 1.4.0`, dossier `radiosphere-1.4.0 (version 18)`.
 
-### 2. `src/contexts/LanguageContext.tsx`
-- Extend `detectInitialLanguage()` localStorage validation to accept the 3 new codes.
-- Add browser-language detection branches:
-  - `nav.startsWith("hi")` → `"hi"`
-  - `nav.startsWith("ru")` → `"ru"`
-  - `nav === "pt-br"` or `nav.startsWith("pt")` → `"pt-BR"` (we only ship pt-BR, so all Portuguese variants map to it)
+2. Ajouter un garde-fou non destructif
+   - Ajouter une vérification après `npx cap sync` qui lit les XML d’icônes.
+   - Si un fichier contient plusieurs déclarations `<?xml`, le script stoppe avec un message clair au lieu de laisser Android Studio échouer 300 lignes plus tard.
+   - Cette vérification ne réécrit pas les fichiers, pour éviter de recréer le bug.
 
-### 3. `src/pages/WelcomePage.tsx`
-- Mirror the same detection branches in the local `detectInitialLang()` so first-launch users land on the right language before opening Settings.
+3. Nettoyer le script de build
+   - S’assurer que `radiosphere_v1_4_0.ps1` est quasiment identique au `1.3.4`, sauf version et correctifs In-App Review déjà présents.
+   - Ne pas toucher au reste du code applicatif.
 
-### 4. `src/i18n/languageNames.ts`
-- Add `hi`, `ru`, `pt-BR` columns to every entry in `LANGUAGE_NAMES` (Arabic, Chinese, Mandarin, English, French, German, Japanese, Portuguese, Spanish) so language chips on the "Nearby Popular" section render in the new UI languages too.
+4. Vérifier localement la cohérence du script
+   - Comparer les scripts pour confirmer que les différences restantes sont limitées.
+   - Vérifier que le script contient bien `versionCode 18` / `versionName 1.4.0`.
 
-## Out of scope (no changes)
-- Native Android resources — the app shell is React; Android Auto strings stay as-is (no user-visible text added there).
-- No version bump (per memory rule). Cumulate into the unpublished v1.3.3.
-- `radiosphere_v1_3_3.ps1` gets a one-line note appended in the changelog/notes section: *"Added Hindi, Russian and Brazilian Portuguese translations."*
-
-## Quality bar
-- Every key from the `en` reference block must exist in `hi`, `ru`, `pt-BR` — no missing keys (would silently fall back to the key string).
-- Translations done by a fluent native-style pass, keeping product/brand terms ("RadioSphere.be", "TimeBack Machine", "Premium", "Android Auto", "Chromecast") untranslated.
-- Placeholders like `{radioBrowser}`, `{email}`, `{count}` preserved verbatim.
-
-## Confirmation needed
-None — proceeding will add ~850 new translated strings across the 3 locales.
+Après approbation, je fais cette correction ciblée dans `radiosphere_v1_4_0.ps1`.

@@ -16,32 +16,23 @@ $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.4.0 (version 18)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-function Write-CleanXmlFile {
-    param(
-        [Parameter(Mandatory=$true)][string]$Path,
-        [Parameter(Mandatory=$true)][string]$Content
+function Assert-IconXmlSane {
+    # Garde-fou non destructif: detecte un eventuel <?xml duplique dans les XML d'icones.
+    $Files = @(
+        "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+        "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+        "android/app/src/main/res/drawable/ic_launcher_background.xml"
     )
-
-    $FullPath = if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { Join-Path (Get-Location).Path $Path }
-    $ParentDir = Split-Path -Parent $FullPath
-    if (!(Test-Path $ParentDir)) { New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null }
-    if (Test-Path $FullPath) { Remove-Item -Force $FullPath }
-
-    $CleanContent = $Content.TrimStart([char[]]@([char]0xFEFF, [char]0x200B, [char]0x000D, [char]0x000A, [char]0x0020, [char]0x0009))
-    [System.IO.File]::WriteAllText($FullPath, $CleanContent, $UTF8NoBOM)
-}
-
-function Assert-ValidXmlFile {
-    param([Parameter(Mandatory=$true)][string]$Path)
-
-    $FullPath = if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { Join-Path (Get-Location).Path $Path }
-    $Text = [System.IO.File]::ReadAllText($FullPath)
-    $XmlDeclarationCount = ([regex]::Matches($Text, '<\?xml')).Count
-
-    if (!$Text.StartsWith('<?xml')) { throw "XML invalide: $Path ne commence pas par <?xml" }
-    if ($XmlDeclarationCount -ne 1) { throw "XML invalide: $Path contient $XmlDeclarationCount declarations <?xml" }
-
-    try { $null = [xml]$Text } catch { throw "XML invalide: $Path -- $($_.Exception.Message)" }
+    foreach ($f in $Files) {
+        if (Test-Path $f) {
+            $Text = [System.IO.File]::ReadAllText((Resolve-Path $f))
+            $Count = ([regex]::Matches($Text, '<\?xml')).Count
+            if ($Count -gt 1) {
+                throw "XML d'icone corrompu ($Count declarations <?xml): $f -- supprimer le fichier et relancer."
+            }
+        }
+    }
+    Write-Host "    Icones XML OK (pas de declaration <?xml dupliquee)" -ForegroundColor DarkGray
 }
 
 Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
@@ -120,47 +111,6 @@ npm install @capacitor/core @capacitor/cli @capawesome-team/capacitor-android-fo
 npm run build
 npm install @capacitor/android
 npx cap add android
-
-# ===================================================================
-# 2b. Sanitize adaptive icon XML (fix ParseError corrompus)
-# ===================================================================
-Write-Host ">>> Reecriture propre des XML d'icones adaptatives..." -ForegroundColor Yellow
-
-$AnyDpiDir = "android/app/src/main/res/mipmap-anydpi-v26"
-if (!(Test-Path $AnyDpiDir)) { New-Item -ItemType Directory -Path $AnyDpiDir -Force | Out-Null }
-
-$IcLauncherXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-</adaptive-icon>
-'@
-Write-CleanXmlFile "$AnyDpiDir/ic_launcher.xml" $IcLauncherXml
-Write-CleanXmlFile "$AnyDpiDir/ic_launcher_round.xml" $IcLauncherXml
-
-$DrawableDir = "android/app/src/main/res/drawable"
-if (!(Test-Path $DrawableDir)) { New-Item -ItemType Directory -Path $DrawableDir -Force | Out-Null }
-
-$IcLauncherBgXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#0F0F1A"
-        android:pathData="M0,0h108v108h-108z" />
-</vector>
-'@
-Write-CleanXmlFile "$DrawableDir/ic_launcher_background.xml" $IcLauncherBgXml
-
-Assert-ValidXmlFile "$AnyDpiDir/ic_launcher.xml"
-Assert-ValidXmlFile "$AnyDpiDir/ic_launcher_round.xml"
-Assert-ValidXmlFile "$DrawableDir/ic_launcher_background.xml"
-
-Write-Host "    ic_launcher.xml / ic_launcher_round.xml / ic_launcher_background.xml reecrits" -ForegroundColor Green
 
 # ===================================================================
 # 3. Generation des icones de notification
@@ -939,19 +889,8 @@ if ($MainAct) {
 # ===================================================================
 npx cap sync
 
-Write-Host ">>> Nettoyage final des XML d'icones apres sync Capacitor..." -ForegroundColor Yellow
-Write-CleanXmlFile "$AnyDpiDir/ic_launcher.xml" $IcLauncherXml
-Write-CleanXmlFile "$AnyDpiDir/ic_launcher_round.xml" $IcLauncherXml
-Write-CleanXmlFile "$DrawableDir/ic_launcher_background.xml" $IcLauncherBgXml
-
-Assert-ValidXmlFile "$AnyDpiDir/ic_launcher.xml"
-Assert-ValidXmlFile "$AnyDpiDir/ic_launcher_round.xml"
-Assert-ValidXmlFile "$DrawableDir/ic_launcher_background.xml"
-
-$BuildDirsToClean = @("android/app/build", "android/build")
-foreach ($BuildDir in $BuildDirsToClean) {
-    if (Test-Path $BuildDir) { Remove-Item -Recurse -Force $BuildDir }
-}
+# Garde-fou: detecter un XML d'icone corrompu avant de lancer Android Studio
+Assert-IconXmlSane
 
 Write-Host ""
 Write-Host ">>> Ouverture d'Android Studio..." -ForegroundColor Cyan

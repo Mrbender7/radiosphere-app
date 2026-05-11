@@ -19,7 +19,6 @@ const InAppReviewPlugin = registerPlugin<InAppReviewPluginInterface>("InAppRevie
 
 const PACKAGE_ID = "com.fhm.radiosphere";
 const PLAY_STORE_WEB = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const PLAY_STORE_WEB = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
 
 /**
  * Open the Play Store page using a native Android Intent first.

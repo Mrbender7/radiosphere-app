@@ -109,8 +109,6 @@ if (Test-Path $BgValuesFile) {
         Write-Host "          Entree ajoutee dans colors.xml" -ForegroundColor DarkGray
     }
 
-    [System.IO.File]::WriteAllText((Resolve-Path $ColorsFile -ErrorAction SilentlyContinue) ?? $ColorsFile, $ColorsContent, $UTF8NoBOM)
-    # PS5 ne supporte pas l'operateur ?? donc on refait proprement :
     if (Test-Path $ColorsFile) {
         [System.IO.File]::WriteAllText((Resolve-Path $ColorsFile).Path, $ColorsContent, $UTF8NoBOM)
     } else {

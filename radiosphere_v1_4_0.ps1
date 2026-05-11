@@ -7,17 +7,173 @@
 #   copie embarquee obsolete). Resultat: menu Favoris/Recents/Decouvertes (plus de Top Stations),
 #   navigation Next/Prev au volant ancree sur les Favoris des le demarrage vehicule, et arret
 #   reel de la lecture sur le telephone a la deconnexion BT/USB (vehicleDisconnected -> JS).
+#
+# USAGE :
+#   .\radiosphere_v1_4_0.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
+#   .\radiosphere_v1_4_0.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
+#                                                values/ic_launcher_background.xml + drawable/
+#                                                + retire les <?xml ?> en doublon. Ne re-clone PAS.
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
+param(
+    [switch]$RepairIcons
+)
+
 $VersionCode = 18
 $VersionName = "1.4.0"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.4.0 (version 18)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-# Note : Les icones d'application (ic_launcher*) sont generees manuellement
-# via Android Studio > Image Asset Studio. Ce script ne touche PAS a ces fichiers.
+# ===================================================================
+# Fonction reutilisable : reparation des icones apres Image Asset Studio
+# ===================================================================
+function Invoke-RepairLauncherIcons {
+    param([string]$Folder)
+
+    Write-Host ""
+    Write-Host "============================================================" -ForegroundColor Cyan
+    Write-Host ">>> Repair Launcher Icons" -ForegroundColor Cyan
+    Write-Host "    Etape 1 : collision values/drawable" -ForegroundColor Cyan
+    Write-Host "    Etape 2 : declarations <?xml ?> en doublon" -ForegroundColor Cyan
+    Write-Host "============================================================" -ForegroundColor Cyan
+
+    if (!(Test-Path $Folder)) {
+        Write-Host "ERREUR: Dossier projet introuvable : $Folder" -ForegroundColor Red
+        return
+    }
+
+    $ResValues   = Join-Path $Folder "android/app/src/main/res/values"
+    $ResDrawable = Join-Path $Folder "android/app/src/main/res/drawable"
+    $ResMipmap26 = Join-Path $Folder "android/app/src/main/res/mipmap-anydpi-v26"
+
+    # --- Etape 1 : fusion values/ic_launcher_background.xml -> values/colors.xml ---
+    Write-Host ""
+    Write-Host "--- Etape 1 : collision values/drawable ---" -ForegroundColor Cyan
+    $Step1Merged = 0
+    $Step1Clean  = 0
+
+    $BgValuesFile = Join-Path $ResValues "ic_launcher_background.xml"
+    $ColorsFile   = Join-Path $ResValues "colors.xml"
+
+    if (Test-Path $BgValuesFile) {
+        Write-Host "  [DETECTE] values/ic_launcher_background.xml (collision avec drawable/)" -ForegroundColor Yellow
+
+        $BgContent = [System.IO.File]::ReadAllText((Resolve-Path $BgValuesFile))
+        $ColorMatch = [regex]::Match($BgContent, '<color\s+name\s*=\s*"ic_launcher_background"\s*>\s*([^<]+?)\s*</color>')
+        if (-not $ColorMatch.Success) {
+            Write-Host "  [WARN]    Pas de <color name='ic_launcher_background'>, valeur par defaut #FFFFFF utilisee." -ForegroundColor Yellow
+            $ColorValue = "#FFFFFF"
+        } else {
+            $ColorValue = $ColorMatch.Groups[1].Value.Trim()
+            Write-Host "          Couleur extraite : $ColorValue" -ForegroundColor DarkGray
+        }
+
+        if (Test-Path $ColorsFile) {
+            $ColorsContent = [System.IO.File]::ReadAllText((Resolve-Path $ColorsFile))
+        } else {
+            Write-Host "          colors.xml absent, creation." -ForegroundColor DarkGray
+            $ColorsContent = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`r`n<resources>`r`n</resources>`r`n"
+        }
+
+        $NewLine = "    <color name=`"ic_launcher_background`">$ColorValue</color>"
+        $ExistingPattern = '(?m)^\s*<color\s+name\s*=\s*"ic_launcher_background"\s*>[^<]*</color>\s*\r?\n?'
+
+        if ([regex]::IsMatch($ColorsContent, $ExistingPattern)) {
+            $ColorsContent = [regex]::Replace($ColorsContent, $ExistingPattern, "$NewLine`r`n")
+            Write-Host "          Entree existante mise a jour dans colors.xml" -ForegroundColor DarkGray
+        } else {
+            if ($ColorsContent -match '</resources>') {
+                $ColorsContent = $ColorsContent -replace '</resources>', "$NewLine`r`n</resources>"
+            } else {
+                $ColorsContent = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`r`n<resources>`r`n$NewLine`r`n</resources>`r`n"
+            }
+            Write-Host "          Entree ajoutee dans colors.xml" -ForegroundColor DarkGray
+        }
+
+        if (Test-Path $ColorsFile) {
+            [System.IO.File]::WriteAllText((Resolve-Path $ColorsFile).Path, $ColorsContent, $UTF8NoBOM)
+        } else {
+            [System.IO.File]::WriteAllText($ColorsFile, $ColorsContent, $UTF8NoBOM)
+        }
+
+        Remove-Item -LiteralPath $BgValuesFile -Force
+        Write-Host "  [MERGE]   Fusionne dans colors.xml et values/ic_launcher_background.xml supprime." -ForegroundColor Green
+        $Step1Merged++
+    } else {
+        Write-Host "  [OK]      Pas de fichier values/ic_launcher_background.xml (rien a fusionner)." -ForegroundColor Green
+        $Step1Clean++
+    }
+
+    # --- Etape 2 : retrait des <?xml ?> en doublon ---
+    Write-Host ""
+    Write-Host "--- Etape 2 : declarations <?xml ?> en doublon ---" -ForegroundColor Cyan
+    $Files = @(
+        (Join-Path $ResMipmap26 "ic_launcher.xml"),
+        (Join-Path $ResMipmap26 "ic_launcher_round.xml"),
+        (Join-Path $ResDrawable "ic_launcher_background.xml")
+    )
+    $Step2Repaired = 0; $Step2Clean = 0; $Step2Missing = 0
+
+    foreach ($File in $Files) {
+        $ShortName = Split-Path $File -Leaf
+        if (!(Test-Path $File)) {
+            Write-Host "  [SKIP]    $ShortName (introuvable)" -ForegroundColor DarkGray
+            $Step2Missing++; continue
+        }
+        $Content = [System.IO.File]::ReadAllText((Resolve-Path $File))
+        $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
+        if ($XmlDecls.Count -le 1) {
+            Write-Host "  [OK]      $ShortName (1 seule declaration <?xml)" -ForegroundColor Green
+            $Step2Clean++; continue
+        }
+        Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declarations <?xml detectees)" -ForegroundColor Yellow
+        for ($i = $XmlDecls.Count - 1; $i -ge 1; $i--) {
+            $m = $XmlDecls[$i]
+            $Content = $Content.Remove($m.Index, $m.Length)
+        }
+        $FirstDecl = [regex]::Match($Content, '<\?xml[^?]*\?>')
+        if ($FirstDecl.Success -and $FirstDecl.Index -gt 0) {
+            $DeclText = $FirstDecl.Value
+            $Content = $Content.Remove($FirstDecl.Index, $FirstDecl.Length)
+            $Content = $DeclText + "`r`n" + $Content.TrimStart()
+        }
+        $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
+        [System.IO.File]::WriteAllText((Resolve-Path $File).Path, $Content, $UTF8NoBOM)
+        Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
+        $Step2Repaired++
+    }
+
+    Write-Host ""
+    Write-Host "============================================================" -ForegroundColor Cyan
+    Write-Host ">>> Bilan reparation icones :" -ForegroundColor Cyan
+    Write-Host "    Etape 1 (collision values/drawable) : $Step1Merged fusionne(s), $Step1Clean deja propre(s)" -ForegroundColor Cyan
+    Write-Host "    Etape 2 (declarations <?xml doublons) : $Step2Repaired repare(s), $Step2Clean deja propre(s), $Step2Missing manquant(s)" -ForegroundColor Cyan
+    Write-Host "============================================================" -ForegroundColor Cyan
+    if (($Step1Merged + $Step2Repaired) -gt 0) {
+        Write-Host ""
+        Write-Host "  Dans Android Studio : File > Sync Project, puis Build > Clean Project, puis Build > Generate Signed Bundle." -ForegroundColor Green
+    } else {
+        Write-Host ""
+        Write-Host "  Rien a reparer, tout est deja propre." -ForegroundColor Green
+    }
+    Write-Host ""
+}
+
+# ===================================================================
+# Mode REPARATION : si -RepairIcons, on ne re-clone PAS, on repare et on sort.
+# ===================================================================
+if ($RepairIcons) {
+    Write-Host ">>> Mode REPARATION ICONES (post Image Asset Studio)" -ForegroundColor Cyan
+    Invoke-RepairLauncherIcons -Folder $ProjectFolder
+    exit 0
+}
+
+# Note : Apres Image Asset Studio dans AS, relance ce script avec :
+#   .\radiosphere_v1_4_0.ps1 -RepairIcons
+# pour fusionner values/ic_launcher_background.xml dans colors.xml et nettoyer
+# les declarations XML en doublon avant le build Gradle.
 
 Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 

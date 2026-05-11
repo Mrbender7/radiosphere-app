@@ -38,11 +38,57 @@ $ConfigJSON = @"
 [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "capacitor.config.json"), $ConfigJSON, $UTF8NoBOM)
 
 # ===================================================================
-# 2. Installation et Build
+# 2. Patch TS In-App Review + Installation et Build
 # ===================================================================
+Write-Host ">>> Patch TS In-App Review (fallback Play Store natif garanti)..." -ForegroundColor Yellow
+$InAppReviewTs = @'
+import { registerPlugin, Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
+
+export interface InAppReviewPluginInterface {
+  requestReview(): Promise<{ shown: boolean; error?: string }>;
+  openStoreListing(): Promise<{ opened: boolean; url: string }>;
+}
+
+const InAppReviewPlugin = registerPlugin<InAppReviewPluginInterface>("InAppReviewPlugin");
+
+const PACKAGE_ID = "com.fhm.radiosphere";
+const PLAY_STORE_WEB = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
+
+export async function openPlayStoreRating(): Promise<void> {
+  if (Capacitor.getPlatform() === "android") {
+    try {
+      await InAppReviewPlugin.openStoreListing();
+      return;
+    } catch (err) {
+      console.warn("[InAppReview] Native Play Store intent failed:", err);
+    }
+
+    try {
+      await Browser.open({ url: PLAY_STORE_WEB });
+      return;
+    } catch (err) {
+      console.warn("[InAppReview] Browser.open failed:", err);
+    }
+  }
+  try {
+    window.open(PLAY_STORE_WEB, "_blank", "noopener,noreferrer");
+  } catch {
+    window.location.href = PLAY_STORE_WEB;
+  }
+}
+
+export async function triggerInAppReview(): Promise<void> {
+  await openPlayStoreRating();
+}
+
+export default InAppReviewPlugin;
+'@
+[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "src/plugins/InAppReviewPlugin.ts"), $InAppReviewTs, $UTF8NoBOM)
+
 Write-Host ">>> Installation des dependances et build..." -ForegroundColor Yellow
 npm install --legacy-peer-deps
-npm install @capacitor/core @capacitor/cli @capawesome-team/capacitor-android-foreground-service @capacitor/app @capacitor/local-notifications @capacitor/filesystem @capacitor/share
+npm install @capacitor/core @capacitor/cli @capawesome-team/capacitor-android-foreground-service @capacitor/app @capacitor/browser @capacitor/local-notifications @capacitor/filesystem @capacitor/share
 npm run build
 npm install @capacitor/android
 npx cap add android
@@ -682,6 +728,10 @@ Write-Host ">>> Generation InAppReviewPlugin.java..." -ForegroundColor Yellow
 $InAppReviewJava = @'
 package __PACKAGE__;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -695,6 +745,44 @@ import com.google.android.gms.tasks.Task;
 
 @CapacitorPlugin(name = "InAppReviewPlugin")
 public class InAppReviewPlugin extends Plugin {
+
+    @PluginMethod
+    public void openStoreListing(final PluginCall call) {
+        try {
+            final String packageName = getContext().getPackageName();
+            getActivity().runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName));
+                    intent.setPackage("com.android.vending");
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getActivity().startActivity(intent);
+
+                    JSObject ret = new JSObject();
+                    ret.put("opened", true);
+                    ret.put("url", "market://details?id=" + packageName);
+                    call.resolve(ret);
+                } catch (ActivityNotFoundException marketMissing) {
+                    try {
+                        String webUrl = "https://play.google.com/store/apps/details?id=" + packageName;
+                        Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl));
+                        webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getActivity().startActivity(webIntent);
+
+                        JSObject ret = new JSObject();
+                        ret.put("opened", true);
+                        ret.put("url", webUrl);
+                        call.resolve(ret);
+                    } catch (Exception webError) {
+                        call.reject("Unable to open Play Store: " + webError.getMessage(), webError);
+                    }
+                } catch (Exception e) {
+                    call.reject("Unable to open Play Store: " + e.getMessage(), e);
+                }
+            });
+        } catch (Exception e) {
+            call.reject("Unable to open Play Store: " + e.getMessage(), e);
+        }
+    }
 
     @PluginMethod
     public void requestReview(final PluginCall call) {
@@ -788,6 +876,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.3.3 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.3.4 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

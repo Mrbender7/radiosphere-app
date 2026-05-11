@@ -10,25 +10,30 @@ export interface InAppReviewPluginInterface {
    * The Promise resolves once the flow finishes (or is silently skipped),
    * so the caller cannot reliably tell whether the user actually saw anything.
    */
-  requestReview(): Promise<{ shown: boolean }>;
+  requestReview(): Promise<{ shown: boolean; error?: string }>;
+  /** Open the Google Play Store listing with a native Android Intent. */
+  openStoreListing(): Promise<{ opened: boolean; url: string }>;
 }
 
 const InAppReviewPlugin = registerPlugin<InAppReviewPluginInterface>("InAppReviewPlugin");
 
 const PACKAGE_ID = "com.fhm.radiosphere";
 const PLAY_STORE_WEB = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const PLAY_STORE_MARKET = `market://details?id=${PACKAGE_ID}`;
 
 /**
- * Open the Play Store page using the most reliable method for the platform.
- * - Native Android: try market:// via window.open (handled by Android intents),
- *   then fall back to opening the https URL via @capacitor/browser (Custom Tab).
- * - Web/desktop: open in a new tab.
+ * Open the Play Store page using a native Android Intent first.
+ * This avoids Capacitor Browser trying to display market:// itself, which causes
+ * the error window seen in the APK.
  */
-async function openPlayStoreFallback(): Promise<void> {
+export async function openPlayStoreRating(): Promise<void> {
   if (Capacitor.getPlatform() === "android") {
-    // Use Capacitor Browser plugin → opens a Chrome Custom Tab that
-    // Android will route to the Play Store app automatically.
+    try {
+      await InAppReviewPlugin.openStoreListing();
+      return;
+    } catch (err) {
+      console.warn("[InAppReview] Native Play Store intent failed:", err);
+    }
+
     try {
       await Browser.open({ url: PLAY_STORE_WEB });
       return;
@@ -52,26 +57,10 @@ async function openPlayStoreFallback(): Promise<void> {
  * (which usually means nothing was actually shown).
  */
 export async function triggerInAppReview(): Promise<void> {
-  if (Capacitor.getPlatform() !== "android") {
-    await openPlayStoreFallback();
-    return;
-  }
-
-  const start = Date.now();
-  try {
-    await InAppReviewPlugin.requestReview();
-    const elapsed = Date.now() - start;
-    // If the native flow returned in < 800ms, Google almost certainly did
-    // not display the rating sheet (quota or sideloaded build). Fall back
-    // to the Play Store so the user can still rate the app.
-    if (elapsed < 800) {
-      console.info(`[InAppReview] Flow finished in ${elapsed}ms (likely silent), opening Play Store.`);
-      await openPlayStoreFallback();
-    }
-  } catch (err) {
-    console.warn("[InAppReview] Native flow unavailable, falling back to Play Store:", err);
-    await openPlayStoreFallback();
-  }
+  // Manual "rate the app" buttons must always produce a visible result.
+  // Google's in-app review sheet can be throttled and resolve silently even
+  // from an internal-testing install, so use the Play Store listing directly.
+  await openPlayStoreRating();
 }
 
 export default InAppReviewPlugin;

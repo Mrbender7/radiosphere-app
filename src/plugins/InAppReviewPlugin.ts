@@ -10,7 +10,7 @@ export interface InAppReviewPluginInterface {
    * The Promise resolves once the flow finishes (or is silently skipped),
    * so the caller cannot reliably tell whether the user actually saw anything.
    */
-  requestReview(): Promise<{ launched: boolean; error?: string }>;
+  requestReview(): Promise<{ shown: boolean; error?: string }>;
   /** Open the Google Play Store listing with a native Android Intent. */
   openStoreListing(): Promise<{ opened: boolean; url: string }>;
 }

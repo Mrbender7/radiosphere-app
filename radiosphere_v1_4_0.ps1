@@ -1,5 +1,5 @@
-# radiosphere_v1_3_4.ps1
-# v1.3.4 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
+# radiosphere_v1_4_0.ps1
+# v1.4.0 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 # Notes cumulees v1.3.4: Remplacement des icones couronnes Premium par le Shiba Royal (Settings + UserGuide).
 # Notes cumulees v1.3.4: Redesign de la modale de mise a jour (UpdateModal) avec Shiba OK et bouton theme.
 # Notes cumulees v1.3.4: FIX critique Android Auto -- le script copie desormais directement
@@ -10,13 +10,13 @@
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-$VersionCode = 17
-$VersionName = "1.3.4"
+$VersionCode = 18
+$VersionName = "1.4.0"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.3.4 (version 17)"
+$ProjectFolder = "radiosphere-1.4.0 (version 18)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-Write-Host ">>> Lancement du Build v1.3.4 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -876,6 +876,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.3.4 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.4.0 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

@@ -94,6 +94,43 @@ npm install @capacitor/android
 npx cap add android
 
 # ===================================================================
+# 2b. Sanitize adaptive icon XML (fix ParseError corrompus)
+# ===================================================================
+Write-Host ">>> Reecriture propre des XML d'icones adaptatives..." -ForegroundColor Yellow
+
+$AnyDpiDir = "android/app/src/main/res/mipmap-anydpi-v26"
+if (!(Test-Path $AnyDpiDir)) { New-Item -ItemType Directory -Path $AnyDpiDir -Force | Out-Null }
+
+$IcLauncherXml = @'
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+'@
+[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$AnyDpiDir/ic_launcher.xml"), $IcLauncherXml, $UTF8NoBOM)
+[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$AnyDpiDir/ic_launcher_round.xml"), $IcLauncherXml, $UTF8NoBOM)
+
+$DrawableDir = "android/app/src/main/res/drawable"
+if (!(Test-Path $DrawableDir)) { New-Item -ItemType Directory -Path $DrawableDir -Force | Out-Null }
+
+$IcLauncherBgXml = @'
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#0F0F1A"
+        android:pathData="M0,0h108v108h-108z" />
+</vector>
+'@
+[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$DrawableDir/ic_launcher_background.xml"), $IcLauncherBgXml, $UTF8NoBOM)
+
+Write-Host "    ic_launcher.xml / ic_launcher_round.xml / ic_launcher_background.xml reecrits" -ForegroundColor Green
+
+# ===================================================================
 # 3. Generation des icones de notification
 # ===================================================================
 Write-Host ">>> Generation des icones de notification (fallback)..." -ForegroundColor Yellow

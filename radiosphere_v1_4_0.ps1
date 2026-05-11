@@ -16,59 +16,8 @@ $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.4.0 (version 18)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
-function Reset-IconXmlFiles {
-    # Reset force des XML d'icones adaptatives Android (supprime + reecrit proprement).
-    # Empeche toute corruption residuelle (declarations <?xml dupliquees) qui ferait
-    # echouer ':app:mergeReleaseResources' avec une ParseError ligne 16.
-    $LauncherXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-</adaptive-icon>
-'@
-    $BackgroundXml = @'
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z"/>
-</vector>
-'@
-    $Targets = @(
-        @{ Path = "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml"; Content = $LauncherXml },
-        @{ Path = "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml"; Content = $LauncherXml },
-        @{ Path = "android/app/src/main/res/drawable/ic_launcher_background.xml"; Content = $BackgroundXml }
-    )
-    foreach ($t in $Targets) {
-        $Dir = Split-Path $t.Path -Parent
-        if (!(Test-Path $Dir)) { New-Item -ItemType Directory -Path $Dir -Force | Out-Null }
-        if (Test-Path $t.Path) { Remove-Item -Force $t.Path }
-        [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $t.Path), $t.Content, $UTF8NoBOM)
-        Write-Host "    Reset OK: $($t.Path)" -ForegroundColor DarkGray
-    }
-}
-
-function Assert-IconXmlSane {
-    # Garde-fou: verifie qu'aucun XML d'icone ne contient plusieurs declarations <?xml.
-    $Files = @(
-        "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-        "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-        "android/app/src/main/res/drawable/ic_launcher_background.xml"
-    )
-    foreach ($f in $Files) {
-        if (Test-Path $f) {
-            $Text = [System.IO.File]::ReadAllText((Resolve-Path $f))
-            $Count = ([regex]::Matches($Text, '<\?xml')).Count
-            if ($Count -gt 1) {
-                throw "XML d'icone corrompu ($Count declarations <?xml): $f"
-            }
-        }
-    }
-    Write-Host "    Icones XML OK (1 seule declaration <?xml chacune)" -ForegroundColor Green
-}
+# Note : Les icones d'application (ic_launcher*) sont generees manuellement
+# via Android Studio > Image Asset Studio. Ce script ne touche PAS a ces fichiers.
 
 Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 

@@ -924,7 +924,9 @@ if ($MainAct) {
 # ===================================================================
 npx cap sync
 
-# Garde-fou: detecter un XML d'icone corrompu avant de lancer Android Studio
+# Reset force des XML d'icones (anti-corruption ParseError ligne 16) + verification
+Write-Host ">>> Reset des XML d'icones adaptatives..." -ForegroundColor Yellow
+Reset-IconXmlFiles
 Assert-IconXmlSane
 
 Write-Host ""

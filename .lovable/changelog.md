@@ -5,6 +5,12 @@
 
 ---
 
+## v1.4.0 — Mai 2026 (incrément de version pour upload Google Play)
+
+- 🔄 Incrément de versionCode 18 et versionName 1.4.0 pour nouvel upload AAB/APK sur Google Play Console.
+
+---
+
 ## v1.3.4 — Mai 2026 (mise à jour cumulative, non publiée)
 
 - **Notification dynamique (system shade / lock screen) — Audit complet et refonte** :

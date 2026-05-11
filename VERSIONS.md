@@ -2,9 +2,21 @@
 
 ---
 
+## v1.4.0 — Mai 2026 — *Version incrémentée pour déploiement Google Play*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **18**
+
+### Changements
+
+- 🔄 Incrément de version obligatoire pour nouvel upload sur Google Play Console (versionCode 18).
+- 📝 Reprise cumulative de tous les correctifs et améliorations de la série v1.3.x.
+
+---
+
 ## v1.3.4 — Mai 2026 — *UI : Shiba Royal et modale de mise à jour redesignée*
 
-**Statut :** En préparation  
+**Statut :** En préparation
 **Package :** `com.fhm.radiosphere` — VersionCode **17**
 
 ### Changements
@@ -51,8 +63,8 @@
 
 ## v1.1.3 — 10 mars 2026 — *Correctifs écran de verrouillage, double-clic pause, redémarrage auto, service zombie*
 
-**Statut :** En préparation  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Corrections
@@ -102,14 +114,14 @@
 
 ## v1.1.3 — 9 mars 2026 — *Fix double-clic pause, redémarrage auto, boutons navigation*
 
-**Statut :** En préparation  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Corrections
 
 #### Double-clic nécessaire pour mettre en pause (écran de verrouillage / dynamic content)
-- 🐛 Le bouton pause nécessitait 2 appuis depuis l'écran de verrouillage ou le dynamic content Android
+- 🐛 Le bouton pause nécessitait 2 appuis lors de la bascule entre contenu dynamique et l'app
 - 🔧 Cause : `keepAlive` (visibilitychange) et les handlers `stalled`/`ended` relançaient la lecture avant que la pause ne soit prise en compte
 - ✅ Fix : ajout d'un `pausedAtRef` (timestamp) enregistré à chaque pause intentionnelle ; `keepAlive`, `handleStalled` et `handleEnded` ignorent les relances si une pause a eu lieu dans les 2-3 dernières secondes
 
@@ -130,8 +142,8 @@
 
 ## v1.1.2 — 9 mars 2026 — *Correctif écran de verrouillage + nettoyage artwork*
 
-**Statut :** En préparation  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Corrections
@@ -168,8 +180,8 @@
 
 ## v1.1.1 — 7 mars 2026 — *Fix pause & auto-restart*
 
-**Statut :** En préparation  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Corrections
@@ -191,8 +203,8 @@
 
 ## v1.1.0 — 7 mars 2026 — *Google Play Billing + Fin période de test*
 
-**Statut :** En préparation  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Changements
@@ -236,8 +248,8 @@
 
 ## v1.0.0 — 7 mars 2026 — *Première release Google Play*
 
-**Statut :** En cours d'examen sur Google Play  
-**Package :** `com.fhm.radiosphere`  
+**Statut :** En cours d'examen sur Google Play
+**Package :** `com.fhm.radiosphere`
 **Plateforme :** Android (Capacitor)
 
 ### Résumé

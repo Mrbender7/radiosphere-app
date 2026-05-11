@@ -1,5 +1,9 @@
 package com.fhm.radiosphere;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -32,6 +36,44 @@ import com.google.android.gms.tasks.Task;
  */
 @CapacitorPlugin(name = "InAppReviewPlugin")
 public class InAppReviewPlugin extends Plugin {
+
+    @PluginMethod
+    public void openStoreListing(final PluginCall call) {
+        try {
+            final String packageName = getContext().getPackageName();
+            getActivity().runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName));
+                    intent.setPackage("com.android.vending");
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getActivity().startActivity(intent);
+
+                    JSObject ret = new JSObject();
+                    ret.put("opened", true);
+                    ret.put("url", "market://details?id=" + packageName);
+                    call.resolve(ret);
+                } catch (ActivityNotFoundException marketMissing) {
+                    try {
+                        String webUrl = "https://play.google.com/store/apps/details?id=" + packageName;
+                        Intent webIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl));
+                        webIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getActivity().startActivity(webIntent);
+
+                        JSObject ret = new JSObject();
+                        ret.put("opened", true);
+                        ret.put("url", webUrl);
+                        call.resolve(ret);
+                    } catch (Exception webError) {
+                        call.reject("Unable to open Play Store: " + webError.getMessage(), webError);
+                    }
+                } catch (Exception e) {
+                    call.reject("Unable to open Play Store: " + e.getMessage(), e);
+                }
+            });
+        } catch (Exception e) {
+            call.reject("Unable to open Play Store: " + e.getMessage(), e);
+        }
+    }
 
     @PluginMethod
     public void requestReview(final PluginCall call) {

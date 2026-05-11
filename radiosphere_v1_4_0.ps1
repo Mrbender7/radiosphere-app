@@ -16,6 +16,34 @@ $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
 $ProjectFolder = "radiosphere-1.4.0 (version 18)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
+function Write-CleanXmlFile {
+    param(
+        [Parameter(Mandatory=$true)][string]$Path,
+        [Parameter(Mandatory=$true)][string]$Content
+    )
+
+    $FullPath = if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { Join-Path (Get-Location).Path $Path }
+    $ParentDir = Split-Path -Parent $FullPath
+    if (!(Test-Path $ParentDir)) { New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null }
+    if (Test-Path $FullPath) { Remove-Item -Force $FullPath }
+
+    $CleanContent = $Content.TrimStart([char[]]@([char]0xFEFF, [char]0x200B, [char]0x000D, [char]0x000A, [char]0x0020, [char]0x0009))
+    [System.IO.File]::WriteAllText($FullPath, $CleanContent, $UTF8NoBOM)
+}
+
+function Assert-ValidXmlFile {
+    param([Parameter(Mandatory=$true)][string]$Path)
+
+    $FullPath = if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { Join-Path (Get-Location).Path $Path }
+    $Text = [System.IO.File]::ReadAllText($FullPath)
+    $XmlDeclarationCount = ([regex]::Matches($Text, '<\?xml')).Count
+
+    if (!$Text.StartsWith('<?xml')) { throw "XML invalide: $Path ne commence pas par <?xml" }
+    if ($XmlDeclarationCount -ne 1) { throw "XML invalide: $Path contient $XmlDeclarationCount declarations <?xml" }
+
+    try { [xml]$ParsedXml = $Text | Out-Null } catch { throw "XML invalide: $Path -- $($_.Exception.Message)" }
+}
+
 Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
@@ -108,8 +136,8 @@ $IcLauncherXml = @'
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
 '@
-[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$AnyDpiDir/ic_launcher.xml"), $IcLauncherXml, $UTF8NoBOM)
-[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$AnyDpiDir/ic_launcher_round.xml"), $IcLauncherXml, $UTF8NoBOM)
+Write-CleanXmlFile "$AnyDpiDir/ic_launcher.xml" $IcLauncherXml
+Write-CleanXmlFile "$AnyDpiDir/ic_launcher_round.xml" $IcLauncherXml
 
 $DrawableDir = "android/app/src/main/res/drawable"
 if (!(Test-Path $DrawableDir)) { New-Item -ItemType Directory -Path $DrawableDir -Force | Out-Null }
@@ -126,7 +154,11 @@ $IcLauncherBgXml = @'
         android:pathData="M0,0h108v108h-108z" />
 </vector>
 '@
-[System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$DrawableDir/ic_launcher_background.xml"), $IcLauncherBgXml, $UTF8NoBOM)
+Write-CleanXmlFile "$DrawableDir/ic_launcher_background.xml" $IcLauncherBgXml
+
+Assert-ValidXmlFile "$AnyDpiDir/ic_launcher.xml"
+Assert-ValidXmlFile "$AnyDpiDir/ic_launcher_round.xml"
+Assert-ValidXmlFile "$DrawableDir/ic_launcher_background.xml"
 
 Write-Host "    ic_launcher.xml / ic_launcher_round.xml / ic_launcher_background.xml reecrits" -ForegroundColor Green
 
@@ -906,6 +938,20 @@ if ($MainAct) {
 # 8. Sync final et Ouverture
 # ===================================================================
 npx cap sync
+
+Write-Host ">>> Nettoyage final des XML d'icones apres sync Capacitor..." -ForegroundColor Yellow
+Write-CleanXmlFile "$AnyDpiDir/ic_launcher.xml" $IcLauncherXml
+Write-CleanXmlFile "$AnyDpiDir/ic_launcher_round.xml" $IcLauncherXml
+Write-CleanXmlFile "$DrawableDir/ic_launcher_background.xml" $IcLauncherBgXml
+
+Assert-ValidXmlFile "$AnyDpiDir/ic_launcher.xml"
+Assert-ValidXmlFile "$AnyDpiDir/ic_launcher_round.xml"
+Assert-ValidXmlFile "$DrawableDir/ic_launcher_background.xml"
+
+$BuildDirsToClean = @("android/app/build", "android/build")
+foreach ($BuildDir in $BuildDirsToClean) {
+    if (Test-Path $BuildDir) { Remove-Item -Recurse -Force $BuildDir }
+}
 
 Write-Host ""
 Write-Host ">>> Ouverture d'Android Studio..." -ForegroundColor Cyan

@@ -873,10 +873,8 @@ if ($MainAct) {
 # ===================================================================
 npx cap sync
 
-# Reset force des XML d'icones (anti-corruption ParseError ligne 16) + verification
-Write-Host ">>> Reset des XML d'icones adaptatives..." -ForegroundColor Yellow
-Reset-IconXmlFiles
-Assert-IconXmlSane
+# Note : Les icones (ic_launcher*) sont a generer manuellement via
+# Android Studio > New > Image Asset apres ouverture du projet.
 
 Write-Host ""
 Write-Host ">>> Ouverture d'Android Studio..." -ForegroundColor Cyan

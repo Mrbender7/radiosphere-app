@@ -41,7 +41,7 @@ function Assert-ValidXmlFile {
     if (!$Text.StartsWith('<?xml')) { throw "XML invalide: $Path ne commence pas par <?xml" }
     if ($XmlDeclarationCount -ne 1) { throw "XML invalide: $Path contient $XmlDeclarationCount declarations <?xml" }
 
-    try { [xml]$ParsedXml = $Text | Out-Null } catch { throw "XML invalide: $Path -- $($_.Exception.Message)" }
+    try { $null = [xml]$Text } catch { throw "XML invalide: $Path -- $($_.Exception.Message)" }
 }
 
 Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan

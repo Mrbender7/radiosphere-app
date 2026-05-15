@@ -461,6 +461,27 @@ if (Test-Path $ManifestPath) {
     </receiver>
 "@
     $ManifestContent = $ManifestContent -replace '(<application[^>]*>)', "`$1`n$ServiceDecl"
+
+    # Deep link / App Links pour radiosphere.be (autoVerify via assetlinks.json)
+    $DeepLinkFilter = @"
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="radiosphere.be" android:path="/" />
+            </intent-filter>
+"@
+    if ($ManifestContent -notmatch 'android:host="radiosphere\.be"') {
+        # Injecte juste apres le intent-filter LAUNCHER de la MainActivity
+        $ManifestContent = [regex]::Replace(
+            $ManifestContent,
+            '(?s)(<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*/>\s*</intent-filter>)',
+            "`$1`n$DeepLinkFilter",
+            1
+        )
+        Write-Host "    Deep link App Links radiosphere.be injecte" -ForegroundColor DarkGray
+    }
+
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $ManifestPath), $ManifestContent, $UTF8NoBOM)
 }
 

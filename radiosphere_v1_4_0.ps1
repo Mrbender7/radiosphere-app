@@ -510,6 +510,38 @@ dependencies {
     $GradleContent = $GradleContent -replace '(versionCode\s+)\d+', "`${1}$VersionCode"
     $GradleContent = $GradleContent -replace '(versionName\s+)"[^"]*"', "`${1}`"$VersionName`""
 
+    # --- Sync UpdateModal CURRENT_APP_VERSION + public/version.json (sinon le Shiba "Mise a jour" reste affiche apres install) ---
+    Write-Host ">>> Sync UpdateModal + version.json sur $VersionName..." -ForegroundColor Yellow
+
+    $UpdateModalPath = "src/components/UpdateModal.tsx"
+    if (Test-Path $UpdateModalPath) {
+        $UpdateModalContent = Get-Content $UpdateModalPath -Raw -Encoding UTF8
+        $NewModalContent = $UpdateModalContent -replace '(const\s+CURRENT_APP_VERSION\s*=\s*)"[^"]*"', "`${1}`"$VersionName`""
+        if ($NewModalContent -ne $UpdateModalContent) {
+            [System.IO.File]::WriteAllText((Resolve-Path $UpdateModalPath), $NewModalContent, $UTF8NoBOM)
+            Write-Host "    OK: CURRENT_APP_VERSION = $VersionName" -ForegroundColor Green
+        } else {
+            Write-Host "    INFO: CURRENT_APP_VERSION deja a jour ou pattern introuvable" -ForegroundColor DarkYellow
+        }
+    } else {
+        Write-Host "    WARN: $UpdateModalPath introuvable" -ForegroundColor Red
+    }
+
+    $VersionJsonPath = "public/version.json"
+    if (Test-Path $VersionJsonPath) {
+        $VersionJsonContent = @"
+{
+  "latestVersion": "$VersionName",
+  "releaseNotes": "Version $VersionName (versionCode $VersionCode).",
+  "forceUpdate": false
+}
+"@
+        [System.IO.File]::WriteAllText((Resolve-Path $VersionJsonPath), $VersionJsonContent, $UTF8NoBOM)
+        Write-Host "    OK: public/version.json -> $VersionName" -ForegroundColor Green
+    } else {
+        Write-Host "    WARN: $VersionJsonPath introuvable" -ForegroundColor Red
+    }
+
     # --- ProGuard / R8 : génère mapping.txt pour Google Play ---
     Write-Host ">>> Gradle: Activation R8 + ProGuard (mapping.txt pour desobscurcissement)..." -ForegroundColor Yellow
     $BuildTypesBlock = @"

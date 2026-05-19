@@ -188,16 +188,21 @@ function Invoke-RepairLauncherIcons {
 # ===================================================================
 if ($RepairIcons) {
     Write-Host ">>> Mode REPARATION ICONES (post Image Asset Studio)" -ForegroundColor Cyan
-    Invoke-RepairLauncherIcons -Folder $ProjectFolder
+    $RepairFolder = $ProjectFolder
+    if (!(Test-Path $RepairFolder) -and (Test-Path "android/app/src/main/res")) {
+        $RepairFolder = "."
+        Write-Host "    Dossier projet detecte dans le repertoire courant." -ForegroundColor DarkGray
+    }
+    Invoke-RepairLauncherIcons -Folder $RepairFolder
     exit 0
 }
 
 # Note : Apres Image Asset Studio dans AS, relance ce script avec :
-#   .\radiosphere_v1_4_0.ps1 -RepairIcons
+#   .\radiosphere_v1_4_1.ps1 -RepairIcons
 # pour fusionner values/ic_launcher_background.xml dans colors.xml et nettoyer
-# les declarations XML en doublon avant le build Gradle.
+# les declarations XML invalides avant le build Gradle.
 
-Write-Host ">>> Lancement du Build v1.4.0 - Android Auto + Cast + Billing + In-App Review" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.1 - Android Auto hotfix" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

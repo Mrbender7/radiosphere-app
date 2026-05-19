@@ -1,5 +1,4 @@
 {
-  "latestVersion": "1.4.0",
-  "releaseNotes": "Version incrémentée pour déploiement Google Play (versionCode 18).",
-  "forceUpdate": false
+  "latestVersion": "1.4.1",
+  "releaseNotes": "Hotfix Android Auto : lecture stable au démarrage depuis la voiture, contrôles volant/écran fonctionnels sur tous les favoris, plus de conflit entre lecture téléphone et voiture."
 }

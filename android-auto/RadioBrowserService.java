@@ -189,6 +189,16 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     }
 
     /**
+     * v1.4.x: Push notification for the FULL favorites list (no AA filter), used by
+     * the native Skip queue. No browse-tree refresh needed (the browse tree uses the
+     * filtered list via updateFavorites()).
+     */
+    public static void updateAllFavorites(String json) {
+        Log.d(TAG, "updateAllFavorites called, instance=" + (activeInstance != null));
+        // No-op: native side reads SharedPreferences on demand via loadAllFavorites().
+    }
+
+    /**
      * Called by RadioAutoPlugin.syncRecents() to notify the running service
      * that recents have been updated. Triggers a browse tree refresh.
      */

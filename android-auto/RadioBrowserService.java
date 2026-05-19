@@ -797,7 +797,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             }
 
             // 2. Fallback: search in favorites
-            List<StationData> favorites = loadStations(KEY_FAVORITES);
+            List<StationData> favorites = loadAllFavorites();
             for (int i = 0; i < favorites.size(); i++) {
                 if (favorites.get(i).id.equals(stationId)) {
                     currentStations = favorites;

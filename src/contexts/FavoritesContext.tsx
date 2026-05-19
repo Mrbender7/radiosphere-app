@@ -1,7 +1,7 @@
 import { createContext, useContext, ReactNode, useEffect, useMemo, useRef } from "react";
 import { useFavorites, useRecentStations } from "@/hooks/useFavorites";
 import { RadioStation } from "@/types/radio";
-import { syncFavoritesToNative, syncRecentsToNative } from "@/plugins/RadioAutoPlugin";
+import { syncFavoritesToNative, syncRecentsToNative, syncAllFavoritesToNative } from "@/plugins/RadioAutoPlugin";
 import { registerNativeMediaQueueProvider } from "@/lib/nativeMediaQueue";
 
 interface FavoritesContextType {

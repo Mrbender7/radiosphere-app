@@ -681,6 +681,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     @Override
     public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
         Log.d(TAG, "onGetRoot called by: " + clientPackageName);
+        if (isAndroidAutoClient(clientPackageName) && !androidAutoConnected) {
+            androidAutoConnected = true;
+            Log.d(TAG, "Android Auto host detected -> releasing WebView audio");
+            notifyJsAndroidAutoConnection(true);
+        }
         return new BrowserRoot(ROOT_ID, null);
     }
 

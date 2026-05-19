@@ -780,6 +780,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             Log.d(TAG, "onPlayFromMediaId: " + mediaId);
             // v1.3.5: Android Auto / Auto-like clients drive playback natively → leave mirror mode.
             mirrorMode = false;
+            // v1.4.x: Defensively tell the WebView to release its <audio> in case the
+            // androidAutoConnection event was missed (cold start, listener not yet wired).
+            notifyJsCommand("pause");
 
             // Strip "station:" prefix if present
             String stationId = mediaId.startsWith(STATION_PREFIX) ? mediaId.substring(STATION_PREFIX.length()) : mediaId;

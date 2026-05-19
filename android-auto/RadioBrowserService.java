@@ -627,6 +627,32 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "mediaCommand sent to JS: " + command);
     }
 
+    /**
+     * v1.4.x: Emit the AA connection state to JS so PlayerContext can release its
+     * WebView <audio> (and optionally delegate the running station back to ExoPlayer).
+     */
+    private void notifyJsAndroidAutoConnection(boolean connected) {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) {
+            Log.w(TAG, "notifyJsAndroidAutoConnection(" + connected + "): no active plugin instance");
+            return;
+        }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("connected", connected);
+        plugin.notifyListenersExternal("androidAutoConnection", data);
+        Log.d(TAG, "androidAutoConnection event sent to JS: " + connected);
+    }
+
+    private static boolean isAndroidAutoClient(String pkg) {
+        if (pkg == null) return false;
+        return pkg.startsWith("com.google.android.projection.gearhead")
+            || pkg.startsWith("com.google.android.googlequicksearchbox")
+            || pkg.startsWith("com.google.android.carassistant")
+            || pkg.startsWith("com.google.android.embedded.projection")
+            || pkg.startsWith("com.android.car")
+            || pkg.contains("automotive");
+    }
+
     @Override
     public void onDestroy() {
         activeInstance = null;

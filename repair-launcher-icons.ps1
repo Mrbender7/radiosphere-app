@@ -133,6 +133,10 @@ Write-Host ""
 Write-Host "--- Etape 2 : declarations <?xml ?> internes/invalides ---" -ForegroundColor Cyan
 
 $ResRoot = Join-Path $ProjectFolder "android/app/src/main/res"
+if (!(Test-Path $ResRoot)) {
+    Write-Host "ERREUR: Dossier res introuvable : $ResRoot" -ForegroundColor Red
+    exit 1
+}
 $Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
 
 $Step2Repaired = 0
@@ -140,15 +144,15 @@ $Step2Clean    = 0
 $Step2Missing  = 0
 
 foreach ($File in $Files) {
-    $ShortName = Split-Path $File -Leaf
+    $ShortName = $File.FullName.Substring((Resolve-Path $ResRoot).Path.Length + 1)
 
-    if (!(Test-Path $File)) {
+    if (!(Test-Path $File.FullName)) {
         Write-Host "  [SKIP]    $ShortName (introuvable)" -ForegroundColor DarkGray
         $Step2Missing++
         continue
     }
 
-    $Content = [System.IO.File]::ReadAllText((Resolve-Path $File))
+    $Content = [System.IO.File]::ReadAllText($File.FullName)
     $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
     $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
     $HasInvalidXmlDecl = ($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))
@@ -169,9 +173,22 @@ foreach ($File in $Files) {
     # Compresser les lignes vides multiples
     $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
 
-    [System.IO.File]::WriteAllText((Resolve-Path $File).Path, $Content, $UTF8NoBOM)
+    [System.IO.File]::WriteAllText($File.FullName, $Content, $UTF8NoBOM)
     Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
     $Step2Repaired++
+}
+
+$RemainingInvalid = @()
+foreach ($File in $Files) {
+    $Content = [System.IO.File]::ReadAllText($File.FullName)
+    $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+    $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
+    if (($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))) { $RemainingInvalid += $File.FullName }
+}
+if ($RemainingInvalid.Count -gt 0) {
+    Write-Host "  [ERREUR]  XML res encore invalide(s) apres reparation :" -ForegroundColor Red
+    $RemainingInvalid | Sort-Object -Unique | ForEach-Object { Write-Host "            $_" -ForegroundColor Red }
+    exit 1
 }
 
 # -----------------------------------------------------------------------------
@@ -181,7 +198,7 @@ Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ">>> Bilan :" -ForegroundColor Cyan
 Write-Host "    Etape 1 (collision values/drawable) : $Step1Merged fusionne(s), $Step1Clean deja propre(s)" -ForegroundColor Cyan
-Write-Host "    Etape 2 (declarations <?xml doublons) : $Step2Repaired repare(s), $Step2Clean deja propre(s), $Step2Missing manquant(s)" -ForegroundColor Cyan
+Write-Host "    Etape 2 (declarations <?xml invalides) : $Step2Repaired repare(s), $Step2Clean deja propre(s), $Step2Missing manquant(s)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 if (($Step1Merged + $Step2Repaired) -gt 0) {

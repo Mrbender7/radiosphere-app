@@ -39,13 +39,13 @@ function Invoke-RepairLauncherIcons {
     Write-Host "    Etape 2 : declarations <?xml ?> invalides dans res/*.xml" -ForegroundColor Cyan
     Write-Host "============================================================" -ForegroundColor Cyan
 
-    $Folder = (Resolve-Path -LiteralPath $Folder).Path
-    Write-Host "    Projet cible : $Folder" -ForegroundColor Yellow
-
     if (!(Test-Path $Folder)) {
         Write-Host "ERREUR: Dossier projet introuvable : $Folder" -ForegroundColor Red
         throw "Dossier projet introuvable."
     }
+
+    $Folder = (Resolve-Path -LiteralPath $Folder).Path
+    Write-Host "    Projet cible : $Folder" -ForegroundColor Yellow
 
     $ResValues   = Join-Path $Folder "android/app/src/main/res/values"
     $ResDrawable = Join-Path $Folder "android/app/src/main/res/drawable"

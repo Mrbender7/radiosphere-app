@@ -397,6 +397,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                         currentStation != null ? currentStation.name : "Radio Sphere",
                         false, cachedMirrorArtwork);
                     notifyJsVehicleDisconnected();
+                    if (androidAutoConnected) {
+                        androidAutoConnected = false;
+                        notifyJsAndroidAutoConnection(false);
+                    }
                 }
             }
         };

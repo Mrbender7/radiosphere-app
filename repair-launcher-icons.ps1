@@ -127,16 +127,13 @@ if (Test-Path $BgValuesFile) {
 }
 
 # -----------------------------------------------------------------------------
-# Etape 2 : retrait des <?xml ?> en doublon
+# Etape 2 : retrait des <?xml ?> internes/invalides
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "--- Etape 2 : declarations <?xml ?> en doublon ---" -ForegroundColor Cyan
+Write-Host "--- Etape 2 : declarations <?xml ?> internes/invalides ---" -ForegroundColor Cyan
 
-$Files = @(
-    (Join-Path $ResMipmap26 "ic_launcher.xml"),
-    (Join-Path $ResMipmap26 "ic_launcher_round.xml"),
-    (Join-Path $ResDrawable "ic_launcher_background.xml")
-)
+$ResRoot = Join-Path $ProjectFolder "android/app/src/main/res"
+$Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
 
 $Step2Repaired = 0
 $Step2Clean    = 0
@@ -152,29 +149,22 @@ foreach ($File in $Files) {
     }
 
     $Content = [System.IO.File]::ReadAllText((Resolve-Path $File))
-    $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
+    $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+    $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
+    $HasInvalidXmlDecl = ($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))
 
-    if ($XmlDecls.Count -le 1) {
-        Write-Host "  [OK]      $ShortName (1 seule declaration <?xml)" -ForegroundColor Green
+    if (-not $HasInvalidXmlDecl) {
+        Write-Host "  [OK]      $ShortName" -ForegroundColor Green
         $Step2Clean++
         continue
     }
 
-    Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declarations <?xml detectees)" -ForegroundColor Yellow
+    Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declaration(s) <?xml, position invalide=$HasInvalidXmlDecl)" -ForegroundColor Yellow
 
-    # Garder la premiere, supprimer les suivantes (parcours arriere pour les indices)
-    for ($i = $XmlDecls.Count - 1; $i -ge 1; $i--) {
-        $m = $XmlDecls[$i]
-        $Content = $Content.Remove($m.Index, $m.Length)
-    }
-
-    # Si la 1ere declaration n'est pas en debut de fichier, la replacer en tete
-    $FirstDecl = [regex]::Match($Content, '<\?xml[^?]*\?>')
-    if ($FirstDecl.Success -and $FirstDecl.Index -gt 0) {
-        $DeclText = $FirstDecl.Value
-        $Content = $Content.Remove($FirstDecl.Index, $FirstDecl.Length)
-        $Content = $DeclText + "`r`n" + $Content.TrimStart()
-    }
+    $DeclText = '<?xml version="1.0" encoding="utf-8"?>'
+    if ($XmlDecls.Count -gt 0) { $DeclText = $XmlDecls[0].Value }
+    $Content = [regex]::Replace($TrimmedContent, '<\?xml[^?]*\?>', '')
+    $Content = $DeclText + "`r`n" + $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
 
     # Compresser les lignes vides multiples
     $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")

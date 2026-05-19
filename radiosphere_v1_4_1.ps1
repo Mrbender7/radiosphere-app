@@ -1,16 +1,16 @@
-# radiosphere_v1_4_0.ps1
-# v1.4.0 -- Build complet: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
-# Notes cumulees v1.3.4: Remplacement des icones couronnes Premium par le Shiba Royal (Settings + UserGuide).
-# Notes cumulees v1.3.4: Redesign de la modale de mise a jour (UpdateModal) avec Shiba OK et bouton theme.
-# Notes cumulees v1.3.4: FIX critique Android Auto -- le script copie desormais directement
-#   android-auto/RadioBrowserService.java et android-auto/RadioAutoPlugin.java (au lieu d'une
-#   copie embarquee obsolete). Resultat: menu Favoris/Recents/Decouvertes (plus de Top Stations),
-#   navigation Next/Prev au volant ancree sur les Favoris des le demarrage vehicule, et arret
-#   reel de la lecture sur le telephone a la deconnexion BT/USB (vehicleDisconnected -> JS).
+# radiosphere_v1_4_1.ps1
+# v1.4.1 -- HOTFIX Android Auto: dual-engine (WebView <-> ExoPlayer), focus audio, Next/Prev volant
+# Notes v1.4.1:
+#   - Detection hote Android Auto (gearhead/carassistant) -> release du <audio> WebView a la connexion
+#   - Audio focus: ducking au lieu de pause sur LOSS_TRANSIENT quand AA connecte (fix "demarre puis coupe")
+#   - Delegation native ACTION_PLAY_STATION (mirrorMode=false) pour eviter la guerre de focus
+#   - File Next/Prev volant ancree sur la TOTALITE des favoris (et non plus seulement isAndroidAuto)
+#   - Sync auto VersionName -> UpdateModal.tsx + public/version.json (3 sources de verite alignees)
+# Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 #
 # USAGE :
-#   .\radiosphere_v1_4_0.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
-#   .\radiosphere_v1_4_0.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
+#   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
+#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
 #                                                values/ic_launcher_background.xml + drawable/
 #                                                + retire les <?xml ?> en doublon. Ne re-clone PAS.
 # =====================================================================
@@ -20,10 +20,10 @@ param(
     [switch]$RepairIcons
 )
 
-$VersionCode = 18
-$VersionName = "1.4.0"
+$VersionCode = 19
+$VersionName = "1.4.1"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.4.0 (version 18)"
+$ProjectFolder = "radiosphere-1.4.1 (version 19)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 # ===================================================================

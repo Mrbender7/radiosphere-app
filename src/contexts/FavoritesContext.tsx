@@ -41,6 +41,9 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     const autoStations = favorites.filter(s => s.isAndroidAuto === true);
     autoFavoritesRef.current = autoStations;
     syncFavoritesToNative(autoStations);
+    // v1.4.x: Also sync the full favorites list for the native Skip queue
+    // (steering wheel Next/Prev should zap through ALL favorites, not just AA-flagged).
+    syncAllFavoritesToNative(favorites);
   }, [favorites]);
 
   // v1.3.5: Expose the Android-Auto-flagged favorites as the queue used by the

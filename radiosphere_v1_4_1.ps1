@@ -151,12 +151,9 @@ function Invoke-RepairLauncherIcons {
     $RemainingInvalid = @()
     foreach ($File in $Files) {
         $Content = [System.IO.File]::ReadAllText($File.FullName)
-        $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
-        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
-        foreach ($Decl in $XmlDecls) {
-            if ($Decl.Index -ne $LeadingWhitespaceLength) { $RemainingInvalid += $File.FullName; break }
-        }
-        if ($XmlDecls.Count -gt 1) { $RemainingInvalid += $File.FullName }
+        $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+        $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
+        if (($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))) { $RemainingInvalid += $File.FullName }
     }
     if ($RemainingInvalid.Count -gt 0) {
         Write-Host "  [ERREUR]  XML launcher/res encore invalide(s) apres reparation :" -ForegroundColor Red
@@ -186,7 +183,10 @@ function Invoke-RepairLauncherIcons {
 if ($RepairIcons) {
     Write-Host ">>> Mode REPARATION ICONES (post Image Asset Studio)" -ForegroundColor Cyan
     $RepairFolder = $ProjectFolder
-    if (!(Test-Path $RepairFolder) -and (Test-Path "android/app/src/main/res")) {
+    if (-not [string]::IsNullOrWhiteSpace($RepairPath)) {
+        $RepairFolder = $RepairPath
+        Write-Host "    Chemin force via -RepairPath." -ForegroundColor DarkGray
+    } elseif (!(Test-Path $RepairFolder) -and (Test-Path "android/app/src/main/res")) {
         $RepairFolder = "."
         Write-Host "    Dossier projet detecte dans le repertoire courant." -ForegroundColor DarkGray
     }

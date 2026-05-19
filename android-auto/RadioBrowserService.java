@@ -1294,7 +1294,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
      */
     private void updatePlaybackQueueFor(StationData station) {
         if (station == null) return;
-        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        List<StationData> favorites = loadAllFavorites();
         for (int i = 0; i < favorites.size(); i++) {
             if (favorites.get(i).id.equals(station.id)) {
                 playbackQueue = favorites;

@@ -10,14 +10,14 @@
 #
 # USAGE :
 #   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
-#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare les icones Android. Ne re-clone PAS.
-#   .\radiosphere_v1_4_1.ps1 -RepairIcons -RepairPath "E:\Projets\radiosphere-1.4.1 (version 19)"
+#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
+#                                                values/ic_launcher_background.xml + drawable/
+#                                                + retire tout <?xml ?> invalide dans res/*.xml. Ne re-clone PAS.
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
 param(
-    [switch]$RepairIcons,
-    [string]$RepairPath = ""
+    [switch]$RepairIcons
 )
 
 $VersionCode = 19
@@ -41,11 +41,8 @@ function Invoke-RepairLauncherIcons {
 
     if (!(Test-Path $Folder)) {
         Write-Host "ERREUR: Dossier projet introuvable : $Folder" -ForegroundColor Red
-        throw "Dossier projet introuvable."
+        return
     }
-
-    $Folder = (Resolve-Path -LiteralPath $Folder).Path
-    Write-Host "    Projet cible : $Folder" -ForegroundColor Yellow
 
     $ResValues   = Join-Path $Folder "android/app/src/main/res/values"
     $ResDrawable = Join-Path $Folder "android/app/src/main/res/drawable"
@@ -109,48 +106,13 @@ function Invoke-RepairLauncherIcons {
         $Step1Clean++
     }
 
-    if (!(Test-Path $ColorsFile)) {
-        $ColorsContent = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`r`n<resources>`r`n    <color name=`"ic_launcher_background`">#0A0A0A</color>`r`n</resources>`r`n"
-        [System.IO.File]::WriteAllText($ColorsFile, $ColorsContent, $UTF8NoBOM)
-        Write-Host "  [FIX]     colors.xml cree avec ic_launcher_background." -ForegroundColor Yellow
-    } else {
-        $ColorsContent = [System.IO.File]::ReadAllText((Resolve-Path $ColorsFile))
-        if ($ColorsContent -notmatch '<color\s+name\s*=\s*"ic_launcher_background"\s*>') {
-            $ColorsContent = $ColorsContent -replace '</resources>', "    <color name=`"ic_launcher_background`">#0A0A0A</color>`r`n</resources>"
-            [System.IO.File]::WriteAllText((Resolve-Path $ColorsFile).Path, $ColorsContent, $UTF8NoBOM)
-            Write-Host "  [FIX]     Couleur ic_launcher_background ajoutee dans colors.xml." -ForegroundColor Yellow
-        }
-    }
-
-    # Recrit les XML launcher critiques en format Android valide. Cela neutralise les SVG/XML imbriques
-    # qu'Image Asset Studio peut laisser dans ic_launcher*.xml et drawable/ic_launcher_background.xml.
-    Write-Host "  [FIX]     Reecriture canonique des XML launcher critiques." -ForegroundColor Yellow
-    if (!(Test-Path $ResMipmap26)) { New-Item -ItemType Directory -Force -Path $ResMipmap26 | Out-Null }
-    if (!(Test-Path $ResDrawable)) { New-Item -ItemType Directory -Force -Path $ResDrawable | Out-Null }
-    $AdaptiveIconXml = @"
-<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background" />
-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-</adaptive-icon>
-"@
-    $LauncherBgXml = @"
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/ic_launcher_background" />
-</shape>
-"@
-    [System.IO.File]::WriteAllText((Join-Path $ResMipmap26 "ic_launcher.xml"), $AdaptiveIconXml, $UTF8NoBOM)
-    [System.IO.File]::WriteAllText((Join-Path $ResMipmap26 "ic_launcher_round.xml"), $AdaptiveIconXml, $UTF8NoBOM)
-    [System.IO.File]::WriteAllText((Join-Path $ResDrawable "ic_launcher_background.xml"), $LauncherBgXml, $UTF8NoBOM)
-
     # --- Etape 2 : retrait des <?xml ?> invalides ---
     Write-Host ""
     Write-Host "--- Etape 2 : declarations <?xml ?> invalides ---" -ForegroundColor Cyan
     $ResRoot = Join-Path $Folder "android/app/src/main/res"
     if (!(Test-Path $ResRoot)) {
         Write-Host "  [ERREUR]  Dossier res introuvable : $ResRoot" -ForegroundColor Red
-        throw "Dossier res introuvable."
+        return
     }
 
     $Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
@@ -163,10 +125,13 @@ function Invoke-RepairLauncherIcons {
             $Step2Missing++; continue
         }
         $Content = [System.IO.File]::ReadAllText($File.FullName)
-        $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
-        $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
-        $HasInvalidXmlDecl = ($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))
-        if (-not $HasInvalidXmlDecl) {
+        $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
+        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
+        $HasInvalidXmlDecl = $false
+        foreach ($Decl in $XmlDecls) {
+            if ($Decl.Index -ne $LeadingWhitespaceLength) { $HasInvalidXmlDecl = $true; break }
+        }
+        if (($XmlDecls.Count -le 1) -and (-not $HasInvalidXmlDecl)) {
             Write-Host "  [OK]      $ShortName" -ForegroundColor Green
             $Step2Clean++; continue
         }
@@ -175,8 +140,11 @@ function Invoke-RepairLauncherIcons {
         $DeclText = '<?xml version="1.0" encoding="utf-8"?>'
         if ($XmlDecls.Count -gt 0) { $DeclText = $XmlDecls[0].Value }
 
-        $Content = [regex]::Replace($TrimmedContent, '<\?xml[^?]*\?>', '')
-        $Content = $DeclText + "`r`n" + $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+        for ($i = $XmlDecls.Count - 1; $i -ge 0; $i--) {
+            $m = $XmlDecls[$i]
+            $Content = $Content.Remove($m.Index, $m.Length)
+        }
+        $Content = $DeclText + "`r`n" + $Content.TrimStart()
         $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
         [System.IO.File]::WriteAllText($File.FullName, $Content, $UTF8NoBOM)
         Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
@@ -186,9 +154,12 @@ function Invoke-RepairLauncherIcons {
     $RemainingInvalid = @()
     foreach ($File in $Files) {
         $Content = [System.IO.File]::ReadAllText($File.FullName)
-        $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
-        $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
-        if (($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))) { $RemainingInvalid += $File.FullName }
+        $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
+        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
+        foreach ($Decl in $XmlDecls) {
+            if ($Decl.Index -ne $LeadingWhitespaceLength) { $RemainingInvalid += $File.FullName; break }
+        }
+        if ($XmlDecls.Count -gt 1) { $RemainingInvalid += $File.FullName }
     }
     if ($RemainingInvalid.Count -gt 0) {
         Write-Host "  [ERREUR]  XML launcher/res encore invalide(s) apres reparation :" -ForegroundColor Red
@@ -218,10 +189,7 @@ function Invoke-RepairLauncherIcons {
 if ($RepairIcons) {
     Write-Host ">>> Mode REPARATION ICONES (post Image Asset Studio)" -ForegroundColor Cyan
     $RepairFolder = $ProjectFolder
-    if (-not [string]::IsNullOrWhiteSpace($RepairPath)) {
-        $RepairFolder = $RepairPath
-        Write-Host "    Chemin force via -RepairPath." -ForegroundColor DarkGray
-    } elseif (!(Test-Path $RepairFolder) -and (Test-Path "android/app/src/main/res")) {
+    if (!(Test-Path $RepairFolder) -and (Test-Path "android/app/src/main/res")) {
         $RepairFolder = "."
         Write-Host "    Dossier projet detecte dans le repertoire courant." -ForegroundColor DarkGray
     }

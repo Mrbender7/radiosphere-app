@@ -9,8 +9,9 @@
 # fichier values/ic_launcher_background.xml. C'est la VRAIE cause racine du
 # 'parseReleaseLocalResources FAILED' en mode Release.
 #
-# Etape 2 (filet de securite) : retire les declarations <?xml ?> internes,
-# meme quand il n'y en a qu'une seule au milieu d'un vector drawable genere.
+# Etape 2 (filet de securite) : retire les declarations <?xml ?> en doublon
+# que certaines versions d'Android Studio laissent dans les vector drawables
+# generes a partir de SVG.
 #
 # Usage :
 #   .\repair-launcher-icons.ps1                                  # auto-detect
@@ -28,7 +29,7 @@ Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ">>> Repair Launcher Icons" -ForegroundColor Cyan
 Write-Host "    Etape 1 : collision values/drawable" -ForegroundColor Cyan
-Write-Host "    Etape 2 : declarations <?xml ?> internes/invalides" -ForegroundColor Cyan
+Write-Host "    Etape 2 : declarations <?xml ?> en doublon" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -50,9 +51,6 @@ if (!(Test-Path $ProjectFolder)) {
     Write-Host "ERREUR: Dossier introuvable : $ProjectFolder" -ForegroundColor Red
     exit 1
 }
-
-$ProjectFolder = (Resolve-Path -LiteralPath $ProjectFolder).Path
-Write-Host ">>> Projet cible : $ProjectFolder" -ForegroundColor Yellow
 
 $ResValues   = Join-Path $ProjectFolder "android/app/src/main/res/values"
 $ResDrawable = Join-Path $ProjectFolder "android/app/src/main/res/drawable"
@@ -127,68 +125,61 @@ if (Test-Path $BgValuesFile) {
 }
 
 # -----------------------------------------------------------------------------
-# Etape 2 : retrait des <?xml ?> internes/invalides
+# Etape 2 : retrait des <?xml ?> en doublon
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "--- Etape 2 : declarations <?xml ?> internes/invalides ---" -ForegroundColor Cyan
+Write-Host "--- Etape 2 : declarations <?xml ?> en doublon ---" -ForegroundColor Cyan
 
-$ResRoot = Join-Path $ProjectFolder "android/app/src/main/res"
-if (!(Test-Path $ResRoot)) {
-    Write-Host "ERREUR: Dossier res introuvable : $ResRoot" -ForegroundColor Red
-    exit 1
-}
-$Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
+$Files = @(
+    (Join-Path $ResMipmap26 "ic_launcher.xml"),
+    (Join-Path $ResMipmap26 "ic_launcher_round.xml"),
+    (Join-Path $ResDrawable "ic_launcher_background.xml")
+)
 
 $Step2Repaired = 0
 $Step2Clean    = 0
 $Step2Missing  = 0
 
 foreach ($File in $Files) {
-    $ShortName = $File.FullName.Substring((Resolve-Path $ResRoot).Path.Length + 1)
+    $ShortName = Split-Path $File -Leaf
 
-    if (!(Test-Path $File.FullName)) {
+    if (!(Test-Path $File)) {
         Write-Host "  [SKIP]    $ShortName (introuvable)" -ForegroundColor DarkGray
         $Step2Missing++
         continue
     }
 
-    $Content = [System.IO.File]::ReadAllText($File.FullName)
-    $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
-    $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
-    $HasInvalidXmlDecl = ($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))
+    $Content = [System.IO.File]::ReadAllText((Resolve-Path $File))
+    $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
 
-    if (-not $HasInvalidXmlDecl) {
-        Write-Host "  [OK]      $ShortName" -ForegroundColor Green
+    if ($XmlDecls.Count -le 1) {
+        Write-Host "  [OK]      $ShortName (1 seule declaration <?xml)" -ForegroundColor Green
         $Step2Clean++
         continue
     }
 
-    Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declaration(s) <?xml, position invalide=$HasInvalidXmlDecl)" -ForegroundColor Yellow
+    Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declarations <?xml detectees)" -ForegroundColor Yellow
 
-    $DeclText = '<?xml version="1.0" encoding="utf-8"?>'
-    if ($XmlDecls.Count -gt 0) { $DeclText = $XmlDecls[0].Value }
-    $Content = [regex]::Replace($TrimmedContent, '<\?xml[^?]*\?>', '')
-    $Content = $DeclText + "`r`n" + $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+    # Garder la premiere, supprimer les suivantes (parcours arriere pour les indices)
+    for ($i = $XmlDecls.Count - 1; $i -ge 1; $i--) {
+        $m = $XmlDecls[$i]
+        $Content = $Content.Remove($m.Index, $m.Length)
+    }
+
+    # Si la 1ere declaration n'est pas en debut de fichier, la replacer en tete
+    $FirstDecl = [regex]::Match($Content, '<\?xml[^?]*\?>')
+    if ($FirstDecl.Success -and $FirstDecl.Index -gt 0) {
+        $DeclText = $FirstDecl.Value
+        $Content = $Content.Remove($FirstDecl.Index, $FirstDecl.Length)
+        $Content = $DeclText + "`r`n" + $Content.TrimStart()
+    }
 
     # Compresser les lignes vides multiples
     $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
 
-    [System.IO.File]::WriteAllText($File.FullName, $Content, $UTF8NoBOM)
+    [System.IO.File]::WriteAllText((Resolve-Path $File).Path, $Content, $UTF8NoBOM)
     Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
     $Step2Repaired++
-}
-
-$RemainingInvalid = @()
-foreach ($File in $Files) {
-    $Content = [System.IO.File]::ReadAllText($File.FullName)
-    $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
-    $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
-    if (($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))) { $RemainingInvalid += $File.FullName }
-}
-if ($RemainingInvalid.Count -gt 0) {
-    Write-Host "  [ERREUR]  XML res encore invalide(s) apres reparation :" -ForegroundColor Red
-    $RemainingInvalid | Sort-Object -Unique | ForEach-Object { Write-Host "            $_" -ForegroundColor Red }
-    exit 1
 }
 
 # -----------------------------------------------------------------------------
@@ -198,7 +189,7 @@ Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ">>> Bilan :" -ForegroundColor Cyan
 Write-Host "    Etape 1 (collision values/drawable) : $Step1Merged fusionne(s), $Step1Clean deja propre(s)" -ForegroundColor Cyan
-Write-Host "    Etape 2 (declarations <?xml invalides) : $Step2Repaired repare(s), $Step2Clean deja propre(s), $Step2Missing manquant(s)" -ForegroundColor Cyan
+Write-Host "    Etape 2 (declarations <?xml doublons) : $Step2Repaired repare(s), $Step2Clean deja propre(s), $Step2Missing manquant(s)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 if (($Step1Merged + $Step2Repaired) -gt 0) {

@@ -660,6 +660,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     @Override
     public void onDestroy() {
         activeInstance = null;
+        if (androidAutoConnected) {
+            androidAutoConnected = false;
+            notifyJsAndroidAutoConnection(false);
+        }
         // Unregister noisy receiver
         if (noisyReceiverRegistered && noisyReceiver != null) {
             try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}

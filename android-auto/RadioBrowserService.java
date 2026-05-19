@@ -941,7 +941,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlayFromSearch(String query, Bundle extras) {
             mirrorMode = false;
             if (query == null || query.trim().isEmpty()) {
-                List<StationData> favorites = loadStations(KEY_FAVORITES);
+                List<StationData> favorites = loadAllFavorites();
                 if (!favorites.isEmpty()) {
                     currentStations = favorites;
                     currentIndex = 0;

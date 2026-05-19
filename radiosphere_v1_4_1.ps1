@@ -10,14 +10,14 @@
 #
 # USAGE :
 #   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
-#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
-#                                                values/ic_launcher_background.xml + drawable/
-#                                                + retire tout <?xml ?> invalide dans res/*.xml. Ne re-clone PAS.
+#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare les icones Android. Ne re-clone PAS.
+#   .\radiosphere_v1_4_1.ps1 -RepairIcons -RepairPath "E:\Projets\radiosphere-1.4.1 (version 19)"
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
 param(
-    [switch]$RepairIcons
+    [switch]$RepairIcons,
+    [string]$RepairPath = ""
 )
 
 $VersionCode = 19

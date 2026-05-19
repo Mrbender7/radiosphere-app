@@ -1334,7 +1334,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
      *  - No favorites and no current station -> empty queue (skip handlers no-op).
      */
     private void seedPlaybackQueueFromFavorites(StationData station) {
-        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        List<StationData> favorites = loadAllFavorites();
         if (!favorites.isEmpty()) {
             if (station != null) {
                 for (int i = 0; i < favorites.size(); i++) {

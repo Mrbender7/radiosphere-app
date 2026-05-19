@@ -9,9 +9,8 @@
 # fichier values/ic_launcher_background.xml. C'est la VRAIE cause racine du
 # 'parseReleaseLocalResources FAILED' en mode Release.
 #
-# Etape 2 (filet de securite) : retire les declarations <?xml ?> en doublon
-# que certaines versions d'Android Studio laissent dans les vector drawables
-# generes a partir de SVG.
+# Etape 2 (filet de securite) : retire les declarations <?xml ?> internes,
+# meme quand il n'y en a qu'une seule au milieu d'un vector drawable genere.
 #
 # Usage :
 #   .\repair-launcher-icons.ps1                                  # auto-detect
@@ -29,7 +28,7 @@ Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ">>> Repair Launcher Icons" -ForegroundColor Cyan
 Write-Host "    Etape 1 : collision values/drawable" -ForegroundColor Cyan
-Write-Host "    Etape 2 : declarations <?xml ?> en doublon" -ForegroundColor Cyan
+Write-Host "    Etape 2 : declarations <?xml ?> internes/invalides" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -51,6 +50,9 @@ if (!(Test-Path $ProjectFolder)) {
     Write-Host "ERREUR: Dossier introuvable : $ProjectFolder" -ForegroundColor Red
     exit 1
 }
+
+$ProjectFolder = (Resolve-Path -LiteralPath $ProjectFolder).Path
+Write-Host ">>> Projet cible : $ProjectFolder" -ForegroundColor Yellow
 
 $ResValues   = Join-Path $ProjectFolder "android/app/src/main/res/values"
 $ResDrawable = Join-Path $ProjectFolder "android/app/src/main/res/drawable"

@@ -109,6 +109,41 @@ function Invoke-RepairLauncherIcons {
         $Step1Clean++
     }
 
+    if (!(Test-Path $ColorsFile)) {
+        $ColorsContent = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`r`n<resources>`r`n    <color name=`"ic_launcher_background`">#0A0A0A</color>`r`n</resources>`r`n"
+        [System.IO.File]::WriteAllText($ColorsFile, $ColorsContent, $UTF8NoBOM)
+        Write-Host "  [FIX]     colors.xml cree avec ic_launcher_background." -ForegroundColor Yellow
+    } else {
+        $ColorsContent = [System.IO.File]::ReadAllText((Resolve-Path $ColorsFile))
+        if ($ColorsContent -notmatch '<color\s+name\s*=\s*"ic_launcher_background"\s*>') {
+            $ColorsContent = $ColorsContent -replace '</resources>', "    <color name=`"ic_launcher_background`">#0A0A0A</color>`r`n</resources>"
+            [System.IO.File]::WriteAllText((Resolve-Path $ColorsFile).Path, $ColorsContent, $UTF8NoBOM)
+            Write-Host "  [FIX]     Couleur ic_launcher_background ajoutee dans colors.xml." -ForegroundColor Yellow
+        }
+    }
+
+    # Recrit les XML launcher critiques en format Android valide. Cela neutralise les SVG/XML imbriques
+    # qu'Image Asset Studio peut laisser dans ic_launcher*.xml et drawable/ic_launcher_background.xml.
+    Write-Host "  [FIX]     Reecriture canonique des XML launcher critiques." -ForegroundColor Yellow
+    if (!(Test-Path $ResMipmap26)) { New-Item -ItemType Directory -Force -Path $ResMipmap26 | Out-Null }
+    if (!(Test-Path $ResDrawable)) { New-Item -ItemType Directory -Force -Path $ResDrawable | Out-Null }
+    $AdaptiveIconXml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+"@
+    $LauncherBgXml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ic_launcher_background" />
+</shape>
+"@
+    [System.IO.File]::WriteAllText((Join-Path $ResMipmap26 "ic_launcher.xml"), $AdaptiveIconXml, $UTF8NoBOM)
+    [System.IO.File]::WriteAllText((Join-Path $ResMipmap26 "ic_launcher_round.xml"), $AdaptiveIconXml, $UTF8NoBOM)
+    [System.IO.File]::WriteAllText((Join-Path $ResDrawable "ic_launcher_background.xml"), $LauncherBgXml, $UTF8NoBOM)
+
     # --- Etape 2 : retrait des <?xml ?> invalides ---
     Write-Host ""
     Write-Host "--- Etape 2 : declarations <?xml ?> invalides ---" -ForegroundColor Cyan

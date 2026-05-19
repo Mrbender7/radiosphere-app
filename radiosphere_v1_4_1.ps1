@@ -106,15 +106,19 @@ function Invoke-RepairLauncherIcons {
         $Step1Clean++
     }
 
-    # --- Etape 2 : retrait des <?xml ?> invalides ---
+    # --- Etape 2 : normalisation BULLETPROOF des declarations <?xml ?> ---
+    # Strategie : pour chaque XML, on retire TOUTES les declarations <?xml ?>
+    # (peu importe ou elles sont, meme apres un bloc de commentaire de licence)
+    # puis on prepend une declaration canonique en position 0. Idempotent.
     Write-Host ""
-    Write-Host "--- Etape 2 : declarations <?xml ?> invalides ---" -ForegroundColor Cyan
+    Write-Host "--- Etape 2 : normalisation <?xml ?> (position 0 garantie) ---" -ForegroundColor Cyan
     $ResRoot = Join-Path $Folder "android/app/src/main/res"
     if (!(Test-Path $ResRoot)) {
         Write-Host "  [ERREUR]  Dossier res introuvable : $ResRoot" -ForegroundColor Red
         return
     }
 
+    $CanonicalDecl = '<?xml version="1.0" encoding="utf-8"?>'
     $Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
     $Step2Repaired = 0; $Step2Clean = 0; $Step2Missing = 0
 
@@ -124,47 +128,69 @@ function Invoke-RepairLauncherIcons {
             Write-Host "  [SKIP]    $ShortName (introuvable)" -ForegroundColor DarkGray
             $Step2Missing++; continue
         }
+
+        # Lecture en bytes pour detecter un BOM eventuel
+        $Bytes = [System.IO.File]::ReadAllBytes($File.FullName)
+        $HasBom = ($Bytes.Length -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF)
         $Content = [System.IO.File]::ReadAllText($File.FullName)
+
         $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
-        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
-        $HasInvalidXmlDecl = $false
-        foreach ($Decl in $XmlDecls) {
-            if ($Decl.Index -ne $LeadingWhitespaceLength) { $HasInvalidXmlDecl = $true; break }
-        }
-        if (($XmlDecls.Count -le 1) -and (-not $HasInvalidXmlDecl)) {
+        $NeedsFix = $false
+
+        # Cas 1 : aucune declaration -> on en ajoute une (Android tolere mais on normalise)
+        # Cas 2 : 1 declaration mais pas en index 0 (commentaire/BOM avant) -> fix
+        # Cas 3 : >1 declarations -> fix
+        # Cas 4 : BOM present -> fix (reecriture sans BOM)
+        if ($XmlDecls.Count -eq 0) { $NeedsFix = $true }
+        elseif ($XmlDecls.Count -gt 1) { $NeedsFix = $true }
+        elseif ($XmlDecls[0].Index -ne 0) { $NeedsFix = $true }
+        elseif ($HasBom) { $NeedsFix = $true }
+
+        if (-not $NeedsFix) {
             Write-Host "  [OK]      $ShortName" -ForegroundColor Green
             $Step2Clean++; continue
         }
 
-        Write-Host "  [FIX]     $ShortName ($($XmlDecls.Count) declaration(s) <?xml, position invalide=$HasInvalidXmlDecl)" -ForegroundColor Yellow
-        $DeclText = '<?xml version="1.0" encoding="utf-8"?>'
-        if ($XmlDecls.Count -gt 0) { $DeclText = $XmlDecls[0].Value }
+        $Reasons = @()
+        if ($XmlDecls.Count -eq 0) { $Reasons += "aucune decl" }
+        if ($XmlDecls.Count -gt 1) { $Reasons += "$($XmlDecls.Count) decls" }
+        if ($XmlDecls.Count -ge 1 -and $XmlDecls[0].Index -ne 0) { $Reasons += "decl@index=$($XmlDecls[0].Index) (commentaire/whitespace avant)" }
+        if ($HasBom) { $Reasons += "BOM UTF-8" }
+        Write-Host "  [FIX]     $ShortName ($($Reasons -join ', '))" -ForegroundColor Yellow
 
+        # Retire TOUTES les declarations existantes (parcours arriere)
         for ($i = $XmlDecls.Count - 1; $i -ge 0; $i--) {
             $m = $XmlDecls[$i]
             $Content = $Content.Remove($m.Index, $m.Length)
         }
-        $Content = $DeclText + "`r`n" + $Content.TrimStart()
+        # Nettoie le whitespace de tete (mais pas les commentaires : la decl doit etre AVANT eux)
+        $Content = $Content -replace '^\s+', ''
+        # Prepend la declaration canonique en position 0 (avant commentaires de licence, etc.)
+        $Content = $CanonicalDecl + "`r`n" + $Content
+        # Compresse lignes vides multiples
         $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
+
         [System.IO.File]::WriteAllText($File.FullName, $Content, $UTF8NoBOM)
-        Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
+        Write-Host "            --> Normalise et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray
         $Step2Repaired++
     }
 
+    # Verification finale stricte : decl en index 0, exactement 1, pas de BOM
     $RemainingInvalid = @()
     foreach ($File in $Files) {
+        $Bytes = [System.IO.File]::ReadAllBytes($File.FullName)
+        if ($Bytes.Length -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF) {
+            $RemainingInvalid += "$($File.FullName) (BOM)"; continue
+        }
         $Content = [System.IO.File]::ReadAllText($File.FullName)
         $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
-        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
-        foreach ($Decl in $XmlDecls) {
-            if ($Decl.Index -ne $LeadingWhitespaceLength) { $RemainingInvalid += $File.FullName; break }
-        }
-        if ($XmlDecls.Count -gt 1) { $RemainingInvalid += $File.FullName }
+        if ($XmlDecls.Count -ne 1) { $RemainingInvalid += "$($File.FullName) ($($XmlDecls.Count) decls)"; continue }
+        if ($XmlDecls[0].Index -ne 0) { $RemainingInvalid += "$($File.FullName) (decl@$($XmlDecls[0].Index))" }
     }
     if ($RemainingInvalid.Count -gt 0) {
-        Write-Host "  [ERREUR]  XML launcher/res encore invalide(s) apres reparation :" -ForegroundColor Red
+        Write-Host "  [ERREUR]  XML res encore invalide(s) apres normalisation :" -ForegroundColor Red
         $RemainingInvalid | Sort-Object -Unique | ForEach-Object { Write-Host "            $_" -ForegroundColor Red }
-        throw "RepairIcons incomplet : declarations <?xml invalides restantes."
+        throw "RepairIcons incomplet : XML invalides restants."
     }
 
     Write-Host ""

@@ -97,6 +97,18 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     public static final String ACTION_STOP = "com.fhm.radiosphere.ACTION_STOP_MEDIA";
     public static final String ACTION_DISMISS = "com.fhm.radiosphere.ACTION_DISMISS_NOTIFICATION";
     public static final String BROADCAST_TOGGLE = "com.fhm.radiosphere.TOGGLE_PLAYBACK";
+    // v1.4.x: AA dual-engine fix — JS asks the service to play natively when AA is connected,
+    // so the WebView <audio> stops fighting ExoPlayer for audio focus.
+    public static final String ACTION_PLAY_STATION = "com.fhm.radiosphere.ACTION_PLAY_STATION";
+
+    // v1.4.x: SharedPreferences key holding ALL favorites (no AA filter) used by
+    // the native steering-wheel Skip queue. KEY_FAVORITES keeps the AA-filtered list
+    // used to build the browse tree.
+    private static final String KEY_ALL_FAVORITES = "all_favorites_json";
+
+    // v1.4.x: True while an Android Auto / Auto-like host is connected to the MediaBrowserService.
+    // Used to (a) make AudioFocus transient losses non-pausing and (b) tell JS to release its <audio>.
+    private static volatile boolean androidAutoConnected = false;
 
     // v1.3.5: True when playback is driven by the WebView/<audio> (mirror mode).
     // In that case, MediaSession callbacks must NOT touch ExoPlayer — they forward
@@ -177,6 +189,16 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     }
 
     /**
+     * v1.4.x: Push notification for the FULL favorites list (no AA filter), used by
+     * the native Skip queue. No browse-tree refresh needed (the browse tree uses the
+     * filtered list via updateFavorites()).
+     */
+    public static void updateAllFavorites(String json) {
+        Log.d(TAG, "updateAllFavorites called, instance=" + (activeInstance != null));
+        // No-op: native side reads SharedPreferences on demand via loadAllFavorites().
+    }
+
+    /**
      * Called by RadioAutoPlugin.syncRecents() to notify the running service
      * that recents have been updated. Triggers a browse tree refresh.
      */
@@ -201,11 +223,22 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // --- AudioFocus ---
 
     private final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = focusChange -> {
+        Log.d(TAG, "audioFocusChange=" + focusChange + " androidAutoConnected=" + androidAutoConnected);
         switch (focusChange) {
             case AudioManager.AUDIOFOCUS_LOSS:
-            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
                 player.pause();
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                break;
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+                // v1.4.x: AA emits a flurry of transient focus losses for navigation beeps
+                // and assistant. Pausing on every one of them is what cuts the stream
+                // immediately after start. Duck instead while AA is connected.
+                if (androidAutoConnected) {
+                    player.setVolume(0.2f);
+                } else {
+                    player.pause();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                }
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 player.setVolume(1.0f);
@@ -374,6 +407,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                         currentStation != null ? currentStation.name : "Radio Sphere",
                         false, cachedMirrorArtwork);
                     notifyJsVehicleDisconnected();
+                    if (androidAutoConnected) {
+                        androidAutoConnected = false;
+                        notifyJsAndroidAutoConnection(false);
+                    }
                 }
             }
         };
@@ -413,9 +450,41 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             return START_NOT_STICKY;
         }
 
+        // v1.4.x: JS asks the service to play a station natively (AA is connected).
+        // This bypasses mirror mode entirely so ExoPlayer is the single audio source.
+        if (ACTION_PLAY_STATION.equals(action)) {
+            String name = intent.getStringExtra("station_name");
+            String logo = intent.getStringExtra("station_logo");
+            String stationId = intent.getStringExtra("station_id");
+            String streamUrl = intent.getStringExtra("stream_url");
+            String country = intent.getStringExtra("station_country");
+            String tags = intent.getStringExtra("station_tags");
+            if (name == null) name = "Radio Sphere";
+            if (logo == null) logo = "";
+            if (stationId == null) stationId = "";
+            if (streamUrl == null) streamUrl = "";
+            if (country == null) country = "";
+            if (tags == null) tags = "";
+            if (streamUrl.isEmpty()) {
+                Log.w(TAG, "ACTION_PLAY_STATION: missing stream_url, ignoring");
+                return START_NOT_STICKY;
+            }
+            mirrorMode = false;
+            StationData station = new StationData(stationId, name, streamUrl, logo, country, tags);
+            playStation(station);
+            return START_NOT_STICKY;
+        }
+
         // Any ACTION_UPDATE coming from the JS layer marks us as in mirror mode
         // (so MediaSession callbacks know to forward commands instead of touching ExoPlayer).
+        // v1.4.x: BUT — when AA is connected, the JS layer must have released its <audio>
+        // and ExoPlayer is the truth. Ignore ACTION_UPDATE entirely in that case to avoid
+        // flipping back to mirror mode (which would silence the native playback).
         if (ACTION_UPDATE.equals(action)) {
+            if (androidAutoConnected) {
+                Log.d(TAG, "ACTION_UPDATE ignored: androidAutoConnected=true (native is the source of truth)");
+                return START_NOT_STICKY;
+            }
             mirrorMode = true;
         }
 
@@ -572,9 +641,39 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         Log.d(TAG, "mediaCommand sent to JS: " + command);
     }
 
+    /**
+     * v1.4.x: Emit the AA connection state to JS so PlayerContext can release its
+     * WebView <audio> (and optionally delegate the running station back to ExoPlayer).
+     */
+    private void notifyJsAndroidAutoConnection(boolean connected) {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null) {
+            Log.w(TAG, "notifyJsAndroidAutoConnection(" + connected + "): no active plugin instance");
+            return;
+        }
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("connected", connected);
+        plugin.notifyListenersExternal("androidAutoConnection", data);
+        Log.d(TAG, "androidAutoConnection event sent to JS: " + connected);
+    }
+
+    private static boolean isAndroidAutoClient(String pkg) {
+        if (pkg == null) return false;
+        return pkg.startsWith("com.google.android.projection.gearhead")
+            || pkg.startsWith("com.google.android.googlequicksearchbox")
+            || pkg.startsWith("com.google.android.carassistant")
+            || pkg.startsWith("com.google.android.embedded.projection")
+            || pkg.startsWith("com.android.car")
+            || pkg.contains("automotive");
+    }
+
     @Override
     public void onDestroy() {
         activeInstance = null;
+        if (androidAutoConnected) {
+            androidAutoConnected = false;
+            notifyJsAndroidAutoConnection(false);
+        }
         // Unregister noisy receiver
         if (noisyReceiverRegistered && noisyReceiver != null) {
             try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
@@ -600,6 +699,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     @Override
     public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
         Log.d(TAG, "onGetRoot called by: " + clientPackageName);
+        if (isAndroidAutoClient(clientPackageName) && !androidAutoConnected) {
+            androidAutoConnected = true;
+            Log.d(TAG, "Android Auto host detected -> releasing WebView audio");
+            notifyJsAndroidAutoConnection(true);
+        }
         return new BrowserRoot(ROOT_ID, null);
     }
 
@@ -686,6 +790,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             Log.d(TAG, "onPlayFromMediaId: " + mediaId);
             // v1.3.5: Android Auto / Auto-like clients drive playback natively → leave mirror mode.
             mirrorMode = false;
+            // v1.4.x: Defensively tell the WebView to release its <audio> in case the
+            // androidAutoConnection event was missed (cold start, listener not yet wired).
+            notifyJsCommand("pause");
 
             // Strip "station:" prefix if present
             String stationId = mediaId.startsWith(STATION_PREFIX) ? mediaId.substring(STATION_PREFIX.length()) : mediaId;
@@ -700,7 +807,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             }
 
             // 2. Fallback: search in favorites
-            List<StationData> favorites = loadStations(KEY_FAVORITES);
+            List<StationData> favorites = loadAllFavorites();
             for (int i = 0; i < favorites.size(); i++) {
                 if (favorites.get(i).id.equals(stationId)) {
                     currentStations = favorites;
@@ -844,7 +951,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         public void onPlayFromSearch(String query, Bundle extras) {
             mirrorMode = false;
             if (query == null || query.trim().isEmpty()) {
-                List<StationData> favorites = loadStations(KEY_FAVORITES);
+                List<StationData> favorites = loadAllFavorites();
                 if (!favorites.isEmpty()) {
                     currentStations = favorites;
                     currentIndex = 0;
@@ -1197,7 +1304,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
      */
     private void updatePlaybackQueueFor(StationData station) {
         if (station == null) return;
-        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        List<StationData> favorites = loadAllFavorites();
         for (int i = 0; i < favorites.size(); i++) {
             if (favorites.get(i).id.equals(station.id)) {
                 playbackQueue = favorites;
@@ -1237,7 +1344,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
      *  - No favorites and no current station -> empty queue (skip handlers no-op).
      */
     private void seedPlaybackQueueFromFavorites(StationData station) {
-        List<StationData> favorites = loadStations(KEY_FAVORITES);
+        List<StationData> favorites = loadAllFavorites();
         if (!favorites.isEmpty()) {
             if (station != null) {
                 for (int i = 0; i < favorites.size(); i++) {
@@ -1348,6 +1455,23 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     }
 
     // --- Data Helpers ---
+
+    /**
+     * v1.4.x: Load the FULL favorites list (no Android-Auto filter) used for the
+     * native Skip queue. Falls back to the AA-filtered list if JS hasn't pushed the
+     * full list yet (older app versions).
+     */
+    private List<StationData> loadAllFavorites() {
+        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_ALL_FAVORITES, "");
+        if (json == null || json.isEmpty() || "[]".equals(json)) {
+            return loadStations(KEY_FAVORITES);
+        }
+        List<StationData> list = parseStationsJson(json);
+        if (list.isEmpty()) {
+            return loadStations(KEY_FAVORITES);
+        }
+        return list;
+    }
 
     private List<StationData> loadStations(String key) {
         String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(key, "[]");

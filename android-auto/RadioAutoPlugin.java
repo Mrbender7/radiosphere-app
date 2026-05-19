@@ -23,6 +23,7 @@ public class RadioAutoPlugin extends Plugin {
     private static RadioAutoPlugin activeInstance;
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
+    private static final String KEY_ALL_FAVORITES = "all_favorites_json";
     private static final String KEY_RECENTS = "recents_json";
     private static final String KEY_PLAYBACK_STATE = "playback_state_json";
     private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";
@@ -60,6 +61,48 @@ public class RadioAutoPlugin extends Plugin {
         String stations = call.getString("stations", "[]");
         getPrefs().edit().putString(KEY_FAVORITES, stations).apply();
         RadioBrowserService.updateFavorites(stations);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void syncAllFavorites(PluginCall call) {
+        String stations = call.getString("stations", "[]");
+        getPrefs().edit().putString(KEY_ALL_FAVORITES, stations).apply();
+        RadioBrowserService.updateAllFavorites(stations);
+        call.resolve();
+    }
+
+    /**
+     * v1.4.x: Tell the native service to play a station directly via ExoPlayer.
+     * Used by JS when Android Auto is connected so the WebView <audio> doesn't
+     * fight ExoPlayer for AudioFocus.
+     */
+    @PluginMethod
+    public void playStationNative(PluginCall call) {
+        String stationId = call.getString("stationId", "");
+        String name = call.getString("name", "");
+        String logo = call.getString("logo", "");
+        String streamUrl = call.getString("streamUrl", "");
+        String country = call.getString("country", "");
+        String tags = call.getString("tags", "");
+        if (streamUrl == null || streamUrl.isEmpty()) {
+            call.reject("Missing streamUrl");
+            return;
+        }
+        Context ctx = getContext();
+        Intent serviceIntent = new Intent(ctx, RadioBrowserService.class);
+        serviceIntent.setAction(RadioBrowserService.ACTION_PLAY_STATION);
+        serviceIntent.putExtra("station_id", stationId);
+        serviceIntent.putExtra("station_name", name);
+        serviceIntent.putExtra("station_logo", logo);
+        serviceIntent.putExtra("stream_url", streamUrl);
+        serviceIntent.putExtra("station_country", country);
+        serviceIntent.putExtra("station_tags", tags);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ctx.startForegroundService(serviceIntent);
+        } else {
+            ctx.startService(serviceIntent);
+        }
         call.resolve();
     }
 

@@ -21,10 +21,19 @@ export interface VehicleDisconnectedEvent {
 
 export interface RadioAutoPluginInterface {
   syncFavorites(options: { stations: string }): Promise<void>;
+  syncAllFavorites(options: { stations: string }): Promise<void>;
   syncRecents(options: { stations: string }): Promise<void>;
   setDiscoveriesCountry(options: { country: string }): Promise<void>;
   clearAppData(): Promise<void>;
   stopService(): Promise<void>;
+  playStationNative(options: {
+    stationId: string;
+    name: string;
+    logo: string;
+    streamUrl: string;
+    country: string;
+    tags: string;
+  }): Promise<void>;
   notifyPlaybackState(options: {
     stationId: string;
     name: string;
@@ -37,6 +46,7 @@ export interface RadioAutoPluginInterface {
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
+  addListener(event: 'androidAutoConnection', callback: (data: { connected: boolean }) => void): Promise<{ remove: () => void }>;
 }
 
 export const RadioAutoPlugin = registerPlugin<RadioAutoPluginInterface>('RadioAutoPlugin');
@@ -170,5 +180,44 @@ export async function setDiscoveriesCountryNative(country: string): Promise<void
     console.log('[RadioAuto] Discoveries country set to:', country || '(worldwide)');
   } catch (e) {
     console.log('[RadioAuto] setDiscoveriesCountry not available (expected in browser)', e);
+  }
+}
+
+/**
+ * v1.4.x: Sync the FULL favorites list (no AA filter) for the native Skip queue.
+ */
+export async function syncAllFavoritesToNative(stations: RadioStation[]): Promise<void> {
+  if (!isCapacitorAndroid()) return;
+  try {
+    await RadioAutoPlugin.syncAllFavorites({
+      stations: JSON.stringify(stations.map(s => ({
+        id: s.id, name: s.name, streamUrl: s.streamUrl, logo: s.logo,
+        country: s.country, countryCode: s.countryCode, tags: s.tags,
+        language: s.language, codec: s.codec, bitrate: s.bitrate,
+        votes: s.votes, homepage: s.homepage,
+      }))),
+    });
+  } catch (e) {
+    console.log('[RadioAuto] syncAllFavorites not available', e);
+  }
+}
+
+/**
+ * v1.4.x: Ask the native service to play a station via ExoPlayer.
+ * Used when Android Auto is connected, to avoid WebView <audio> vs ExoPlayer focus war.
+ */
+export async function playStationNative(station: RadioStation): Promise<void> {
+  if (!isCapacitorAndroid()) return;
+  try {
+    await RadioAutoPlugin.playStationNative({
+      stationId: station.id,
+      name: station.name,
+      logo: station.logo || '',
+      streamUrl: station.streamUrl,
+      country: station.country || '',
+      tags: (station.tags || []).join(','),
+    });
+  } catch (e) {
+    console.log('[RadioAuto] playStationNative not available', e);
   }
 }

@@ -23,6 +23,7 @@ public class RadioAutoPlugin extends Plugin {
     private static RadioAutoPlugin activeInstance;
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
+    private static final String KEY_ALL_FAVORITES = "all_favorites_json";
     private static final String KEY_RECENTS = "recents_json";
     private static final String KEY_PLAYBACK_STATE = "playback_state_json";
     private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";

@@ -1446,6 +1446,23 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     // --- Data Helpers ---
 
+    /**
+     * v1.4.x: Load the FULL favorites list (no Android-Auto filter) used for the
+     * native Skip queue. Falls back to the AA-filtered list if JS hasn't pushed the
+     * full list yet (older app versions).
+     */
+    private List<StationData> loadAllFavorites() {
+        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_ALL_FAVORITES, "");
+        if (json == null || json.isEmpty() || "[]".equals(json)) {
+            return loadStations(KEY_FAVORITES);
+        }
+        List<StationData> list = parseStationsJson(json);
+        if (list.isEmpty()) {
+            return loadStations(KEY_FAVORITES);
+        }
+        return list;
+    }
+
     private List<StationData> loadStations(String key) {
         String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(key, "[]");
         return parseStationsJson(json);

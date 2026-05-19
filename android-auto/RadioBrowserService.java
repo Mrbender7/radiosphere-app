@@ -436,9 +436,41 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             return START_NOT_STICKY;
         }
 
+        // v1.4.x: JS asks the service to play a station natively (AA is connected).
+        // This bypasses mirror mode entirely so ExoPlayer is the single audio source.
+        if (ACTION_PLAY_STATION.equals(action)) {
+            String name = intent.getStringExtra("station_name");
+            String logo = intent.getStringExtra("station_logo");
+            String stationId = intent.getStringExtra("station_id");
+            String streamUrl = intent.getStringExtra("stream_url");
+            String country = intent.getStringExtra("station_country");
+            String tags = intent.getStringExtra("station_tags");
+            if (name == null) name = "Radio Sphere";
+            if (logo == null) logo = "";
+            if (stationId == null) stationId = "";
+            if (streamUrl == null) streamUrl = "";
+            if (country == null) country = "";
+            if (tags == null) tags = "";
+            if (streamUrl.isEmpty()) {
+                Log.w(TAG, "ACTION_PLAY_STATION: missing stream_url, ignoring");
+                return START_NOT_STICKY;
+            }
+            mirrorMode = false;
+            StationData station = new StationData(stationId, name, streamUrl, logo, country, tags);
+            playStation(station);
+            return START_NOT_STICKY;
+        }
+
         // Any ACTION_UPDATE coming from the JS layer marks us as in mirror mode
         // (so MediaSession callbacks know to forward commands instead of touching ExoPlayer).
+        // v1.4.x: BUT — when AA is connected, the JS layer must have released its <audio>
+        // and ExoPlayer is the truth. Ignore ACTION_UPDATE entirely in that case to avoid
+        // flipping back to mirror mode (which would silence the native playback).
         if (ACTION_UPDATE.equals(action)) {
+            if (androidAutoConnected) {
+                Log.d(TAG, "ACTION_UPDATE ignored: androidAutoConnected=true (native is the source of truth)");
+                return START_NOT_STICKY;
+            }
             mirrorMode = true;
         }
 

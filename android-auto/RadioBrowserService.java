@@ -213,11 +213,22 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // --- AudioFocus ---
 
     private final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = focusChange -> {
+        Log.d(TAG, "audioFocusChange=" + focusChange + " androidAutoConnected=" + androidAutoConnected);
         switch (focusChange) {
             case AudioManager.AUDIOFOCUS_LOSS:
-            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
                 player.pause();
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                break;
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+                // v1.4.x: AA emits a flurry of transient focus losses for navigation beeps
+                // and assistant. Pausing on every one of them is what cuts the stream
+                // immediately after start. Duck instead while AA is connected.
+                if (androidAutoConnected) {
+                    player.setVolume(0.2f);
+                } else {
+                    player.pause();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                }
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 player.setVolume(1.0f);

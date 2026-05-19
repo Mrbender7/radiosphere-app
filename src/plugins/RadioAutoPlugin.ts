@@ -21,10 +21,19 @@ export interface VehicleDisconnectedEvent {
 
 export interface RadioAutoPluginInterface {
   syncFavorites(options: { stations: string }): Promise<void>;
+  syncAllFavorites(options: { stations: string }): Promise<void>;
   syncRecents(options: { stations: string }): Promise<void>;
   setDiscoveriesCountry(options: { country: string }): Promise<void>;
   clearAppData(): Promise<void>;
   stopService(): Promise<void>;
+  playStationNative(options: {
+    stationId: string;
+    name: string;
+    logo: string;
+    streamUrl: string;
+    country: string;
+    tags: string;
+  }): Promise<void>;
   notifyPlaybackState(options: {
     stationId: string;
     name: string;
@@ -37,6 +46,7 @@ export interface RadioAutoPluginInterface {
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
+  addListener(event: 'androidAutoConnection', callback: (data: { connected: boolean }) => void): Promise<{ remove: () => void }>;
 }
 
 export const RadioAutoPlugin = registerPlugin<RadioAutoPluginInterface>('RadioAutoPlugin');

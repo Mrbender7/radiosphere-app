@@ -97,6 +97,18 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     public static final String ACTION_STOP = "com.fhm.radiosphere.ACTION_STOP_MEDIA";
     public static final String ACTION_DISMISS = "com.fhm.radiosphere.ACTION_DISMISS_NOTIFICATION";
     public static final String BROADCAST_TOGGLE = "com.fhm.radiosphere.TOGGLE_PLAYBACK";
+    // v1.4.x: AA dual-engine fix — JS asks the service to play natively when AA is connected,
+    // so the WebView <audio> stops fighting ExoPlayer for audio focus.
+    public static final String ACTION_PLAY_STATION = "com.fhm.radiosphere.ACTION_PLAY_STATION";
+
+    // v1.4.x: SharedPreferences key holding ALL favorites (no AA filter) used by
+    // the native steering-wheel Skip queue. KEY_FAVORITES keeps the AA-filtered list
+    // used to build the browse tree.
+    private static final String KEY_ALL_FAVORITES = "all_favorites_json";
+
+    // v1.4.x: True while an Android Auto / Auto-like host is connected to the MediaBrowserService.
+    // Used to (a) make AudioFocus transient losses non-pausing and (b) tell JS to release its <audio>.
+    private static volatile boolean androidAutoConnected = false;
 
     // v1.3.5: True when playback is driven by the WebView/<audio> (mirror mode).
     // In that case, MediaSession callbacks must NOT touch ExoPlayer — they forward

@@ -39,9 +39,12 @@ function Invoke-RepairLauncherIcons {
     Write-Host "    Etape 2 : declarations <?xml ?> invalides dans res/*.xml" -ForegroundColor Cyan
     Write-Host "============================================================" -ForegroundColor Cyan
 
+    $Folder = (Resolve-Path -LiteralPath $Folder).Path
+    Write-Host "    Projet cible : $Folder" -ForegroundColor Yellow
+
     if (!(Test-Path $Folder)) {
         Write-Host "ERREUR: Dossier projet introuvable : $Folder" -ForegroundColor Red
-        return
+        throw "Dossier projet introuvable."
     }
 
     $ResValues   = Join-Path $Folder "android/app/src/main/res/values"
@@ -112,7 +115,7 @@ function Invoke-RepairLauncherIcons {
     $ResRoot = Join-Path $Folder "android/app/src/main/res"
     if (!(Test-Path $ResRoot)) {
         Write-Host "  [ERREUR]  Dossier res introuvable : $ResRoot" -ForegroundColor Red
-        return
+        throw "Dossier res introuvable."
     }
 
     $Files = Get-ChildItem -LiteralPath $ResRoot -Recurse -File -Filter "*.xml"
@@ -125,13 +128,10 @@ function Invoke-RepairLauncherIcons {
             $Step2Missing++; continue
         }
         $Content = [System.IO.File]::ReadAllText($File.FullName)
-        $XmlDecls = [regex]::Matches($Content, '<\?xml[^?]*\?>')
-        $LeadingWhitespaceLength = ([regex]::Match($Content, '^\s*')).Length
-        $HasInvalidXmlDecl = $false
-        foreach ($Decl in $XmlDecls) {
-            if ($Decl.Index -ne $LeadingWhitespaceLength) { $HasInvalidXmlDecl = $true; break }
-        }
-        if (($XmlDecls.Count -le 1) -and (-not $HasInvalidXmlDecl)) {
+        $TrimmedContent = $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
+        $XmlDecls = [regex]::Matches($TrimmedContent, '<\?xml[^?]*\?>')
+        $HasInvalidXmlDecl = ($XmlDecls.Count -gt 1) -or (($XmlDecls.Count -eq 1) -and ($XmlDecls[0].Index -ne 0))
+        if (-not $HasInvalidXmlDecl) {
             Write-Host "  [OK]      $ShortName" -ForegroundColor Green
             $Step2Clean++; continue
         }
@@ -140,11 +140,8 @@ function Invoke-RepairLauncherIcons {
         $DeclText = '<?xml version="1.0" encoding="utf-8"?>'
         if ($XmlDecls.Count -gt 0) { $DeclText = $XmlDecls[0].Value }
 
-        for ($i = $XmlDecls.Count - 1; $i -ge 0; $i--) {
-            $m = $XmlDecls[$i]
-            $Content = $Content.Remove($m.Index, $m.Length)
-        }
-        $Content = $DeclText + "`r`n" + $Content.TrimStart()
+        $Content = [regex]::Replace($TrimmedContent, '<\?xml[^?]*\?>', '')
+        $Content = $DeclText + "`r`n" + $Content.TrimStart([char]0xFEFF, [char]0x200B, [char]0x00A0, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A)
         $Content = [regex]::Replace($Content, "(\r?\n){3,}", "`r`n`r`n")
         [System.IO.File]::WriteAllText($File.FullName, $Content, $UTF8NoBOM)
         Write-Host "            --> Repare et reecrit en UTF-8 sans BOM" -ForegroundColor DarkGray

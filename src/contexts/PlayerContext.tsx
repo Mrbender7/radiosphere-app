@@ -442,7 +442,31 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
             }
           }
         }).then((listener: { remove: () => void }) => {
-          // Track this listener too — append cleanup chain.
+          const prev = vehicleDisconnectRemove;
+          vehicleDisconnectRemove = () => { try { prev?.(); } catch {} listener.remove(); };
+        });
+
+        // v1.4.x: Android Auto connection — release WebView <audio> and delegate to native.
+        RadioAutoPlugin.addListener('androidAutoConnection', (data: any) => {
+          const connected = !!data?.connected;
+          console.log('[RadioSphere] androidAutoConnection:', connected);
+          if (connected) {
+            try {
+              const audio = audioRef.current;
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+            } catch {}
+            stopSilentLoop();
+            stopHeartbeat();
+            // If a station was playing, hand it off to ExoPlayer natively.
+            const st = currentStationRef.current;
+            if (st && isPlayingRef.current) {
+              playStationNative(st);
+            }
+            isPlayingRef.current = false;
+          }
+        }).then((listener: { remove: () => void }) => {
           const prev = vehicleDisconnectRemove;
           vehicleDisconnectRemove = () => { try { prev?.(); } catch {} listener.remove(); };
         });

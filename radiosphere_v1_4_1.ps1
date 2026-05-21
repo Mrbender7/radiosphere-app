@@ -934,8 +934,32 @@ if ($MainAct) {
 # ===================================================================
 npx cap sync
 
-# Note : Les icones (ic_launcher*) sont a generer manuellement via
-# Android Studio > New > Image Asset apres ouverture du projet.
+# ===================================================================
+# Injection automatique des icones validees depuis docs/ICONES_APP/
+# (ecrase android/app/src/main/res/ avec les fichiers du repo)
+# ===================================================================
+$IconsSource = "docs/ICONES_APP"
+$ResTarget   = "android/app/src/main/res"
+
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> Injection des icones depuis $IconsSource" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+
+if (Test-Path $IconsSource) {
+    $IconFiles = Get-ChildItem -Path $IconsSource -Recurse -File
+    if ($IconFiles.Count -eq 0) {
+        Write-Host "  [WARN] $IconsSource est vide -- aucune icone copiee." -ForegroundColor Yellow
+    } else {
+        Copy-Item -Path (Join-Path $IconsSource "*") -Destination $ResTarget -Recurse -Force
+        Write-Host "  [OK]   $($IconFiles.Count) fichier(s) copie(s) dans $ResTarget" -ForegroundColor Green
+    }
+} else {
+    Write-Host "  [SKIP] Dossier $IconsSource introuvable dans le repo -- icones par defaut conservees." -ForegroundColor Yellow
+    Write-Host "         Cree docs/ICONES_APP/ dans le repo GitHub avec la meme arborescence que res/" -ForegroundColor DarkGray
+    Write-Host "         (mipmap-*, drawable, values, etc.) pour automatiser l'injection." -ForegroundColor DarkGray
+}
+
 
 Write-Host ""
 Write-Host ">>> Ouverture d'Android Studio..." -ForegroundColor Cyan

@@ -1144,7 +1144,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         player.pause();
         player.stop();
         player.clearMediaItems();
-        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+        // v1.4.2: do NOT push STATE_STOPPED here — this is an internal teardown right before
+        // we load the next stream. Emitting STOPPED makes the Android Auto UI flicker
+        // (controls vanish then reappear). Stay in BUFFERING so AA shows continuous loading.
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
     }
 
     private void tryProtocolFallback() {

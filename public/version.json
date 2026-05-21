@@ -1,4 +1,4 @@
 {
-  "latestVersion": "1.4.1",
-  "releaseNotes": "Hotfix Android Auto : lecture stable au démarrage depuis la voiture, contrôles volant/écran fonctionnels sur tous les favoris, plus de conflit entre lecture téléphone et voiture."
+  "latestVersion": "1.4.2",
+  "releaseNotes": "Mise à jour de conformité Google Play (version 20). Cumule les correctifs Android Auto de la v1.4.1."
 }

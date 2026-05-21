@@ -1,15 +1,12 @@
-# radiosphere_v1_4_1.ps1
-# v1.4.1 -- HOTFIX Android Auto: dual-engine (WebView <-> ExoPlayer), focus audio, Next/Prev volant
-# Notes v1.4.1:
-#   - Detection hote Android Auto (gearhead/carassistant) -> release du <audio> WebView a la connexion
-#   - Audio focus: ducking au lieu de pause sur LOSS_TRANSIENT quand AA connecte (fix "demarre puis coupe")
-#   - Delegation native ACTION_PLAY_STATION (mirrorMode=false) pour eviter la guerre de focus
-#   - File Next/Prev volant ancree sur la TOTALITE des favoris (et non plus seulement isAndroidAuto)
-#   - Sync auto VersionName -> UpdateModal.tsx + public/version.json (3 sources de verite alignees)
+ # radiosphere_v1_4_2.ps1
+# v1.4.2 -- Bump de version Google Play (cumul des correctifs v1.4.1)
+# Notes v1.4.2:
+#   - Incrementation versionCode 20 / versionName 1.4.2 pour upload Play Store
+#   - Cumul des correctifs Android Auto v1.4.1 (dual-engine, focus audio, Next/Prev volant)
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 #
 # USAGE :
-#   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_4_2.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
@@ -20,14 +17,14 @@
 # =====================================================================
 
 
-$VersionCode = 19
-$VersionName = "1.4.1"
+$VersionCode = 20
+$VersionName = "1.4.2"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.4.1 (version 19)"
+$ProjectFolder = "radiosphere-1.4.2 (version 20)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.4.1 - Android Auto hotfix" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.2 - Bump Google Play" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

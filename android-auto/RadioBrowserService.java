@@ -380,7 +380,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .build();
         player = new ExoPlayer.Builder(this)
             .setLoadControl(loadControl)
-            .setAudioAttributes(audioAttrs, true)         // handleAudioFocus = true
+            // v1.4.2: handleAudioFocus = FALSE — our custom OnAudioFocusChangeListener
+            // is the sole owner of focus decisions (ducking on AA, resumeOnFocusGain, etc.).
+            // Letting ExoPlayer auto-manage focus short-circuits the listener and forces a
+            // hard pause on every transient loss, which cuts the stream immediately on AA.
+            .setAudioAttributes(audioAttrs, false)        // handleAudioFocus = false
             .setHandleAudioBecomingNoisy(true)             // pause on BT/headset/vehicle disconnect
             .build();
         player.addListener(playerListener);

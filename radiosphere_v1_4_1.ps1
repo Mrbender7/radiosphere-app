@@ -946,6 +946,11 @@ Write-Host "============================================================" -Foreg
 Write-Host ">>> Injection des icones depuis $IconsSource" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
+# Nettoyage strict des anciens ic_launcher pour eviter Duplicate resources (.webp de Capacitor, etc.)
+Write-Host "  [CLEAN] Suppression des anciens ic_launcher* dans les mipmap et drawable..." -ForegroundColor DarkGray
+Remove-Item -Path "$ResTarget/mipmap-*/ic_launcher*.*" -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$ResTarget/drawable/ic_launcher_background.*" -Force -ErrorAction SilentlyContinue
+
 if (Test-Path $IconsSource) {
     $IconFiles = Get-ChildItem -Path $IconsSource -Recurse -File
     if ($IconFiles.Count -eq 0) {

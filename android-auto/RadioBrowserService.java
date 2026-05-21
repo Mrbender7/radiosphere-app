@@ -222,10 +222,18 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     // --- AudioFocus ---
 
+    // v1.4.2: When TRUE, the next AUDIOFOCUS_GAIN auto-resumes playback.
+    // Set on TRANSIENT loss that caused a pause; cleared on any user-initiated pause/stop
+    // or after we actually resume.
+    private boolean resumeOnFocusGain = false;
+
     private final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = focusChange -> {
-        Log.d(TAG, "audioFocusChange=" + focusChange + " androidAutoConnected=" + androidAutoConnected);
+        Log.d(TAG, "audioFocusChange=" + focusChange + " androidAutoConnected=" + androidAutoConnected
+            + " resumeOnFocusGain=" + resumeOnFocusGain);
         switch (focusChange) {
             case AudioManager.AUDIOFOCUS_LOSS:
+                // Permanent loss — do not auto-resume.
+                resumeOnFocusGain = false;
                 player.pause();
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 break;
@@ -236,13 +244,21 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 if (androidAutoConnected) {
                     player.setVolume(0.2f);
                 } else {
+                    resumeOnFocusGain = true; // v1.4.2: auto-resume when focus returns
                     player.pause();
                     updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 }
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 player.setVolume(1.0f);
-                // v1.2.2: Do NOT auto-resume — prevents unwanted restart after vehicle disconnect
+                // v1.4.2: auto-resume after a TRANSIENT pause (assistant, call, notification).
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false;
+                    player.setPlayWhenReady(true);
+                    player.play();
+                    updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                    Log.d(TAG, "Auto-resumed after transient focus loss");
+                }
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
                 player.setVolume(0.2f);

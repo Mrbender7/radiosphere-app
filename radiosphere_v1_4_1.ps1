@@ -9,16 +9,16 @@
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
 #
 # USAGE :
-#   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + ouvre Android Studio)
-#   .\radiosphere_v1_4_1.ps1 -RepairIcons    -> Apres Image Asset Studio : repare la collision
-#                                                values/ic_launcher_background.xml + drawable/
-#                                                + retire tout <?xml ?> invalide dans res/*.xml. Ne re-clone PAS.
+#   .\radiosphere_v1_4_1.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#
+# ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
+# (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
+# Le script les copie automatiquement avant l'ouverture d'Android Studio,
+# ecrasant le contenu de android/app/src/main/res/. Plus besoin d'Image Asset Studio.
 # =====================================================================
 # GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-param(
-    [switch]$RepairIcons
-)
+
 
 $VersionCode = 19
 $VersionName = "1.4.1"

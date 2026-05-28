@@ -79,6 +79,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
     private static final String KEY_RECENTS = "recents_json";
+    // v1.4.3: Last station actually played (persisted) — restored on AA cold boot
+    // so onPlay() has a valid station to start when the WebView hasn't pushed anything yet.
+    private static final String KEY_LAST_STATION = "last_station_json";
     private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";
     private static final int DISCOVERIES_LIMIT = 10;
 

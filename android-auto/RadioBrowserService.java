@@ -1445,6 +1445,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private void playStation(StationData station) {
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
+        saveLastStation(station);
         updatePlaybackQueueFor(station);
         triedProtocolFallback = false;
         cancelBufferingTimeout();

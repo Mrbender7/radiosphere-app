@@ -1526,25 +1526,58 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // --- Data Helpers ---
 
     /**
-     * v1.4.x: Load the FULL favorites list (no Android-Auto filter) used for the
-     * native Skip queue. Falls back to the AA-filtered list if JS hasn't pushed the
-     * full list yet (older app versions).
+     * v1.4.3: Native Skip queue uses the AA-flagged favorites only (same list the
+     * user curated for the car). Previously fell back to ALL favorites via
+     * KEY_ALL_FAVORITES — that was inconsistent with the JS mirror-mode queue and
+     * surprised users (steering wheel zapped through phone-only favorites).
      */
     private List<StationData> loadAllFavorites() {
-        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_ALL_FAVORITES, "");
-        if (json == null || json.isEmpty() || "[]".equals(json)) {
-            return loadStations(KEY_FAVORITES);
-        }
-        List<StationData> list = parseStationsJson(json);
-        if (list.isEmpty()) {
-            return loadStations(KEY_FAVORITES);
-        }
-        return list;
+        return loadStations(KEY_FAVORITES);
     }
 
     private List<StationData> loadStations(String key) {
         String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(key, "[]");
         return parseStationsJson(json);
+    }
+
+    /** v1.4.3: persist the last station actually played, used to rehydrate AA on cold boot. */
+    private void saveLastStation(StationData s) {
+        if (s == null) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", s.id);
+            o.put("name", s.name);
+            o.put("streamUrl", s.streamUrl);
+            o.put("logo", s.logo == null ? "" : s.logo);
+            o.put("country", s.country == null ? "" : s.country);
+            o.put("tags", s.tags == null ? "" : s.tags);
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit().putString(KEY_LAST_STATION, o.toString()).apply();
+        } catch (Exception e) {
+            Log.e(TAG, "saveLastStation error", e);
+        }
+    }
+
+    /** v1.4.3: read back the persisted last station, or null if none. */
+    private StationData loadLastStation() {
+        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_LAST_STATION, "");
+        if (json == null || json.isEmpty()) return null;
+        try {
+            JSONObject o = new JSONObject(json);
+            String url = o.optString("streamUrl", "");
+            if (url.isEmpty()) return null;
+            return new StationData(
+                o.optString("id", ""),
+                o.optString("name", "Unknown"),
+                url,
+                o.optString("logo", ""),
+                o.optString("country", ""),
+                o.optString("tags", "")
+            );
+        } catch (Exception e) {
+            Log.e(TAG, "loadLastStation error", e);
+            return null;
+        }
     }
 
     private List<StationData> parseStationsJson(String json) {

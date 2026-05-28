@@ -924,6 +924,26 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 notifyJsCommand("play");
                 return;
             }
+            // v1.4.3: Cold boot AA — onPlay called before any station was loaded.
+            // Recover the last played station (or recents[0] / first favorite) and play it.
+            if (currentStation == null) {
+                StationData last = loadLastStation();
+                if (last == null) {
+                    List<StationData> recents = loadStations(KEY_RECENTS);
+                    if (!recents.isEmpty()) last = recents.get(0);
+                }
+                if (last == null) {
+                    List<StationData> favs = loadStations(KEY_FAVORITES);
+                    if (!favs.isEmpty()) last = favs.get(0);
+                }
+                if (last != null) {
+                    Log.d(TAG, "onPlay: currentStation null -> recovering last=" + last.name);
+                    playStation(last);
+                    return;
+                }
+                Log.w(TAG, "onPlay: no station to recover, ignoring");
+                return;
+            }
             if (currentStation != null) {
                 startAsForeground(currentStation.name, true);
             }

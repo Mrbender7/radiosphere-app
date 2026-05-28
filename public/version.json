@@ -1,4 +1,4 @@
 {
-  "latestVersion": "1.4.2",
-  "releaseNotes": "Mise à jour de conformité Google Play (version 20). Cumule les correctifs Android Auto de la v1.4.1."
+  "latestVersion": "1.4.3",
+  "releaseNotes": "Correctifs Android Auto : la lecture demarre maintenant correctement au demarrage de la voiture (Play sur la derniere station), et le Next/Previous au volant zappe uniquement dans les stations marquees pour Android Auto."
 }

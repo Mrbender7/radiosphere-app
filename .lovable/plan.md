@@ -1,74 +1,78 @@
-## Audit Android Auto — diagnostic et plan de correctif
+## Diagnostic
 
-### Réponse rapide à ta question
-Oui, RadioSphere **a déjà** un vrai service en arrière-plan style Spotify/TuneIn :
-`RadioBrowserService` (Java) est un `MediaBrowserServiceCompat` + foreground service `mediaPlayback` (Android 14+ conforme) avec `MediaSessionCompat`, ExoPlayer natif, gestion AudioFocus, AudioBecomingNoisy, auto-reconnect 3×, notification MediaStyle… Le problème n'est donc **pas** l'absence de service, mais une **coexistence mal gérée entre deux moteurs audio** : le `<audio>` du WebView (côté JS, `PlayerContext`) et l'ExoPlayer natif (côté service).
+**Bug 1 — Play ne démarre pas au boot AA**
+Au démarrage à froid d'Android Auto, l'OS réveille `RadioBrowserService` via `MediaBrowserServiceCompat` et restaure l'UI "dernière station" depuis sa propre persistance MediaSession. Mais côté service :
+- `currentStation == null` (rien n'a encore été pushé par le JS, le WebView n'est pas chargé)
+- `mirrorMode == false`
+- ExoPlayer n'a aucun `MediaItem` préparé
 
-### Diagnostic des deux bugs observés
+Quand l'utilisateur appuie sur Play, `onPlay()` (RadioBrowserService.java:894) tombe dans la branche `currentStation != null` → fausse, puis appelle `requestAudioFocus()` + `player.play()` sur un player vide → silence. Aucun fallback ne ré-hydrate la dernière station.
 
-**Bug 1 — « la station démarre puis se coupe » quand on lance depuis l'écran voiture**
+**Bug 2 — Skip volant zappe dans tous les favoris au lieu de la liste AA**
+En mode mirror, le JS gère bien Next/Prev avec la queue filtrée AA (`autoFavoritesRef`). Mais quand la lecture est lancée par le WebView au démarrage du véhicule, le service n'a pas toujours reçu `ACTION_UPDATE` avant le premier skip → `mirrorMode == false` → fallback natif → `seedPlaybackQueueFromFavorites()` appelle `loadAllFavorites()` qui retourne **tous** les favoris (KEY_ALL_FAVORITES), pas la liste AA-flaggée. C'est cohérent avec ton observation.
 
-Séquence actuelle :
-1. AA appelle `onPlayFromMediaId` → `mirrorMode = false` → `playStation()` → ExoPlayer demande l'AudioFocus et joue.
-2. MAIS le WebView reste vivant : son `silentAudio` (data-URI en boucle, volume 0.01) tourne, le `audioRef` HTMLAudio est encore en mémoire, et le `heartbeat` continue.
-3. ExoPlayer obtient AUDIOFOCUS_GAIN → le silent loop / autre `<audio>` JS perd le focus → renvoie immédiatement un AUDIOFOCUS_LOSS qui repasse vers ExoPlayer via `audioFocusChangeListener` → **`player.pause()`** ligne 207 → STATE_PAUSED → on entend juste le tout début du flux puis silence.
-4. Le JS n'est jamais informé que le natif a pris la main → à la moindre interaction WebView, `pushNative()` est rappelé avec ACTION_UPDATE → `mirrorMode` repasse à `true` et toute la session bascule en miroir, ce qui explique pourquoi la navigation dans la liste AA fonctionne (browse tree) mais aucune lecture native ne tient.
+PS1 `radiosphere_v1_4_2.ps1` : RAS sur la copie `android-auto/` et le manifeste. Juste un bump 1.4.3 / 21 + nouvelle entrée changelog.
 
-**Bug 2 — « lancé depuis le téléphone, impossible de changer de station avec le volant »**
+## Correctifs
 
-Séquence actuelle :
-1. JS joue la station via son `<audio>`, envoie `notifyPlaybackState` → service reçoit `ACTION_UPDATE` → **`mirrorMode = true`**.
-2. Sur appui volant/écran, `onSkipToNext` → mirror mode → `notifyJsCommand("next")` → listener JS `mediaCommand`.
-3. Le listener appelle `getNativeMediaQueue()` qui ne renvoie **que les favoris marqués `isAndroidAuto === true`** (cf. `FavoritesContext.tsx` ligne 38–43 + `nativeMediaQueue.ts`).
-4. Si l'utilisateur n'a flaggé aucune (ou une seule) station pour AA, la queue est vide ou d'un seul élément → `console.warn("ignored: empty queue")` → **aucun changement**.
-5. Le `pause` fonctionne car il transite vers `handlePause()` JS qui agit sur le `<audio>` actif — c'est cohérent avec ton observation.
+### 1. `android-auto/RadioBrowserService.java`
 
-### Audit du script `radiosphere_v1_4_0.ps1`
+**(a) Persister la dernière station jouée**
+- Nouvelle clé SharedPreferences `KEY_LAST_STATION` (JSON sérialisé de `StationData`).
+- Dans `playStation()` : écrire la station courante dans la prefs juste après `currentStation = station`.
+- Nouvelle méthode privée `loadLastStation()` qui lit cette prefs et retourne un `StationData` (ou null).
 
-RAS côté AA : la copie depuis `android-auto/` est faite après chaque sync (lignes 667–673 et 925–932), `foregroundServiceType="mediaPlayback"` est posé (ligne 441), permissions `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` présentes, plugins `RadioAutoPlugin` et `CastPlugin` enregistrés dans `MainActivity`. **Aucune correction nécessaire dans le PS1 pour ces deux bugs**, ils sont 100 % dans le Java + le JS.
+**(b) Fallback Play sur cold boot AA**
+Dans `onPlay()`, avant la branche `mirrorMode` :
+```
+if (!mirrorMode && currentStation == null) {
+    StationData last = loadLastStation();
+    if (last == null) {
+        // 2nd chance: premier des recents puis premier favori AA
+        List<StationData> recents = loadStations(KEY_RECENTS);
+        if (!recents.isEmpty()) last = recents.get(0);
+        else {
+            List<StationData> favs = loadStations(KEY_FAVORITES);
+            if (!favs.isEmpty()) last = favs.get(0);
+        }
+    }
+    if (last != null) {
+        playStation(last);
+        return;
+    }
+}
+```
+Même garde dans `onPause()`/`onStop()` non nécessaire (pas de bug).
 
-### Plan de correctif proposé
+**(c) Restaurer la métadonnée à `onCreate()`**
+À la fin de l'initialisation du `MediaSession`, si `loadLastStation()` renvoie une station, peupler `mediaSession.setMetadata(...)` avec ses infos et `updatePlaybackState(STATE_PAUSED)`. Ça garantit que l'UI AA affiche bien la bonne station ET que `currentStation` est pré-rempli avant même que l'utilisateur n'appuie sur Play (rend le fallback (b) redondant dans le cas nominal, mais on garde les deux par sécurité).
 
-**Objectif** : faire du `RadioBrowserService` la **seule source audio active dès qu'Android Auto est connecté**, et corriger la queue Next/Prev volant quel que soit le mode.
+**(d) Skip natif sur liste AA-flaggée**
+Remplacer `loadAllFavorites()` par `loadStations(KEY_FAVORITES)` dans :
+- `seedPlaybackQueueFromFavorites()` (ligne 1370)
+- `updatePlaybackQueueFor()` (ligne 1330)
+- `onPlayFromSearch()` fallback (ligne 974)
+- `onPlayFromMediaId()` recents fallback reste sur KEY_RECENTS (inchangé)
 
-1. **Détecter la connexion AA côté natif**
-   - Dans `RadioBrowserService.onGetRoot(clientPackageName, …)`, identifier les packages Android Auto (`com.google.android.projection.gearhead`, `com.google.android.googlequicksearchbox`, `com.google.android.carassistant`) et exposer un `static boolean androidAutoConnected`.
-   - Émettre vers JS un nouvel event `androidAutoConnection` (`{ connected: true|false }`) via `RadioAutoPlugin.notifyListenersExternal`.
+Conséquence : le Next/Prev volant — qu'on soit en mirror mode (queue JS = AA-flaggée) ou en mode natif (queue native = AA-flaggée) — utilise toujours la même liste curée par l'utilisateur. `KEY_ALL_FAVORITES` devient inutilisée ; on garde le champ et la méthode `syncAllFavorites` pour compat ascendante mais on ne s'en sert plus.
 
-2. **Côté JS — mettre le `<audio>` WebView en sommeil quand AA est connecté**
-   - Dans `PlayerContext`, ajouter un listener `androidAutoConnection`.
-   - Quand `connected = true` : `audioRef.pause()` + `removeAttribute('src')` + `stopSilentLoop()` + arrêter heartbeat, MAIS ne pas remettre `isPlaying = false` côté UI (l'utilisateur doit voir « lecture en cours » dans le téléphone).
-   - Si une station joue déjà au moment de la connexion, déléguer la lecture au natif via une nouvelle méthode plugin `playStationNative({ stationId, name, streamUrl, logo, country, tags })` qui démarre le service avec une action `ACTION_PLAY_STATION` → bascule `mirrorMode = false` et appelle `playStation()`.
-   - Quand `connected = false` : laisser le natif en mirror mode comme aujourd'hui.
+### 2. Bump version 1.4.3 (21)
 
-3. **Côté natif — nouvelle action `ACTION_PLAY_STATION`**
-   - Dans `onStartCommand`, gérer un payload identique à `ACTION_UPDATE` mais qui force `mirrorMode = false`, construit la `StationData` et appelle `playStation()`.
+- **Renommer** `radiosphere_v1_4_2.ps1` → `archives/radiosphere_v1_4_2.ps1`.
+- **Créer** `radiosphere_v1_4_3.ps1` (copie + `$VersionCode = 21`, `$VersionName = "1.4.3"`, dossier projet `radiosphere_v1_4_3`, commentaire d'entête mis à jour).
+- **`public/version.json`** : `latestVersion = "1.4.3"`, releaseNotes décrivant les 2 fix AA.
+- **`src/components/UpdateModal.tsx`** : `CURRENT_APP_VERSION = "1.4.3"`.
+- **Mémoires** : mettre à jour `mem://technical/android-auto-skip-queue` (queue = favoris AA-flaggés, plus la liste complète) et créer une entrée `mem://technical/android-auto-cold-boot` documentant la persistance `KEY_LAST_STATION` + le fallback `onPlay`.
 
-4. **Côté natif — supprimer la double-pression d'AudioFocus**
-   - `requestAudioFocus()` est appelé deux fois pour un même cycle (dans `playStation` ligne 1281 puis dans `onPlay` ligne 777). Garder uniquement celui de `playStation` et retirer celui de `onPlay` quand `mirrorMode == false` et qu'une session est déjà active.
-   - Dans `audioFocusChangeListener`, ne pas appeler `player.pause()` sur `AUDIOFOCUS_LOSS_TRANSIENT` quand `androidAutoConnected == true` : juste baisser le volume (duck) — AA fait beaucoup de focus transient pour les bips/navigation, et c'est probablement le facteur aggravant du bug 1.
+## Validation post-build (à toi de tester en voiture)
 
-5. **Corriger la queue Next/Prev (bug 2)**
-   - Dans `nativeMediaQueue.ts` / `FavoritesContext.tsx` : quand `androidAutoConnected == true`, exposer **tous les favoris** (pas seulement `isAndroidAuto === true`) car en voiture l'utilisateur s'attend à zapper dans toute sa liste. Conserver le filtre uniquement pour la **construction du browse tree** AA (ce qui est déjà fait dans `RadioBrowserService` via `syncFavorites` + payload filtré).
-   - Alternative plus simple : ajouter un fallback côté natif `onSkipToNext/Previous` qui, si le mirror-mode JS ne répond pas dans 500 ms (queue vide), bascule sur la liste complète des favoris natifs et appelle `playStation()` lui-même.
+1. App fermée côté téléphone → démarrer le moteur → AA affiche la dernière station → appuyer Play → la lecture démarre directement (sans passer par Favoris).
+2. Démarrer une station depuis le téléphone, monter en voiture, appuyer Next au volant → zappe uniquement dans les stations AA-flaggées.
+3. Logcat à filtrer sur `RadioBrowserService` :
+   - `onPlay: currentStation null → recovering last=<nom>` puis `playStation: <nom>`
+   - `[seed] queue = FAVORITES (N)` où N = nombre de favoris AA-flaggés, pas le total.
 
-6. **Petits durcissements**
-   - `onPlayFromMediaId` : avant `playStation()`, envoyer `notifyJsCommand("pause")` au JS pour qu'il libère son `<audio>` proprement — au cas où l'event `androidAutoConnection` aurait raté.
-   - Logguer `androidAutoConnected` dans chaque `onSkipTo*` et chaque changement de focus pour diagnostiquer en logcat la prochaine fois.
+## Hors scope (volontairement non touché)
 
-### Détails techniques (section pour Lovable côté code)
-
-Fichiers touchés :
-- `android-auto/RadioBrowserService.java` : `onGetRoot`, nouveau `ACTION_PLAY_STATION`, ajustement `audioFocusChangeListener`, suppression du double `requestAudioFocus`, fallback Skip.
-- `android-auto/RadioAutoPlugin.java` : nouvelle méthode `playStationNative`, helper pour émettre `androidAutoConnection`.
-- `src/plugins/RadioAutoPlugin.ts` : ajout du type d'event `androidAutoConnection`, ajout `playStationNative()`.
-- `src/contexts/PlayerContext.tsx` : listener `androidAutoConnection`, branchement `playStationNative` quand `connected = true`, garde sur `pushNative` pour ne pas réécrire ACTION_UPDATE pendant que le natif joue.
-- `src/lib/nativeMediaQueue.ts` + `src/contexts/FavoritesContext.tsx` : fournisseur dynamique qui renvoie tous les favoris quand AA est connecté.
-- `radiosphere_v1_4_0.ps1` : **aucun changement structurel** ; juste ajouter dans le commentaire de tête « v1.4.x — AA dual-engine fix : delegate WebView playback to native service when AA is connected ». Pas de bump de version sans ta confirmation (cf. règle mémoire).
-
-### Validation
-- Logcat filtré `RadioBrowserService|RadioSphere` doit montrer :
-  - À la connexion AA : `androidAutoConnected=true` + `[RadioSphere] AA connected — releasing WebView audio`.
-  - Au tap d'une station AA : `playStation:` puis `onPlaybackStateChanged: 2` → `3`, **sans** `AUDIOFOCUS_LOSS` parasite.
-  - Au skip volant : `skipToNext -> index N/M` sur la **liste complète** des favoris.
-- Test manuel à faire après build : lecture depuis AA (doit tenir), lecture lancée depuis téléphone puis skip volant (doit zapper).
+- Le double `requestAudioFocus` mentionné dans `.lovable/plan.md` point 4 — pas lié aux 2 bugs observés ce matin, on le traitera si ça remonte.
+- L'event `androidAutoConnection` — déjà en place, fonctionne.

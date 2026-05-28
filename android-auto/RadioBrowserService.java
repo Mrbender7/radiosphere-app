@@ -79,6 +79,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private static final String PREFS_NAME = "RadioAutoPrefs";
     private static final String KEY_FAVORITES = "favorites_json";
     private static final String KEY_RECENTS = "recents_json";
+    // v1.4.3: Last station actually played (persisted) — restored on AA cold boot
+    // so onPlay() has a valid station to start when the WebView hasn't pushed anything yet.
+    private static final String KEY_LAST_STATION = "last_station_json";
     private static final String KEY_DISCOVERIES_COUNTRY = "discoveries_country";
     private static final int DISCOVERIES_LIMIT = 10;
 
@@ -414,6 +417,29 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         mediaSession.setActive(true);
         setSessionToken(mediaSession.getSessionToken());
         updatePlaybackState(PlaybackStateCompat.STATE_NONE);
+
+        // v1.4.3: Restore last station metadata so AA cold boot shows the right station
+        // AND currentStation is pre-populated for the first onPlay().
+        StationData last = loadLastStation();
+        if (last != null) {
+            currentStation = last;
+            Uri art = (last.logo != null && !last.logo.isEmpty())
+                ? Uri.parse(last.logo.replace("http://", "https://"))
+                : Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
+            MediaMetadataCompat md = new MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, last.id)
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, last.name)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere")
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live")
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, art.toString())
+                .putString(MediaMetadataCompat.METADATA_KEY_ART_URI, art.toString())
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, art.toString())
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1)
+                .build();
+            mediaSession.setMetadata(md);
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            Log.d(TAG, "onCreate: restored last station = " + last.name);
+        }
 
         // Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect → silence)
         noisyReceiver = new BroadcastReceiver() {
@@ -896,6 +922,26 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             // au lieu de démarrer ExoPlayer en parallèle (sinon: 2 sources audio simultanées).
             if (mirrorMode) {
                 notifyJsCommand("play");
+                return;
+            }
+            // v1.4.3: Cold boot AA — onPlay called before any station was loaded.
+            // Recover the last played station (or recents[0] / first favorite) and play it.
+            if (currentStation == null) {
+                StationData last = loadLastStation();
+                if (last == null) {
+                    List<StationData> recents = loadStations(KEY_RECENTS);
+                    if (!recents.isEmpty()) last = recents.get(0);
+                }
+                if (last == null) {
+                    List<StationData> favs = loadStations(KEY_FAVORITES);
+                    if (!favs.isEmpty()) last = favs.get(0);
+                }
+                if (last != null) {
+                    Log.d(TAG, "onPlay: currentStation null -> recovering last=" + last.name);
+                    playStation(last);
+                    return;
+                }
+                Log.w(TAG, "onPlay: no station to recover, ignoring");
                 return;
             }
             if (currentStation != null) {
@@ -1399,6 +1445,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     private void playStation(StationData station) {
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
         currentStation = station;
+        saveLastStation(station);
         updatePlaybackQueueFor(station);
         triedProtocolFallback = false;
         cancelBufferingTimeout();
@@ -1480,25 +1527,58 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // --- Data Helpers ---
 
     /**
-     * v1.4.x: Load the FULL favorites list (no Android-Auto filter) used for the
-     * native Skip queue. Falls back to the AA-filtered list if JS hasn't pushed the
-     * full list yet (older app versions).
+     * v1.4.3: Native Skip queue uses the AA-flagged favorites only (same list the
+     * user curated for the car). Previously fell back to ALL favorites via
+     * KEY_ALL_FAVORITES — that was inconsistent with the JS mirror-mode queue and
+     * surprised users (steering wheel zapped through phone-only favorites).
      */
     private List<StationData> loadAllFavorites() {
-        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_ALL_FAVORITES, "");
-        if (json == null || json.isEmpty() || "[]".equals(json)) {
-            return loadStations(KEY_FAVORITES);
-        }
-        List<StationData> list = parseStationsJson(json);
-        if (list.isEmpty()) {
-            return loadStations(KEY_FAVORITES);
-        }
-        return list;
+        return loadStations(KEY_FAVORITES);
     }
 
     private List<StationData> loadStations(String key) {
         String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(key, "[]");
         return parseStationsJson(json);
+    }
+
+    /** v1.4.3: persist the last station actually played, used to rehydrate AA on cold boot. */
+    private void saveLastStation(StationData s) {
+        if (s == null) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", s.id);
+            o.put("name", s.name);
+            o.put("streamUrl", s.streamUrl);
+            o.put("logo", s.logo == null ? "" : s.logo);
+            o.put("country", s.country == null ? "" : s.country);
+            o.put("tags", s.tags == null ? "" : s.tags);
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit().putString(KEY_LAST_STATION, o.toString()).apply();
+        } catch (Exception e) {
+            Log.e(TAG, "saveLastStation error", e);
+        }
+    }
+
+    /** v1.4.3: read back the persisted last station, or null if none. */
+    private StationData loadLastStation() {
+        String json = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getString(KEY_LAST_STATION, "");
+        if (json == null || json.isEmpty()) return null;
+        try {
+            JSONObject o = new JSONObject(json);
+            String url = o.optString("streamUrl", "");
+            if (url.isEmpty()) return null;
+            return new StationData(
+                o.optString("id", ""),
+                o.optString("name", "Unknown"),
+                url,
+                o.optString("logo", ""),
+                o.optString("country", ""),
+                o.optString("tags", "")
+            );
+        } catch (Exception e) {
+            Log.e(TAG, "loadLastStation error", e);
+            return null;
+        }
     }
 
     private List<StationData> parseStationsJson(String json) {

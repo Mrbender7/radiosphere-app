@@ -418,6 +418,29 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         setSessionToken(mediaSession.getSessionToken());
         updatePlaybackState(PlaybackStateCompat.STATE_NONE);
 
+        // v1.4.3: Restore last station metadata so AA cold boot shows the right station
+        // AND currentStation is pre-populated for the first onPlay().
+        StationData last = loadLastStation();
+        if (last != null) {
+            currentStation = last;
+            Uri art = (last.logo != null && !last.logo.isEmpty())
+                ? Uri.parse(last.logo.replace("http://", "https://"))
+                : Uri.parse("android.resource://" + getPackageName() + "/drawable/station_placeholder");
+            MediaMetadataCompat md = new MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, last.id)
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, last.name)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere")
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live")
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, art.toString())
+                .putString(MediaMetadataCompat.METADATA_KEY_ART_URI, art.toString())
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, art.toString())
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1)
+                .build();
+            mediaSession.setMetadata(md);
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            Log.d(TAG, "onCreate: restored last station = " + last.name);
+        }
+
         // Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect → silence)
         noisyReceiver = new BroadcastReceiver() {
             @Override

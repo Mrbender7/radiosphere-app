@@ -1,12 +1,16 @@
- # radiosphere_v1_4_2.ps1
-# v1.4.2 -- Bump de version Google Play (cumul des correctifs v1.4.1)
-# Notes v1.4.2:
-#   - Incrementation versionCode 20 / versionName 1.4.2 pour upload Play Store
-#   - Cumul des correctifs Android Auto v1.4.1 (dual-engine, focus audio, Next/Prev volant)
-# Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review (Google Play)
+ # radiosphere_v1_4_3.ps1
+# v1.4.3 -- Correctifs Android Auto (cold boot Play + Skip volant = liste AA-flaggee)
+# Notes v1.4.3:
+#   - Fix cold boot AA: onPlay() rehydrate la derniere station jouee si currentStation est null
+#     (KEY_LAST_STATION persistee, fallback recents[0] puis premier favori). Metadata restauree
+#     dans onCreate() pour que l'UI AA affiche la bonne station des le reveil du service.
+#   - Fix Skip volant: queue native Next/Prev = favoris AA-flaggees (KEY_FAVORITES) au lieu
+#     de la liste complete, coherent avec le mirror mode JS.
+# Notes cumulees v1.4.2: Bump Play Store. v1.4.1: dual-engine AA + focus audio + Next/Prev volant.
+# Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
 #
 # USAGE :
-#   .\radiosphere_v1_4_2.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_4_3.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
@@ -17,14 +21,14 @@
 # =====================================================================
 
 
-$VersionCode = 20
-$VersionName = "1.4.2"
+$VersionCode = 21
+$VersionName = "1.4.3"
 $RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
-$ProjectFolder = "radiosphere-1.4.2 (version 20)"
+$ProjectFolder = "radiosphere-1.4.3 (version 21)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.4.2 - Bump Google Play" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.3 - Fix Android Auto" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

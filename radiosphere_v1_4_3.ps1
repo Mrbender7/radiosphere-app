@@ -23,7 +23,7 @@
 
 $VersionCode = 21
 $VersionName = "1.4.3"
-$RepoUrl = "https://github.com/Mrbender7/remix-of-radio-sphere"
+$RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
 $ProjectFolder = "radiosphere-1.4.3 (version 21)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 

@@ -122,6 +122,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [customMinutes, setCustomMinutes] = useState("");
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
+  const [showOtherApps, setShowOtherApps] = useState(false);
 
   // v1.3.2: Android Auto Discoveries country preference
   const AA_DISCOVERIES_KEY = "radiosphere_aa_discoveries_country";
@@ -569,16 +570,28 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         {t("settings.privacyPolicy")}
       </a>
 
-      {/* Website link */}
-      <a
-        href="https://radiosphere.be"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-center gap-1.5 text-xs text-primary hover:underline mb-3"
-      >
-        <ExternalLink className="w-3.5 h-3.5" />
-        {t("common.website")}
-      </a>
+      {/* Website + Other apps */}
+      <div className="flex items-center justify-center gap-4 mb-3 flex-wrap">
+        <a
+          href="https://radiosphere.be"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          {t("common.website")}
+        </a>
+        <button
+          onClick={() => setShowOtherApps(true)}
+          className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+        >
+          <LayoutGrid className="w-3.5 h-3.5" />
+          {t("common.otherApps")}
+        </button>
+      </div>
+
+      <OtherAppsModal open={showOtherApps} onOpenChange={setShowOtherApps} />
+
 
       {/* Social links */}
       <SocialLinks className="mb-4" />

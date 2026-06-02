@@ -34,6 +34,14 @@ export function PremiumNewsModal() {
     return () => window.clearTimeout(id);
   }, [isPremium, isLoading]);
 
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener(OPEN_PREMIUM_NEWS_EVENT, handler);
+    return () => window.removeEventListener(OPEN_PREMIUM_NEWS_EVENT, handler);
+  }, []);
+
+
+
   const markSeen = () => {
     try { localStorage.setItem(STORAGE_KEY, "true"); } catch {}
   };

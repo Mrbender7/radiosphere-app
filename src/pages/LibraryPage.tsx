@@ -23,11 +23,23 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   const { collections } = useFavoritesContext();
   const { isPremium } = usePremium();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const savedScrollPos = useRef<number>(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sortMode, setSortMode] = useState<"name" | "country" | "genre">("name");
   const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
+
+  useEffect(() => {
+    if (editingStation === null && savedScrollPos.current > 0) {
+      requestAnimationFrame(() => {
+        if (scrollContainerRef.current) {
+          scrollContainerRef.current.scrollTop = savedScrollPos.current;
+          savedScrollPos.current = 0;
+        }
+      });
+    }
+  }, [editingStation]);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;

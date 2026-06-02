@@ -380,6 +380,21 @@ dependencies {
         Write-Host "    WARN: $UpdateModalPath introuvable" -ForegroundColor Red
     }
 
+    # --- Sync WelcomePage version footer (RadioSphere.be vX.Y.Z) ---
+    $WelcomePagePath = "src/pages/WelcomePage.tsx"
+    if (Test-Path $WelcomePagePath) {
+        $WelcomeContent = Get-Content $WelcomePagePath -Raw -Encoding UTF8
+        $NewWelcomeContent = $WelcomeContent -replace '(RadioSphere\.be v)\d+\.\d+\.\d+', "`${1}$VersionName"
+        if ($NewWelcomeContent -ne $WelcomeContent) {
+            [System.IO.File]::WriteAllText((Resolve-Path $WelcomePagePath), $NewWelcomeContent, $UTF8NoBOM)
+            Write-Host "    OK: WelcomePage footer = v$VersionName" -ForegroundColor Green
+        } else {
+            Write-Host "    INFO: WelcomePage footer deja a jour" -ForegroundColor DarkYellow
+        }
+    } else {
+        Write-Host "    WARN: $WelcomePagePath introuvable" -ForegroundColor Red
+    }
+
     $VersionJsonPath = "public/version.json"
     if (Test-Path $VersionJsonPath) {
         $VersionJsonContent = @"

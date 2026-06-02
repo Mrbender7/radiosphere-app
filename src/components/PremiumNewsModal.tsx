@@ -7,6 +7,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
 const STORAGE_KEY = "radiosphere_premium_news_v1_4_collections_seen";
+const UPDATE_DATE = "02/06/2026";
+export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
 
 const NEW_LANGUAGES = [
   { flag: "🇨🇳", label: "中文" },

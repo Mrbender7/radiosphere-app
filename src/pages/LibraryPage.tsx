@@ -94,6 +94,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       <button
         onClick={e => {
           e.stopPropagation();
+          savedScrollPos.current = scrollContainerRef.current?.scrollTop ?? 0;
           setEditingStation(s);
         }}
         className="absolute right-10 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"

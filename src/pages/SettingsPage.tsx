@@ -540,7 +540,18 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </Button>
         </div>
 
+        <div className="mt-3 pt-3 border-t border-border flex justify-center">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-premium-news"))}
+            className="text-xs text-primary hover:underline"
+          >
+            ✨ {t("premiumNews.whatsNew")}
+          </button>
+        </div>
+
       </CollapsibleSection>
+
 
       {/* Android Auto Discoveries (v1.3.2) */}
       <CollapsibleSection icon={Car} title={t("settings.aaDiscoveriesTitle")}>

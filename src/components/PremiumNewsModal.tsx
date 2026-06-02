@@ -7,6 +7,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
 const STORAGE_KEY = "radiosphere_premium_news_v1_4_collections_seen";
+const UPDATE_DATE = "02/06/2026";
+export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
 
 const NEW_LANGUAGES = [
   { flag: "🇨🇳", label: "中文" },
@@ -31,6 +33,14 @@ export function PremiumNewsModal() {
     const id = window.setTimeout(() => setOpen(true), 800);
     return () => window.clearTimeout(id);
   }, [isPremium, isLoading]);
+
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener(OPEN_PREMIUM_NEWS_EVENT, handler);
+    return () => window.removeEventListener(OPEN_PREMIUM_NEWS_EVENT, handler);
+  }, []);
+
+
 
   const markSeen = () => {
     try { localStorage.setItem(STORAGE_KEY, "true"); } catch {}
@@ -72,10 +82,12 @@ export function PremiumNewsModal() {
           <DialogTitle className="text-xl font-semibold">
             {t("premiumNews.title")}
           </DialogTitle>
+          <p className="text-[10px] text-muted-foreground -mt-1">📅 {UPDATE_DATE}</p>
           <DialogDescription className="sr-only">
             {t("premiumNews.title")}
           </DialogDescription>
         </DialogHeader>
+
 
         <div className="space-y-3 py-1">
           {/* Recording message */}

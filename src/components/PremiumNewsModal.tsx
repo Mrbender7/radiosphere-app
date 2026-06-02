@@ -82,10 +82,12 @@ export function PremiumNewsModal() {
           <DialogTitle className="text-xl font-semibold">
             {t("premiumNews.title")}
           </DialogTitle>
+          <p className="text-[10px] text-muted-foreground -mt-1">📅 {UPDATE_DATE}</p>
           <DialogDescription className="sr-only">
             {t("premiumNews.title")}
           </DialogDescription>
         </DialogHeader>
+
 
         <div className="space-y-3 py-1">
           {/* Recording message */}

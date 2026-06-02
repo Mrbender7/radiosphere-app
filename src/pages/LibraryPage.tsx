@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
@@ -23,11 +23,23 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   const { collections } = useFavoritesContext();
   const { isPremium } = usePremium();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const savedScrollPos = useRef<number>(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sortMode, setSortMode] = useState<"name" | "country" | "genre">("name");
   const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
+
+  useEffect(() => {
+    if (editingStation === null && savedScrollPos.current > 0) {
+      requestAnimationFrame(() => {
+        if (scrollContainerRef.current) {
+          scrollContainerRef.current.scrollTop = savedScrollPos.current;
+          savedScrollPos.current = 0;
+        }
+      });
+    }
+  }, [editingStation]);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -82,6 +94,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       <button
         onClick={e => {
           e.stopPropagation();
+          savedScrollPos.current = scrollContainerRef.current?.scrollTop ?? 0;
           setEditingStation(s);
         }}
         className="absolute right-10 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"

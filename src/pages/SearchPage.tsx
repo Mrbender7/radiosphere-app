@@ -9,6 +9,7 @@ import { Search, Loader2, X, ChevronDown, ChevronUp, Check, ArrowUpDown, ArrowUp
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { translateLanguageName } from "@/i18n/languageNames";
+import radioSphereLogo from "@/assets/new-radio-logo.png";
 
 const FALLBACK_COUNTRIES = [
   { label: "Argentina 🇦🇷", value: "Argentina" },
@@ -298,7 +299,21 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
   const toggleLanguage = (l: string) => setLanguages(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l]);
 
   return (
-    <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-4 pb-32">
+    <div className="relative flex-1 flex flex-col overflow-hidden">
+      {/* Watermark logo background */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
+        style={{
+          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center 38%",
+          backgroundSize: "85% auto",
+          opacity: 0.10,
+          filter: "grayscale(1) brightness(1.4) contrast(1.2)",
+        }}
+      />
+      <div ref={scrollContainerRef} onScroll={handleScroll} className="relative z-10 flex-1 overflow-y-auto px-4 pb-32">
       <h1 className="text-2xl font-heading font-bold mt-6 mb-4 text-center bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("search.title")}</h1>
 
       <div className="relative mb-4">
@@ -474,6 +489,7 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
       >
         <ArrowUp className="w-5 h-5" />
       </button>
+    </div>
     </div>
   );
 }

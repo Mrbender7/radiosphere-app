@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import hiroLoveAsset from "@/assets/hiro-love.png.asset.json";
+import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
@@ -110,7 +111,21 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   );
 
   return (
-    <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-4 pb-32">
+    <div className="relative flex-1 flex flex-col overflow-hidden">
+      {/* Watermark logo background */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
+        style={{
+          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center 38%",
+          backgroundSize: "85% auto",
+          opacity: 0.10,
+          filter: "grayscale(1) brightness(1.4) contrast(1.2)",
+        }}
+      />
+      <div ref={scrollContainerRef} onScroll={handleScroll} className="relative z-10 flex-1 overflow-y-auto px-4 pb-32">
       <div className="relative flex items-center mt-6 mb-2">
         <img src={hiroLoveAsset.url} alt="" className="w-12 h-12 object-contain shrink-0" />
         <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap flex items-center gap-2">
@@ -258,6 +273,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         onOpenChange={open => { if (!open) setEditingStation(null); }}
       />
       <PremiumPaywallModal open={paywallOpen} onOpenChange={setPaywallOpen} />
+    </div>
     </div>
   );
 }

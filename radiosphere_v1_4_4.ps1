@@ -1,5 +1,8 @@
- # radiosphere_v1_4_3.ps1
-# v1.4.3 -- Correctifs Android Auto (cold boot Play + Skip volant = liste AA-flaggee)
+ # radiosphere_v1_4_4.ps1
+# v1.4.4 -- Correctifs Android Auto (cold boot Play + Skip volant = liste AA-flaggee)
+# Notes v1.4.4:
+#   - UI et mascotte : nouveau Hiro (coeur) dans les favoris, filigrane du logo plus visible
+#     sur Accueil, Recherche, Favoris et Reglages, mascotte Premium renouvelee dans le guide.
 # Notes v1.4.3:
 #   - Fix cold boot AA: onPlay() rehydrate la derniere station jouee si currentStation est null
 #     (KEY_LAST_STATION persistee, fallback recents[0] puis premier favori). Metadata restauree
@@ -10,7 +13,7 @@
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
 #
 # USAGE :
-#   .\radiosphere_v1_4_3.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_4_4.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
@@ -21,14 +24,14 @@
 # =====================================================================
 
 
-$VersionCode = 21
-$VersionName = "1.4.3"
+$VersionCode = 22
+$VersionName = "1.4.4"
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
-$ProjectFolder = "radiosphere-1.4.3 (version 21)"
+$ProjectFolder = "radiosphere-1.4.4 (version 22)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.4.3 - Fix Android Auto" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.4 - UI et mascotte" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

@@ -41,18 +41,34 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="bg-background px-4 pt-6 pb-4">
-        <div className="flex items-center justify-between">
+    <div className="flex-1 flex flex-col overflow-hidden relative">
+      {/* Watermark logo background */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
+        style={{
+          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center 38%",
+          backgroundSize: "85% auto",
+          opacity: 0.04,
+          filter: "grayscale(1) brightness(1.2) contrast(1.1)",
+        }}
+      />
+      <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">
+        <div className="relative flex items-center justify-center">
           <div className="flex items-center gap-3">
-            <img src={radioSphereLogo} alt="RadioSphere.be" className="w-12 h-12 object-contain rounded-xl mix-blend-screen animate-logo-glow" />
+            <img src={hiroAsset.url} alt="RadioSphere.be" className="w-12 h-12 object-contain" />
             <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere.be</h1>
           </div>
-          <CastButton />
+          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+            <CastButton />
+          </div>
         </div>
       </div>
 
-      <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-4 pb-4">
+      <div ref={scrollContainerRef} onScroll={handleScroll} className="relative z-10 flex-1 overflow-y-auto px-4 pb-4">
+
 
       {recent.length > 0 && (
         <section className="mb-3">

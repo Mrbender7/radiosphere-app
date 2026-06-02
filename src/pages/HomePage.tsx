@@ -51,8 +51,8 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center 38%",
           backgroundSize: "85% auto",
-          opacity: 0.04,
-          filter: "grayscale(1) brightness(1.2) contrast(1.1)",
+          opacity: 0.10,
+          filter: "grayscale(1) brightness(1.4) contrast(1.2)",
         }}
       />
       <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">

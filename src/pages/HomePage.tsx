@@ -56,16 +56,15 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
         }}
       />
       <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">
-        <div className="relative flex items-center justify-center">
-          <div className="flex items-center gap-3">
-            <img src={hiroAsset.url} alt="RadioSphere.be" className="w-12 h-12 object-contain" />
-            <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere.be</h1>
-          </div>
-          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+        <div className="relative flex items-center">
+          <img src={hiroAsset.url} alt="RadioSphere.be" className="w-12 h-12 object-contain shrink-0" />
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere.be</h1>
+          <div className="ml-auto">
             <CastButton />
           </div>
         </div>
       </div>
+
 
       <div ref={scrollContainerRef} onScroll={handleScroll} className="relative z-10 flex-1 overflow-y-auto px-4 pb-4">
 

@@ -159,10 +159,11 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
 
   return (
     <div className="flex-1 overflow-y-auto px-4 pb-24">
-      <div className="flex items-center justify-center gap-3 mt-6 mb-6">
-        <img src={hiroAsset.url} alt="RadioSphere.be" className="w-10 h-10 object-contain" />
-        <h1 className="text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">RadioSphere.be</h1>
+      <div className="relative flex items-center mt-6 mb-6">
+        <img src={hiroAsset.url} alt="RadioSphere.be" className="w-10 h-10 object-contain shrink-0" />
+        <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">RadioSphere.be</h1>
       </div>
+
 
       <h2 className="text-xl font-heading font-bold mb-4 text-center bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("settings.title")}</h2>
 

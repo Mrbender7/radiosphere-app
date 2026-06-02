@@ -31,7 +31,7 @@ $ProjectFolder = "radiosphere-1.4.4 (version 22)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.4.3 - Fix Android Auto" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.4 - UI et mascotte" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

@@ -10,7 +10,7 @@ import { GenreAnimation } from "@/components/GenreAnimations";
 import { CastButton } from "@/components/CastButton";
 import { NearbyPopularSection } from "@/components/NearbyPopularSection";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
-import hiroAsset from "@/assets/hiro.png.asset.json";
+import hiroLogo from "@/assets/hiro.png";
 
 const GENRES = ["60s", "70s", "80s", "90s", "ambient", "blues", "chillout", "classical", "country", "electronic", "funk", "hiphop", "jazz", "latin", "metal", "news", "pop", "r&b", "reggae", "rock", "soul", "techno", "trance", "world"];
 
@@ -57,7 +57,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
       />
       <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">
         <div className="relative flex items-center">
-          <img src={hiroAsset.url} alt="RadioSphere.be" className="w-12 h-12 object-contain shrink-0" />
+          <img src={hiroLogo} alt="RadioSphere.be" className="w-12 h-12 object-contain shrink-0" />
           <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere.be</h1>
           <div className="ml-auto">
             <CastButton />

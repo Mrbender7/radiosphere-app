@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from "react";
-import hiroLoveAsset from "@/assets/hiro-love.png.asset.json";
+import hiroLoveLogo from "@/assets/hiro-love.png";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
@@ -127,7 +127,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       />
       <div ref={scrollContainerRef} onScroll={handleScroll} className="relative z-10 flex-1 overflow-y-auto px-4 pb-32">
       <div className="relative flex items-center mt-6 mb-2">
-        <img src={hiroLoveAsset.url} alt="" className="w-12 h-12 object-contain shrink-0" />
+        <img src={hiroLoveLogo} alt="" className="w-12 h-12 object-contain shrink-0" />
         <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap flex items-center gap-2">
           {t("favorites.title")}
           {favorites.length > 0 && (

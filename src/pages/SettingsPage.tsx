@@ -3,7 +3,7 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
-import hiroAsset from "@/assets/hiro.png.asset.json";
+import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
 import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid } from "lucide-react";
@@ -174,7 +174,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
       />
       <div className="relative z-10 flex-1 overflow-y-auto px-4 pb-24">
       <div className="relative flex items-center mt-6 mb-6">
-        <img src={hiroAsset.url} alt="RadioSphere.be" className="w-10 h-10 object-contain shrink-0" />
+        <img src={hiroLogo} alt="RadioSphere.be" className="w-10 h-10 object-contain shrink-0" />
         <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">RadioSphere.be</h1>
       </div>
 

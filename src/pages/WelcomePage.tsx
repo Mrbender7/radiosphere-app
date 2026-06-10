@@ -35,6 +35,8 @@ function detectInitialLang(): Language {
     if (nav?.startsWith("hi")) return "hi";
     if (nav?.startsWith("ru")) return "ru";
     if (nav?.startsWith("pt")) return "pt-BR";
+    if (nav?.startsWith("uk")) return "uk";
+    if (nav?.startsWith("sv")) return "sv";
     return "en";
   } catch {
     return "en";

@@ -127,7 +127,8 @@ export function FiveHourFeedbackModal() {
           <div className="flex flex-col gap-2 w-full pt-2">
             <Button
               onClick={handleSupport}
-              className="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-semibold hover:opacity-90 whitespace-normal break-words leading-tight"
+              className="w-full text-white font-semibold hover:opacity-90 whitespace-normal break-words leading-tight"
+              style={{ background: "linear-gradient(135deg, hsl(220,90%,60%), hsl(280,80%,60%))" }}
             >
               ⭐ {t("feedback5h.supportButton")}
             </Button>

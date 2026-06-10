@@ -78,7 +78,7 @@ export function ThirtyDayFeedbackModal() {
             }}
           >
             <img
-              src={shibaImg}
+              src={hiroImg}
               alt=""
               className="w-28 h-28 object-contain drop-shadow-md"
               draggable={false}

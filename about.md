@@ -251,11 +251,11 @@ const translations: Record<Language, Record<string, string>> = {
   fr: { "home.title": "Accueil", ... },
   es: { ... }, de: { ... }, ja: { ... }, nl: { ... },
   "zh-CN": { ... }, "zh-TW": { ... }, ar: { ... }, hi: { ... },
-  ru: { ... }, "pt-BR": { ... }, uk: { ... }, sv: { ... }
+  ru: { ... }, "pt-BR": { ... }, uk: { ... }, sv: { ... }, tr: { ... }
 };
 ```
 
-### Supported Languages (14)
+### Supported Languages (15)
 
 | Code | Language | Native Name |
 |---|---|---|
@@ -273,6 +273,7 @@ const translations: Record<Language, Record<string, string>> = {
 | `pt-BR` | Portuguese (Brazil) | Português (Brasil) |
 | `uk` | Ukrainian | Українська |
 | `sv` | Swedish | Svenska |
+| `tr` | Turkish | Türkçe |
 
 ### Language Detection (priority order)
 1. `localStorage.getItem("radiosphere_language")` (user's previous choice)

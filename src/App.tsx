@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { UpdateModal } from "@/components/UpdateModal";
 import { ThirtyDayFeedbackModal } from "@/components/ThirtyDayFeedbackModal";
+import { FiveHourFeedbackModal } from "@/components/FiveHourFeedbackModal";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ const App = () => (
               </Routes>
               <UpdateModal />
               <ThirtyDayFeedbackModal />
+              <FiveHourFeedbackModal />
             </BrowserRouter>
           </CoreProviders>
         </FavoritesProvider>

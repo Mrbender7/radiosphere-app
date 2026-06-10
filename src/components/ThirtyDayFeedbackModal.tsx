@@ -73,8 +73,8 @@ export function ThirtyDayFeedbackModal() {
           <div
             className="w-32 h-32 rounded-full flex items-center justify-center shrink-0"
             style={{
-              background: "radial-gradient(circle at 50% 40%, hsl(35,90%,92%), hsl(35,70%,78%))",
-              boxShadow: "0 10px 30px -10px hsl(25 80% 50% / 0.45)",
+              background: "linear-gradient(135deg, hsl(220,90%,60%), hsl(280,80%,60%))",
+              boxShadow: "0 0 24px hsla(260,80%,60%,0.5)",
             }}
           >
             <img

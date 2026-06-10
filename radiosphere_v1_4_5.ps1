@@ -1,9 +1,9 @@
- # radiosphere_v1_4_4.ps1
-# v1.4.4 -- Correctifs Android Auto (cold boot Play + Skip volant = liste AA-flaggee)
-# Notes v1.4.4:
-#   - UI et mascotte : nouveau Hiro (coeur) dans les favoris, filigrane du logo plus visible
+ # radiosphere_v1_4_5.ps1
+# v1.4.5 -- Feedback modales 5h + UI Hiro (cold boot Play + Skip volant = liste AA-flaggee)
+# Notes v1.4.5:
+#   - Feedback modales : nouveau Hiro (coeur) dans les favoris, filigrane du logo plus visible
 #     sur Accueil, Recherche, Favoris et Reglages, mascotte Premium renouvelee dans le guide.
-# Notes v1.4.3:
+# Notes cumulees v1.4.4:
 #   - Fix cold boot AA: onPlay() rehydrate la derniere station jouee si currentStation est null
 #     (KEY_LAST_STATION persistee, fallback recents[0] puis premier favori). Metadata restauree
 #     dans onCreate() pour que l'UI AA affiche la bonne station des le reveil du service.
@@ -24,14 +24,14 @@
 # =====================================================================
 
 
-$VersionCode = 22
-$VersionName = "1.4.4"
+$VersionCode = 23
+$VersionName = "1.4.5"
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
-$ProjectFolder = "radiosphere-1.4.4 (version 22)"
+$ProjectFolder = "radiosphere-1.4.5 (version 23)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.4.4 - UI et mascotte" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.4.5 - Feedback modales 5h + UI Hiro" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

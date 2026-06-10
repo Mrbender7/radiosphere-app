@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.4.4",
-  "releaseNotes": "Ameliorations UI et mascotte : nouveau Hiro dans les favoris, filigrane plus visible sur toutes les pages, et mascotte Premium renouvelee dans le guide d'utilisation.",
+  "latestVersion": "1.4.5",
+  "releaseNotes": "Nouvelle modale de feedback après 5h d'écoute, redesign Hiro sur les modales 30 jours et 5h, et bouton Notez-nous aux couleurs du thème.",
   "forceUpdate": false
 }

@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
-import shibaImg from "@/assets/shiba-thumbs-up.png";
+import hiroImg from "@/assets/shiba-ok.png";
 
 const FIRST_LAUNCH_KEY = "radiosphere_first_launch_ts";
 const SEEN_KEY = "radiosphere_30d_feedback_seen_v1";

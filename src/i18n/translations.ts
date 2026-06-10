@@ -1,4 +1,4 @@
-export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar" | "hi" | "ru" | "pt-BR" | "uk" | "sv" | "tr";
+export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar" | "hi" | "ru" | "pt-BR" | "uk" | "sv" | "tr" | "pl";
 
 export const RTL_LANGUAGES: ReadonlySet<Language> = new Set<Language>(["ar"]);
 export const isRTL = (lang: Language) => RTL_LANGUAGES.has(lang);

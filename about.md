@@ -249,12 +249,30 @@ Custom lightweight i18n — no external library (no i18next, no react-intl). Jus
 const translations: Record<Language, Record<string, string>> = {
   en: { "home.title": "Home", ... },
   fr: { "home.title": "Accueil", ... },
-  es: { ... }, de: { ... }, ja: { ... }
+  es: { ... }, de: { ... }, ja: { ... }, nl: { ... },
+  "zh-CN": { ... }, "zh-TW": { ... }, ar: { ... }, hi: { ... },
+  ru: { ... }, "pt-BR": { ... }, uk: { ... }, sv: { ... }
 };
 ```
 
-### 5 Languages
-`en`, `fr`, `es`, `de`, `ja`
+### Supported Languages (14)
+
+| Code | Language | Native Name |
+|---|---|---|
+| `en` | English | English |
+| `fr` | French | Français |
+| `es` | Spanish | Español |
+| `de` | German | Deutsch |
+| `ja` | Japanese | 日本語 |
+| `nl` | Dutch | Nederlands |
+| `zh-CN` | Chinese (Simplified) | 简体中文 |
+| `zh-TW` | Chinese (Traditional) | 繁體中文 |
+| `ar` | Arabic | العربية |
+| `hi` | Hindi | हिन्दी |
+| `ru` | Russian | Русский |
+| `pt-BR` | Portuguese (Brazil) | Português (Brasil) |
+| `uk` | Ukrainian | Українська |
+| `sv` | Swedish | Svenska |
 
 ### Language Detection (priority order)
 1. `localStorage.getItem("radiosphere_language")` (user's previous choice)

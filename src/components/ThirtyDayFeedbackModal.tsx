@@ -94,17 +94,17 @@ export function ThirtyDayFeedbackModal() {
             <span className="block">{t("feedback30d.body2")}</span>
           </DialogDescription>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full pt-2">
+          <div className="flex flex-col gap-2 w-full pt-2">
             <Button
               onClick={handleSupport}
-              className="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-semibold hover:opacity-90"
+              className="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-semibold hover:opacity-90 whitespace-normal break-words leading-tight"
             >
               ⭐ {t("feedback30d.supportButton")}
             </Button>
             <Button
               onClick={handleSnooze}
               variant="outline"
-              className="w-full"
+              className="w-full whitespace-normal break-words leading-tight"
             >
               {t("feedback30d.laterButton")}
             </Button>

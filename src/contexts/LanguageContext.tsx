@@ -16,7 +16,8 @@ function detectInitialLanguage(): Language {
     if (
       stored === "fr" || stored === "en" || stored === "es" || stored === "de" ||
       stored === "ja" || stored === "nl" || stored === "zh-CN" || stored === "zh-TW" ||
-      stored === "ar" || stored === "hi" || stored === "ru" || stored === "pt-BR"
+      stored === "ar" || stored === "hi" || stored === "ru" || stored === "pt-BR" ||
+      stored === "uk" || stored === "sv"
     ) return stored;
     const nav = navigator.language?.toLowerCase();
     if (nav?.startsWith("ar")) return "ar";
@@ -30,6 +31,8 @@ function detectInitialLanguage(): Language {
     if (nav?.startsWith("hi")) return "hi";
     if (nav?.startsWith("ru")) return "ru";
     if (nav?.startsWith("pt")) return "pt-BR";
+    if (nav?.startsWith("uk")) return "uk";
+    if (nav?.startsWith("sv")) return "sv";
     return "en";
   } catch {
     return "en";

@@ -2,6 +2,20 @@
 
 ---
 
+## v1.4.5 — Juin 2026 — *Feedback modales 5h + UI Hiro*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **23**
+
+### Changements
+
+- Nouvelle modale de feedback après 5 heures d'écoute (FiveHourFeedbackModal).
+- Redesign de la modale de feedback 30 jours avec Hiro et couleurs du thème.
+- Bouton "Notez-nous" des modales de feedback aux couleurs du thème (gradient bleu-violet).
+- Notes cumulatives de la v1.4.4.
+
+---
+
 ## v1.4.0 — Mai 2026 — *Version incrémentée pour déploiement Google Play*
 
 **Statut :** En préparation

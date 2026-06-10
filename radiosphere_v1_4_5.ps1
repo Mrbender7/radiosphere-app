@@ -13,7 +13,7 @@
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
 #
 # USAGE :
-#   .\radiosphere_v1_4_4.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_4_5.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).

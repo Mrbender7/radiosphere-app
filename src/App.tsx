@@ -46,6 +46,7 @@ const App = () => (
               </Routes>
               <UpdateModal />
               <ThirtyDayFeedbackModal />
+              <FiveHourFeedbackModal />
             </BrowserRouter>
           </CoreProviders>
         </FavoritesProvider>

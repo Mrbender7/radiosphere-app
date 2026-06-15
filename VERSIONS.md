@@ -2,10 +2,23 @@
 
 ---
 
-## v1.4.5 — Juin 2026 — *Feedback modales 5h + UI Hiro*
+## v1.5.0 — Juin 2026 — *4 nouvelles langues : UK / SV / TR / PL*
 
 **Statut :** En préparation
-**Package :** `com.fhm.radiosphere` — VersionCode **23**
+**Package :** `com.fhm.radiosphere` — VersionCode **24**
+
+### Changements
+
+- 🌍 Ajout de l'**Ukrainien** (uk), du **Suédois** (sv), du **Turc** (tr) et du **Polonais** (pl). Dictionnaires complets (~286 clés chacun), détection auto selon la langue système. **Total : 16 langues**.
+- 📝 **Rappel Play Store** : créer les fiches store en UK / SV / TR / PL et traduire les notes de version avant publication.
+- Notes cumulatives de la v1.4.5 (modale feedback 5h + UI Hiro).
+
+---
+
+## v1.4.5 — Juin 2026 — *Feedback modales 5h + UI Hiro*
+
+**Statut :** Cumulé dans v1.5.0
+**Package :** `com.fhm.radiosphere` — VersionCode **23** (non publié)
 
 ### Changements
 

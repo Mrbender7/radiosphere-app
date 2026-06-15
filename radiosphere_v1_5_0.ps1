@@ -1,6 +1,11 @@
  # radiosphere_v1_5_0.ps1
-# v1.5.0 -- Feedback modales 5h + UI Hiro (cold boot Play + Skip volant = liste AA-flaggee)
+# v1.5.0 -- 4 nouvelles langues : Ukrainien, Suedois, Turc, Polonais (16 langues au total)
 # Notes v1.5.0:
+#   - i18n : ajout de l'Ukrainien (uk), du Suedois (sv), du Turc (tr) et du Polonais (pl).
+#     Dictionnaires complets (~286 cles chacun), detection automatique selon la langue systeme,
+#     selecteur de langue mis a jour. Total : 16 langues supportees.
+#   - RAPPEL : creer les fiches Play Store en UK / SV / TR / PL avant publication.
+# Notes cumulees v1.4.5:
 #   - Feedback modales : nouveau Hiro (coeur) dans les favoris, filigrane du logo plus visible
 #     sur Accueil, Recherche, Favoris et Reglages, mascotte Premium renouvelee dans le guide.
 # Notes cumulees v1.4.4:
@@ -11,6 +16,7 @@
 #     de la liste complete, coherent avec le mirror mode JS.
 # Notes cumulees v1.4.2: Bump Play Store. v1.4.1: dual-engine AA + focus audio + Next/Prev volant.
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
+
 #
 # USAGE :
 #   .\radiosphere_v1_5_0.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
@@ -31,7 +37,7 @@ $ProjectFolder = "radiosphere-1.5.0 (version 24)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.5.0 - Feedback modales 5h + UI Hiro" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.5.0 - 4 nouvelles langues UK/SV/TR/PL (16 langues)" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

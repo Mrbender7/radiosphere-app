@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.4.5",
-  "releaseNotes": "Nouvelle modale de feedback après 5h d'écoute, redesign Hiro sur les modales 30 jours et 5h, et bouton Notez-nous aux couleurs du thème.",
+  "latestVersion": "1.5.0",
+  "releaseNotes": "Ajout de 4 nouvelles langues : Ukrainien, Suédois, Turc et Polonais (16 langues au total).",
   "forceUpdate": false
 }

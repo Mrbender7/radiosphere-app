@@ -1,3 +1,4 @@
+// RadioSphere.be — 16 languages supported
 export type Language = "fr" | "en" | "es" | "de" | "ja" | "nl" | "zh-CN" | "zh-TW" | "ar" | "hi" | "ru" | "pt-BR" | "uk" | "sv" | "tr" | "pl";
 
 export const RTL_LANGUAGES: ReadonlySet<Language> = new Set<Language>(["ar"]);

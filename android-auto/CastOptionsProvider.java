@@ -8,14 +8,16 @@ import com.google.android.gms.cast.framework.SessionProvider;
 import java.util.List;
 
 /**
- * CastOptionsProvider v2.4.7 — Uses DEFAULT_MEDIA_RECEIVER for universal compatibility.
+ * CastOptionsProvider — Points to custom RadioSphere receiver (65257ADB).
  */
 public class CastOptionsProvider implements OptionsProvider {
+
+    private static final String APP_ID = "65257ADB";
 
     @Override
     public CastOptions getCastOptions(Context context) {
         return new CastOptions.Builder()
-            .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
+            .setReceiverApplicationId(APP_ID)
             .build();
     }
 

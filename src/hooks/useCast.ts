@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { RadioStation } from "@/types/radio";
 import { registerPlugin } from "@capacitor/core";
 
-// v2.4.7: Use Google Default Media Receiver for universal compatibility
-const CAST_APP_ID = "CC1AD845";
+// Custom receiver App ID for RadioSphere.be
+const CAST_APP_ID = "65257ADB";
 
 declare global {
   interface Window {

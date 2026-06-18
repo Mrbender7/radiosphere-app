@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.0",
-  "releaseNotes": "Ajout de 4 nouvelles langues : Ukrainien, Suédois, Turc et Polonais (16 langues au total).",
+  "latestVersion": "1.5.1",
+  "releaseNotes": "Réactivation du receiver Chromecast personnalisé RadioSphere (App ID 65257ADB).",
   "forceUpdate": false
 }

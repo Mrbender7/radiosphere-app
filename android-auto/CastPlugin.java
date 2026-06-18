@@ -62,7 +62,7 @@ import java.util.concurrent.TimeoutException;
 public class CastPlugin extends Plugin {
 
     private static final String TAG = "CastPlugin";
-    private static final String CAST_APP_ID = CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID;
+    private static final String CAST_APP_ID = "65257ADB";
     private static final String USER_AGENT = "RadioSphere/2.5";
     private static final int NETWORK_TIMEOUT_MS = 5000;
     private static final long RESOLVE_TIMEOUT_MS = 8000;
@@ -88,11 +88,14 @@ public class CastPlugin extends Plugin {
             notifyListeners("localAudioControl", audioPause);
         }
         @Override public void onSessionStartFailed(@NonNull CastSession s, int err) {
-            Log.e(TAG, "Session start failed, code=" + err + ", appId=" + CAST_APP_ID);
+            int reasonCode = castContext != null ? castContext.getCastReasonCodeForCastStatusCode(err) : err;
+            Log.e(TAG, "Session start failed, statusCode=" + err + ", reasonCode=" + reasonCode + ", appId=" + CAST_APP_ID);
             JSObject data = new JSObject();
             data.put("connected", false);
             data.put("deviceName", "");
             data.put("errorCode", err);
+            data.put("reasonCode", reasonCode);
+            data.put("appId", CAST_APP_ID);
             data.put("reason", "session_start_failed");
             notifyListeners("castStateChanged", data);
         }
@@ -113,7 +116,10 @@ public class CastPlugin extends Plugin {
             data.put("deviceName", session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "Chromecast");
             notifyListeners("castStateChanged", data);
         }
-        @Override public void onSessionResumeFailed(@NonNull CastSession s, int err) {}
+        @Override public void onSessionResumeFailed(@NonNull CastSession s, int err) {
+            int reasonCode = castContext != null ? castContext.getCastReasonCodeForCastStatusCode(err) : err;
+            Log.e(TAG, "Session resume failed, statusCode=" + err + ", reasonCode=" + reasonCode + ", appId=" + CAST_APP_ID);
+        }
         @Override public void onSessionSuspended(@NonNull CastSession s, int reason) {}
     };
 

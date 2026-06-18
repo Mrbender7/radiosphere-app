@@ -571,75 +571,12 @@ public class MediaToggleReceiver extends BroadcastReceiver {
 $MediaToggleReceiverJava = $MediaToggleReceiverJava -replace '__PACKAGE__', $ActualPackage
 [System.IO.File]::WriteAllText((Join-Path $PackageDir "MediaToggleReceiver.java"), $MediaToggleReceiverJava, $UTF8NoBOM)
 
-# --- CastPlugin.java (Mise à jour v2.4.8 avec callback de status de lecture) ---
-$CastPluginJava = @'
-package __PACKAGE__;
-import android.Manifest; import android.content.Context; import android.content.pm.PackageManager; import android.os.Build; import android.util.Log; import androidx.annotation.NonNull; import androidx.core.content.ContextCompat; import androidx.mediarouter.media.MediaRouteSelector; import androidx.mediarouter.media.MediaRouter; import com.getcapacitor.JSObject; import com.getcapacitor.Plugin; import com.getcapacitor.PluginCall; import com.getcapacitor.PluginMethod; import com.getcapacitor.annotation.CapacitorPlugin; import com.getcapacitor.annotation.Permission; import com.getcapacitor.annotation.PermissionCallback; import com.google.android.gms.cast.CastMediaControlIntent; import com.google.android.gms.cast.MediaInfo; import com.google.android.gms.cast.MediaLoadRequestData; import com.google.android.gms.cast.MediaMetadata; import com.google.android.gms.cast.framework.CastContext; import com.google.android.gms.cast.framework.CastSession; import com.google.android.gms.cast.framework.SessionManager; import com.google.android.gms.cast.framework.SessionManagerListener; import com.google.android.gms.cast.framework.media.RemoteMediaClient; import com.google.android.gms.common.images.WebImage; import android.net.Uri;
-
-@CapacitorPlugin(name = "CastPlugin", permissions = { @Permission(alias = "network", strings = { "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.NEARBY_WIFI_DEVICES" }) })
-public class CastPlugin extends Plugin {
-    private static final String TAG = "CastPlugin";
-    private static final String CAST_APP_ID = "65257ADB";
-    private CastContext castContext; private MediaRouter mediaRouter; private MediaRouteSelector mediaRouteSelector;
-    private boolean devicesAvailable = false; private PluginCall savedInitCall = null;
-    private final SessionManagerListener<CastSession> sessionListener = new SessionManagerListener<CastSession>() {
-        @Override public void onSessionStarting(@NonNull CastSession s) {}
-        @Override public void onSessionStarted(@NonNull CastSession session, @NonNull String id) { 
-            JSObject data = new JSObject(); data.put("connected", true); data.put("deviceName", session.getCastDevice() != null ? session.getCastDevice().getFriendlyName() : "Chromecast"); notifyListeners("castStateChanged", data); 
-            JSObject p = new JSObject(); p.put("action", "pauseLocal"); notifyListeners("localAudioControl", p); 
-            
-            RemoteMediaClient rmc = session.getRemoteMediaClient();
-            if (rmc != null) {
-                rmc.registerCallback(new RemoteMediaClient.Callback() {
-                    @Override
-                    public void onStatusUpdated() {
-                        JSObject d = new JSObject();
-                        d.put("isPlaying", rmc.isPlaying());
-                        notifyListeners("castMediaStatus", d);
-                    }
-                });
-            }
-        }
-        @Override public void onSessionStartFailed(@NonNull CastSession s, int e) { JSObject d = new JSObject(); d.put("connected", false); notifyListeners("castStateChanged", d); }
-        @Override public void onSessionEnding(@NonNull CastSession s) {}
-        @Override public void onSessionEnded(@NonNull CastSession s, int e) { JSObject d = new JSObject(); d.put("connected", false); notifyListeners("castStateChanged", d); JSObject r = new JSObject(); r.put("action", "resumeLocal"); notifyListeners("localAudioControl", r); }
-        @Override public void onSessionResuming(@NonNull CastSession s, @NonNull String id) {}
-        @Override public void onSessionResumed(@NonNull CastSession session, boolean w) { 
-            JSObject d = new JSObject(); d.put("connected", true); notifyListeners("castStateChanged", d);
-            RemoteMediaClient rmc = session.getRemoteMediaClient();
-            if (rmc != null) {
-                rmc.registerCallback(new RemoteMediaClient.Callback() {
-                    @Override
-                    public void onStatusUpdated() {
-                        JSObject status = new JSObject();
-                        status.put("isPlaying", rmc.isPlaying());
-                        notifyListeners("castMediaStatus", status);
-                    }
-                });
-            }
-        }
-        @Override public void onSessionResumeFailed(@NonNull CastSession s, int e) {} @Override public void onSessionSuspended(@NonNull CastSession s, int r) {}
-    };
-    private final MediaRouter.Callback mediaRouterCallback = new MediaRouter.Callback() {
-        @Override public void onRouteAdded(@NonNull MediaRouter r, @NonNull MediaRouter.RouteInfo o) { updateDeviceAvailability(r); }
-        @Override public void onRouteRemoved(@NonNull MediaRouter r, @NonNull MediaRouter.RouteInfo o) { updateDeviceAvailability(r); }
-        @Override public void onRouteChanged(@NonNull MediaRouter r, @NonNull MediaRouter.RouteInfo o) { updateDeviceAvailability(r); }
-    };
-    private void updateDeviceAvailability(MediaRouter router) { boolean has = false; for (MediaRouter.RouteInfo r : router.getRoutes()) { if (r.matchesSelector(mediaRouteSelector) && !r.isDefault()) { has = true; break; } } if (has != devicesAvailable) { devicesAvailable = has; JSObject d = new JSObject(); d.put("available", has); notifyListeners("castDevicesAvailable", d); } }
-    private boolean hasPerms() { Context c = getContext(); if (Build.VERSION.SDK_INT >= 33) { return ContextCompat.checkSelfPermission(c, "android.permission.NEARBY_WIFI_DEVICES") == PackageManager.PERMISSION_GRANTED && ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED; } return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED; }
-    @PluginMethod public void checkDiscoveryPermissions(PluginCall call) { JSObject r = new JSObject(); r.put("granted", hasPerms()); call.resolve(r); }
-    @PluginMethod public void requestDiscoveryPermissions(PluginCall call) { if (hasPerms()) { JSObject r = new JSObject(); r.put("granted", true); call.resolve(r); return; } requestPermissionForAlias("network", call, "networkPermissionCallback"); }
-    @PermissionCallback private void networkPermissionCallback(PluginCall call) { boolean g = hasPerms(); JSObject r = new JSObject(); r.put("granted", g); call.resolve(r); if (g && savedInitCall != null) { PluginCall s = savedInitCall; savedInitCall = null; doInitialize(s); } }
-    @PluginMethod public void initialize(PluginCall call) { if (!hasPerms()) { savedInitCall = call; requestPermissionForAlias("network", call, "networkPermissionCallback"); return; } doInitialize(call); }
-    private void doInitialize(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { castContext = CastContext.getSharedInstance(getContext()); castContext.getSessionManager().addSessionManagerListener(sessionListener, CastSession.class); mediaRouteSelector = new MediaRouteSelector.Builder().addControlCategory(CastMediaControlIntent.categoryForCast(CAST_APP_ID)).build(); mediaRouter = MediaRouter.getInstance(getContext()); mediaRouter.addCallback(mediaRouteSelector, mediaRouterCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY | MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN); updateDeviceAvailability(mediaRouter); JSObject res = new JSObject(); res.put("initialized", true); res.put("available", devicesAvailable); call.resolve(res); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @PluginMethod public void requestSession(PluginCall call) { if (!hasPerms()) { requestPermissionForAlias("network", call, "networkPermissionCallback"); return; } try { getActivity().runOnUiThread(() -> { try { if (mediaRouter != null) { androidx.mediarouter.app.MediaRouteChooserDialog d = new androidx.mediarouter.app.MediaRouteChooserDialog(getActivity()); d.setRouteSelector(mediaRouteSelector); d.show(); call.resolve(); } else { call.reject("Not init"); } } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @PluginMethod public void endSession(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { if (castContext != null) { CastSession s = castContext.getSessionManager().getCurrentCastSession(); if (s != null) castContext.getSessionManager().endCurrentSession(true); } call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @PluginMethod public void loadMedia(PluginCall call) { String u = call.getString("streamUrl", ""); String t = call.getString("title", "RadioSphere.be"); String l = call.getString("logo", ""); try { getActivity().runOnUiThread(() -> { try { CastSession s = castContext != null ? castContext.getSessionManager().getCurrentCastSession() : null; if (s == null) { call.reject("No session"); return; } RemoteMediaClient r = s.getRemoteMediaClient(); if (r == null) { call.reject("No client"); return; } MediaMetadata m = new MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK); m.putString(MediaMetadata.KEY_TITLE, t); m.putString(MediaMetadata.KEY_ARTIST, "RadioSphere.be"); if (!l.isEmpty()) m.addImage(new WebImage(Uri.parse(l.replace("http://", "https://")))); MediaInfo info = new MediaInfo.Builder(u).setStreamType(MediaInfo.STREAM_TYPE_LIVE).setContentType("audio/*").setMetadata(m).build(); r.load(new MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build()); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @PluginMethod public void togglePlayPause(PluginCall call) { try { getActivity().runOnUiThread(() -> { try { CastSession s = castContext != null ? castContext.getSessionManager().getCurrentCastSession() : null; if (s != null && s.getRemoteMediaClient() != null) { RemoteMediaClient c = s.getRemoteMediaClient(); if (c.isPlaying()) c.pause(); else c.play(); } call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); } }); } catch (Exception e) { call.reject(e.getMessage()); } }
-    @Override protected void handleOnDestroy() { if (castContext != null) castContext.getSessionManager().removeSessionManagerListener(sessionListener, CastSession.class); if (mediaRouter != null) mediaRouter.removeCallback(mediaRouterCallback); super.handleOnDestroy(); }
-}
-'@
-$CastPluginJava = $CastPluginJava -replace '__PACKAGE__', $ActualPackage
+# --- CastPlugin.java (copie depuis android-auto/, App ID custom 65257ADB) ---
+Write-Host ">>> Copie CastPlugin.java depuis android-auto/..." -ForegroundColor Yellow
+$CastSrc = "android-auto/CastPlugin.java"
+if (!(Test-Path $CastSrc)) { Write-Host "    ERREUR: $CastSrc introuvable" -ForegroundColor Red; exit 1 }
+$CastPluginJava = [System.IO.File]::ReadAllText((Join-Path (Get-Location).Path $CastSrc))
+$CastPluginJava = $CastPluginJava -replace '^package\s+[\w.]+;', "package $ActualPackage;"
 [System.IO.File]::WriteAllText((Join-Path $PackageDir "CastPlugin.java"), $CastPluginJava, $UTF8NoBOM)
 
 # --- CastOptionsProvider.java ---

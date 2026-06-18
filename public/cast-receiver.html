@@ -388,12 +388,38 @@
     const context = cast.framework.CastReceiverContext.getInstance();
     const playerManager = context.getPlayerManager();
 
-    // Error listener for diagnostics
+    // On-screen diagnostic overlay (visible directly on TV)
+    function showStatus(msg, isError) {
+      const el = document.getElementById('footerMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? 'hsl(0, 80%, 65%)' : 'hsla(0,0%,100%,0.6)';
+      console.log('[RS Receiver]', msg);
+    }
+
+    // Error listener — surface full details on screen
     playerManager.addEventListener(
       cast.framework.events.EventType.ERROR,
       (event) => {
+        const code = event.detailedErrorCode || event.error || 'unknown';
+        const reason = event.reason || (event.error && event.error.message) || '';
         console.error('[RS Receiver] Playback error:', JSON.stringify(event));
+        showStatus('❌ Erreur lecture: ' + code + ' ' + reason, true);
       }
+    );
+
+    // Buffering / playing state — useful to see if stream even starts
+    playerManager.addEventListener(
+      cast.framework.events.EventType.BUFFERING,
+      (e) => showStatus(e.isBuffering ? '⏳ Buffering…' : '▶ Lecture en cours')
+    );
+    playerManager.addEventListener(
+      cast.framework.events.EventType.PLAYING,
+      () => showStatus('▶ Lecture en cours')
+    );
+    playerManager.addEventListener(
+      cast.framework.events.EventType.MEDIA_FINISHED,
+      (e) => showStatus('⏹ Flux terminé (' + (e.endedReason || 'n/a') + ')', true)
     );
 
     playerManager.setMessageInterceptor(
@@ -401,8 +427,35 @@
       request => {
         const media = request.media;
         if (media) {
-          // v2.5.4: Stream URL is sent as-is (resolved by sender, no HTTPS forcing)
-          console.log('[RS Receiver] Loading stream:', media.contentId);
+          const originalUrl = media.contentId || '';
+          console.log('[RS Receiver] LOAD request:', JSON.stringify({
+            contentId: originalUrl,
+            contentType: media.contentType,
+            streamType: media.streamType,
+          }));
+
+          // 🔧 Fix mixed-content: receiver is HTTPS, so HTTP streams are blocked.
+          // Try HTTPS upgrade — many radio servers support both.
+          if (originalUrl.startsWith('http://')) {
+            const httpsUrl = 'https://' + originalUrl.substring(7);
+            console.log('[RS Receiver] Upgrading HTTP→HTTPS:', httpsUrl);
+            media.contentId = httpsUrl;
+            // Some CAF versions also look at contentUrl
+            if ('contentUrl' in media) media.contentUrl = httpsUrl;
+          }
+
+          // Ensure a sane contentType (CAF needs it to pick the right player)
+          if (!media.contentType) {
+            const lower = (media.contentId || '').toLowerCase();
+            if (lower.includes('.m3u8')) media.contentType = 'application/x-mpegurl';
+            else if (lower.includes('.aac')) media.contentType = 'audio/aac';
+            else if (lower.includes('.ogg') || lower.includes('.opus')) media.contentType = 'audio/ogg';
+            else media.contentType = 'audio/mpeg';
+            console.log('[RS Receiver] Forced contentType:', media.contentType);
+          }
+
+          // Force live streamType
+          media.streamType = cast.framework.messages.StreamType.LIVE;
 
           const title = media.metadata?.title || 'Station';
           const imageUrl = media.metadata?.images?.[0]?.url || '';
@@ -412,15 +465,9 @@
           document.getElementById('stationName').textContent = title;
           document.getElementById('miniName').textContent = title;
 
-          // Tags display
           const tagsEl = document.getElementById('stationTags');
-          if (tags.length > 0) {
-            tagsEl.textContent = tags.slice(0, 4).join(' • ');
-          } else {
-            tagsEl.textContent = '';
-          }
+          tagsEl.textContent = tags.length > 0 ? tags.slice(0, 4).join(' • ') : '';
 
-          // Station icon
           const iconImg = document.getElementById('miniIconImg');
           if (imageUrl) {
             iconImg.src = imageUrl.replace('http://', 'https://');
@@ -430,9 +477,10 @@
             iconImg.style.display = 'none';
           }
 
-          // Genre animation
           const genre = detectGenre(tags);
           setGenreAnimation(genre);
+
+          showStatus('⏳ Chargement du flux…');
         }
         return request;
       }
@@ -442,7 +490,10 @@
     const playbackConfig = new cast.framework.PlaybackConfig();
     playbackConfig.autoResumeDuration = 5;
     playbackConfig.initialBandwidth = 128000;
+    // Hook to log network failures (CORS, 404, mixed-content) directly
+    playbackConfig.playbackStartTimeout = 15;
     context.start({ playbackConfig });
+    showStatus('Prêt — en attente du flux');
   </script>
 </body>
 </html>

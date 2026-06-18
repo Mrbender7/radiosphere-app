@@ -2,6 +2,20 @@
 
 ---
 
+## v1.5.1 — Juin 2026 — *Réactivation du receiver Chromecast personnalisé*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **25**
+
+### Changements
+
+- 📺 **Chromecast** : remise en service du receiver personnalisé RadioSphere (`App ID 65257ADB`) côté web (`useCast.ts`) ET natif (`CastOptionsProvider.java` + `CastPlugin.java`). Le receiver générique blanc de Google (`CC1AD845`) n'est plus utilisé — la TV affiche désormais l'habillage RadioSphere (gradient bleu/violet + logo) défini dans `public/cast-receiver.html`.
+- ✅ Le script `radiosphere_v1_5_1.ps1` génère déjà `CastPlugin.java` et `CastOptionsProvider.java` avec le bon App ID — aucun risque de régression au prochain build.
+- Notes cumulatives de la v1.5.0 (4 nouvelles langues UK/SV/TR/PL, 16 langues au total).
+
+---
+
+
 ## v1.5.0 — Juin 2026 — *4 nouvelles langues : UK / SV / TR / PL*
 
 **Statut :** En préparation

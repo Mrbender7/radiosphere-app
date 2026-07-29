@@ -100,7 +100,7 @@ export function useFavorites() {
 }
 
 export function useRecentStations() {
-  const [recent, setRecent] = useState<RadioStation[]>(() => loadFromStorage(RECENT_KEY, []));
+  const [recent, setRecent] = useState<RadioStation[]>(() => loadStationsSanitized(RECENT_KEY));
 
   useEffect(() => {
     localStorage.setItem(RECENT_KEY, JSON.stringify(recent));

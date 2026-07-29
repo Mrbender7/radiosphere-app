@@ -378,12 +378,12 @@ export const radioBrowserProvider: RadioProvider = {
       if (params.language) query.language = params.language;
 
       const data = await fetchWithMirrors("stations/search", query, params.signal);
-      return data.map(normalizeStation);
+      return filterStationList(data.map(normalizeStation));
     } catch (apiErr) {
       if (apiErr instanceof DOMException && apiErr.name === "AbortError") throw apiErr;
       console.warn("[RadioService] searchStations API failed, using fallback", apiErr);
       const fb = await getFallbackStations();
-      return filterFallbackStations(fb, {
+      return filterStationList(filterFallbackStations(fb, {
         name: params.name,
         tag: params.tag,
         tagList: params.tagList,
@@ -393,40 +393,40 @@ export const radioBrowserProvider: RadioProvider = {
         offset: params.offset,
         order: params.order,
         reverse: params.reverse,
-      });
+      }));
     }
   },
 
   async getTopStations(limit = 20): Promise<RadioStation[]> {
     try {
       const data = await fetchWithMirrors("stations/topvote", { limit: String(limit), hidebroken: "true" });
-      return data.map(normalizeStation);
+      return filterStationList(data.map(normalizeStation));
     } catch (apiErr) {
       console.warn("[RadioService] getTopStations API failed, using fallback", apiErr);
       const fb = await getFallbackStations();
-      return fallbackTopStations(fb, limit);
+      return filterStationList(fallbackTopStations(fb, limit));
     }
   },
 
   async getStationsByTag(tag: string, limit = 20): Promise<RadioStation[]> {
     try {
       const data = await fetchWithMirrors("stations/bytag/" + encodeURIComponent(tag), { limit: String(limit), order: "votes", reverse: "true", hidebroken: "true" });
-      return data.map(normalizeStation);
+      return filterStationList(data.map(normalizeStation));
     } catch (apiErr) {
       console.warn("[RadioService] getStationsByTag API failed, using fallback", apiErr);
       const fb = await getFallbackStations();
-      return fallbackByTag(fb, tag, limit);
+      return filterStationList(fallbackByTag(fb, tag, limit));
     }
   },
 
   async getStationsByCountry(country: string, limit = 20): Promise<RadioStation[]> {
     try {
       const data = await fetchWithMirrors("stations/bycountry/" + encodeURIComponent(country), { limit: String(limit), order: "votes", reverse: "true", hidebroken: "true" });
-      return data.map(normalizeStation);
+      return filterStationList(data.map(normalizeStation));
     } catch (apiErr) {
       console.warn("[RadioService] getStationsByCountry API failed, using fallback", apiErr);
       const fb = await getFallbackStations();
-      return fallbackByCountry(fb, country, limit);
+      return filterStationList(fallbackByCountry(fb, country, limit));
     }
   },
 };

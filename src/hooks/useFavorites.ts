@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
+import { pruneBlockedFavorites } from "@/services/contentFilter";
 
 const FAVORITES_KEY = "radioflow_favorites";
 const RECENT_KEY = "radioflow_recent";
@@ -11,6 +12,18 @@ function loadFromStorage<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+/** Load a stored station list and silently drop any blocked entries. */
+function loadStationsSanitized(key: string): RadioStation[] {
+  const raw = loadFromStorage<RadioStation[]>(key, []);
+  const cleaned = pruneBlockedFavorites(raw);
+  if (cleaned.length !== raw.length) {
+    try {
+      localStorage.setItem(key, JSON.stringify(cleaned));
+    } catch { /* ignore */ }
+  }
+  return cleaned;
 }
 
 export function useFavorites() {

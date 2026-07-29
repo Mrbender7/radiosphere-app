@@ -28,7 +28,7 @@ function loadStationsSanitized(key: string): RadioStation[] {
 
 export function useFavorites() {
   const [favorites, setFavorites] = useState<RadioStation[]>(() =>
-    loadFromStorage<RadioStation[]>(FAVORITES_KEY, []).sort((a, b) => a.name.localeCompare(b.name))
+    loadStationsSanitized(FAVORITES_KEY).sort((a, b) => a.name.localeCompare(b.name))
   );
 
   useEffect(() => {

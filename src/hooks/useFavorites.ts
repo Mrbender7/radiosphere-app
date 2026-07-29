@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
+import { pruneBlockedFavorites } from "@/services/contentFilter";
 
 const FAVORITES_KEY = "radioflow_favorites";
 const RECENT_KEY = "radioflow_recent";
@@ -13,9 +14,21 @@ function loadFromStorage<T>(key: string, fallback: T): T {
   }
 }
 
+/** Load a stored station list and silently drop any blocked entries. */
+function loadStationsSanitized(key: string): RadioStation[] {
+  const raw = loadFromStorage<RadioStation[]>(key, []);
+  const cleaned = pruneBlockedFavorites(raw);
+  if (cleaned.length !== raw.length) {
+    try {
+      localStorage.setItem(key, JSON.stringify(cleaned));
+    } catch { /* ignore */ }
+  }
+  return cleaned;
+}
+
 export function useFavorites() {
   const [favorites, setFavorites] = useState<RadioStation[]>(() =>
-    loadFromStorage<RadioStation[]>(FAVORITES_KEY, []).sort((a, b) => a.name.localeCompare(b.name))
+    loadStationsSanitized(FAVORITES_KEY).sort((a, b) => a.name.localeCompare(b.name))
   );
 
   useEffect(() => {
@@ -87,7 +100,7 @@ export function useFavorites() {
 }
 
 export function useRecentStations() {
-  const [recent, setRecent] = useState<RadioStation[]>(() => loadFromStorage(RECENT_KEY, []));
+  const [recent, setRecent] = useState<RadioStation[]>(() => loadStationsSanitized(RECENT_KEY));
 
   useEffect(() => {
     localStorage.setItem(RECENT_KEY, JSON.stringify(recent));

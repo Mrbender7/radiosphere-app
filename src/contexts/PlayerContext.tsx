@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
 import { toast } from "@/hooks/use-toast";
+import { isStationSafe } from "@/services/contentFilter";
 import { reportStationClick } from "@/services/RadioService";
 import { notifyNativePlaybackState, playStationNative } from "@/plugins/RadioAutoPlugin";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -559,6 +560,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     try {
       if (!station.streamUrl) {
         console.error('[RadioSphere] Cannot play station with no stream URL.');
+        toast({ title: t("player.error"), description: t("player.streamUnavailable"), variant: "destructive" });
+        return;
+      }
+
+      // Content firewall: refuse to play any station matching the blocklist.
+      if (!isStationSafe(station)) {
         toast({ title: t("player.error"), description: t("player.streamUnavailable"), variant: "destructive" });
         return;
       }

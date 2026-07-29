@@ -563,6 +563,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         return;
       }
 
+      // Content firewall: refuse to play any station matching the blocklist.
+      if (!isStationSafe(station)) {
+        toast({ title: t("player.error"), description: t("player.streamUnavailable"), variant: "destructive" });
+        return;
+      }
+
       // --- CASTING MODE: Bypass local audio completely ---
       if (isCasting) {
         console.log("[RadioSphere] Cast is active, playing only on TV");

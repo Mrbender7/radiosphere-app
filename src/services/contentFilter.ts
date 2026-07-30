@@ -43,18 +43,48 @@ const BASE_BLOCKLIST: Blocklist = {
   ],
   streamUrls: [],
   keywords: [
+    // Hezbollah + spelling variants
     "hezbollah",
     "hizbullah",
+    "hizballah",
+    "hezballah",
+    "hezballah",
+    "hezbollah",
+    // Hamas + spelling variants
     "hamas",
+    "khamas",
+    "hammas",
+    "hamasradio",
+    // ISIS / Islamic State + variants
     "isis",
     "daesh",
-    "al-qaeda",
-    "al qaeda",
+    "daech",
+    "islamicstate",
+    "dawlaislamia",
+    // Al-Qaeda + variants
     "alqaeda",
+    "alqaida",
+    "alkaida",
+    "qaida",
+    // Taliban
     "taliban",
+    // Related violent extremist organisations
+    "alshabaab",
+    "bokoharam",
+    "jabhatalnusra",
+    "tahriralsham",
+    "ansaralislam",
+    "ansaralsharia",
+    "lashkaretaiba",
+    "jaishemohammed",
+    // High-signal generic militant terms (use with care)
+    "mujahideen",
+    "takfiri",
   ],
   regex: [
     /\bal[\s-]?nour\b/i,
+    // Short acronyms that need word boundaries to avoid false positives
+    /\bhts\b/i,
   ],
 };
 

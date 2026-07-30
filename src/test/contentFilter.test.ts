@@ -98,3 +98,40 @@ describe("filterStationList", () => {
     expect(out.map(s => s.id)).toEqual(["1"]);
   });
 });
+
+describe("native-script blocklist coverage", () => {
+  it.each([
+    "إذاعة حزب الله",
+    "راديو حماس",
+    "الدولة الإسلامية FM",
+    "داعش راديو",
+    "إذاعة القاعدة",
+    "רדיו חיזבאללה",
+    "חמאס רדיו",
+    "Радио Хезболла",
+    "Хамас ФМ",
+    "Радио ИГИЛ",
+    "Талибан радио",
+    "Ραδιόφωνο Χαμάς",
+    "ヒズボラ ラジオ",
+    "哈马斯电台",
+    "伊斯兰国电台",
+    "헤즈볼라 라디오",
+    "Islamiska Staten Radio",
+    "Państwo Islamskie FM",
+    "État Islamique Radio",
+  ])("blocks %s", (name) => {
+    expect(isStationSafe(mk({ name }))).toBe(false);
+  });
+
+  it("blocks native-script terms found in tags", () => {
+    expect(isStationSafe(mk({ name: "Beirut FM", tags: ["حزب الله", "news"] }))).toBe(false);
+    expect(isStationSafe(mk({ name: "Moscow FM", tags: ["талибан"] }))).toBe(false);
+  });
+
+  it("keeps legitimate stations in non-latin scripts", () => {
+    expect(isStationSafe(mk({ name: "إذاعة القرآن الكريم", tags: ["quran"] }))).toBe(true);
+    expect(isStationSafe(mk({ name: "Радио Свобода", tags: ["news"] }))).toBe(true);
+    expect(isStationSafe(mk({ name: "東京 FM", tags: ["jpop"] }))).toBe(true);
+  });
+});

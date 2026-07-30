@@ -78,6 +78,86 @@ const BASE_BLOCKLIST: Blocklist = {
     // High-signal generic militant terms (use with care)
     "mujahideen",
     "takfiri",
+
+    // ── Native-script forms (Arabic / Persian / Urdu) ──
+    // Note: normalizeText strips spaces, tashkeel, tatweel and unifies
+    // alef/ya/ta-marbuta variants, so these match their spaced forms too.
+    "حزب الله",            // Hezbollah
+    "حزبالله",
+    "حماس",                 // Hamas
+    "كتائب القسام",         // Al-Qassam Brigades
+    "الدولة الإسلامية",     // Islamic State
+    "داعش",                 // Daesh
+    "القاعدة",              // Al-Qaeda
+    "طالبان",               // Taliban
+    "الشباب المجاهدين",     // Al-Shabaab
+    "بوكو حرام",            // Boko Haram
+    "جبهة النصرة",          // Jabhat al-Nusra
+    "هيئة تحرير الشام",     // Tahrir al-Sham
+    "أنصار الإسلام",        // Ansar al-Islam
+    "أنصار الشريعة",        // Ansar al-Sharia
+    "المجاهدين",            // Mujahideen
+    "الجهاد الإسلامي",      // Islamic Jihad
+    "لشكر طيبة",            // Lashkar-e-Taiba
+    "جيش محمد",             // Jaish-e-Mohammed
+
+    // ── Hebrew ──
+    "חיזבאללה",             // Hezbollah
+    "חמאס",                 // Hamas
+    "דאעש",                 // Daesh
+
+    // ── Cyrillic (ru / uk / bg / sr) ──
+    "хезболла",
+    "хизбалла",
+    "хизболла",
+    "хамас",
+    "игил",                 // ISIS (ru acronym)
+    "даиш",
+    "аль каида",
+    "алькаида",
+    "талибан",
+    "аш шабаб",
+    "боко харам",
+    "джебхат ан нусра",
+    "моджахед",
+
+    // ── Greek ──
+    "χεζμπολάχ",
+    "χαμάς",
+    "ταλιμπάν",
+
+    // ── Turkish / Polish / Swedish / German / Romance variants ──
+    "hizbullahi",
+    "hizbullahin",
+    "talibanlar",
+    "talibowie",
+    "talibowi",
+    "hezbollahu",
+    "hamasu",
+    "hamasem",
+    "islamiska staten",
+    "panstwo islamskie",
+    "islami devlet",
+    "etat islamique",
+    "estado islamico",
+    "stato islamico",
+    "islamischer staat",
+    "islamitische staat",
+    "исламское государство",
+    "ісламська держава",
+
+    // ── Asian scripts ──
+    "ヒズボラ",              // Hezbollah (ja)
+    "ハマス",                // Hamas (ja)
+    "タリバン",              // Taliban (ja)
+    "真主党",                // Hezbollah (zh)
+    "哈马斯",                // Hamas (zh)
+    "塔利班",                // Taliban (zh)
+    "伊斯兰国",              // Islamic State (zh)
+    "헤즈볼라",              // Hezbollah (ko)
+    "하마스",                // Hamas (ko)
+    "탈레반",                // Taliban (ko)
+
   ],
   regex: [
     /\bal[\s-]?nour\b/i,

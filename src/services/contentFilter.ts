@@ -48,8 +48,6 @@ const BASE_BLOCKLIST: Blocklist = {
     "hizbullah",
     "hizballah",
     "hezballah",
-    "hezballah",
-    "hezbollah",
     // Hamas + spelling variants
     "hamas",
     "khamas",

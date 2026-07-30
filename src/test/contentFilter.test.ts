@@ -51,6 +51,46 @@ describe("isStationSafe / Al Nour variants", () => {
   });
 });
 
+describe("isStationSafe / spelling variants", () => {
+  it.each([
+    ["Hezbollah", "hezbollah"],
+    ["Hizballah", "hizballah"],
+    ["Hamas", "hamas"],
+    ["Khamas Radio", "khamas"],
+    ["ISIS Radio", "isis"],
+    ["Daesh FM", "daesh"],
+    ["Al-Qaeda", "alqaeda"],
+    ["Al Kaida", "alkaida"],
+  ])("blocks %s by keyword", (name) => {
+    expect(isStationSafe(mk({ name }))).toBe(false);
+  });
+});
+
+describe("isStationSafe / related extremist groups", () => {
+  it.each([
+    "Al-Shabaab",
+    "Boko Haram",
+    "Jabhat al-Nusra",
+    "Tahrir al-Sham",
+    "Hayat Tahrir al-Sham (HTS)",
+    "Ansar al-Islam",
+    "Ansar al-Sharia",
+    "Lashkar-e-Taiba",
+    "Jaish-e-Mohammed",
+  ])("blocks group %s", (name) => {
+    expect(isStationSafe(mk({ name }))).toBe(false);
+  });
+
+  it("blocks HTS acronym via regex", () => {
+    expect(isStationSafe(mk({ name: "HTS News", tags: ["talk"] }))).toBe(false);
+  });
+
+  it("does not block legitimate stations with ambiguous substrings", () => {
+    // "HTS" alone is blocked, but a name like "Hot Hits" should remain safe.
+    expect(isStationSafe(mk({ name: "Hot Hits Radio", tags: ["pop"] }))).toBe(true);
+  });
+});
+
 describe("filterStationList", () => {
   it("removes blocked entries silently", () => {
     const list = [mk({ id: "1", name: "Safe" }), mk({ id: "2", name: "Al Nour" })];

@@ -78,6 +78,86 @@ const BASE_BLOCKLIST: Blocklist = {
     // High-signal generic militant terms (use with care)
     "mujahideen",
     "takfiri",
+
+    // ── Native-script forms (Arabic / Persian / Urdu) ──
+    // Note: normalizeText strips spaces, tashkeel, tatweel and unifies
+    // alef/ya/ta-marbuta variants, so these match their spaced forms too.
+    "حزب الله",            // Hezbollah
+    "حزبالله",
+    "حماس",                 // Hamas
+    "كتائب القسام",         // Al-Qassam Brigades
+    "الدولة الإسلامية",     // Islamic State
+    "داعش",                 // Daesh
+    "القاعدة",              // Al-Qaeda
+    "طالبان",               // Taliban
+    "الشباب المجاهدين",     // Al-Shabaab
+    "بوكو حرام",            // Boko Haram
+    "جبهة النصرة",          // Jabhat al-Nusra
+    "هيئة تحرير الشام",     // Tahrir al-Sham
+    "أنصار الإسلام",        // Ansar al-Islam
+    "أنصار الشريعة",        // Ansar al-Sharia
+    "المجاهدين",            // Mujahideen
+    "الجهاد الإسلامي",      // Islamic Jihad
+    "لشكر طيبة",            // Lashkar-e-Taiba
+    "جيش محمد",             // Jaish-e-Mohammed
+
+    // ── Hebrew ──
+    "חיזבאללה",             // Hezbollah
+    "חמאס",                 // Hamas
+    "דאעש",                 // Daesh
+
+    // ── Cyrillic (ru / uk / bg / sr) ──
+    "хезболла",
+    "хизбалла",
+    "хизболла",
+    "хамас",
+    "игил",                 // ISIS (ru acronym)
+    "даиш",
+    "аль каида",
+    "алькаида",
+    "талибан",
+    "аш шабаб",
+    "боко харам",
+    "джебхат ан нусра",
+    "моджахед",
+
+    // ── Greek ──
+    "χεζμπολάχ",
+    "χαμάς",
+    "ταλιμπάν",
+
+    // ── Turkish / Polish / Swedish / German / Romance variants ──
+    "hizbullahi",
+    "hizbullahin",
+    "talibanlar",
+    "talibowie",
+    "talibowi",
+    "hezbollahu",
+    "hamasu",
+    "hamasem",
+    "islamiska staten",
+    "panstwo islamskie",
+    "islami devlet",
+    "etat islamique",
+    "estado islamico",
+    "stato islamico",
+    "islamischer staat",
+    "islamitische staat",
+    "исламское государство",
+    "ісламська держава",
+
+    // ── Asian scripts ──
+    "ヒズボラ",              // Hezbollah (ja)
+    "ハマス",                // Hamas (ja)
+    "タリバン",              // Taliban (ja)
+    "真主党",                // Hezbollah (zh)
+    "哈马斯",                // Hamas (zh)
+    "塔利班",                // Taliban (zh)
+    "伊斯兰国",              // Islamic State (zh)
+    "헤즈볼라",              // Hezbollah (ko)
+    "하마스",                // Hamas (ko)
+    "탈레반",                // Taliban (ko)
+
   ],
   regex: [
     /\bal[\s-]?nour\b/i,
@@ -112,22 +192,36 @@ recomputeCaches();
 /**
  * Normalize a string for robust comparison:
  *  - lowercase
- *  - strip diacritics (NFD)
+ *  - strip diacritics (NFD), Arabic tashkeel and tatweel
+ *  - unify Arabic alef / ya / ta-marbuta variants
+ *  - unify Cyrillic/Latin lookalikes is intentionally NOT done (false positives)
  *  - keep only letters/numbers (drops spaces, punctuation, symbols)
- * Unicode-aware — works with Latin accents, Arabic, Cyrillic, etc.
+ * Unicode-aware — works with Latin accents, Arabic, Hebrew, Cyrillic, Greek,
+ * CJK and Hangul alike.
  */
 export function normalizeText(input: string): string {
   if (!input) return "";
   try {
     return input
-      .normalize("NFD")
+      .normalize("NFKD")
       .replace(/\p{Diacritic}+/gu, "")
+      // Arabic harakat / tashkeel + tatweel (kashida)
+      .replace(/[\u064B-\u065F\u0670\u0640]+/g, "")
+      // Arabic letter variants → canonical form
+      .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627") // آأإٱ → ا
+      .replace(/[\u0649]/g, "\u064A")                    // ى → ي
+      .replace(/[\u0629]/g, "\u0647")                    // ة → ه
+      .replace(/[\u06A9]/g, "\u0643")                    // ک → ك
+      .replace(/[\u06CC]/g, "\u064A")                    // ی → ي
+      // Hebrew niqqud
+      .replace(/[\u0591-\u05C7]+/g, "")
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, "");
   } catch {
     // Older engines without Unicode property escapes: best-effort fallback.
     return input.toLowerCase().replace(/[^a-z0-9]+/g, "");
   }
+
 }
 
 // ─── Core checks ───────────────────────────────────────────────────

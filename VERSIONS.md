@@ -2,6 +2,23 @@
 
 ---
 
+## v1.5.2 — Août 2026 — *Filtrage de contenu multi-scripts (conformité Google Play)*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **26**
+
+### Changements
+
+- 🛡️ **Nouveau service `src/services/contentFilter.ts`** : blocage côté client des stations liées au terrorisme et à l'extrémisme violent (Al Nour, Hezbollah, Hamas, ISIS/Daesh, Al-Qaeda, Al-Shabaab, Boko Haram, Al-Nusra / Tahrir al-Sham (HTS), Ansar al-Islam / al-Sharia, Lashkar-e-Taiba, Jaish-e-Mohammed), y compris variantes orthographiques et domaines connus.
+- 🌐 **Couverture multi-scripts** : arabe, hébreu, cyrillique, grec, japonais, chinois, coréen + formes localisées (Islamiska Staten, Państwo Islamskie, État Islamique). `normalizeText` gère diacritiques, tashkeel/tatweel arabe et niqqud hébreu.
+- 🔒 **Filtrage à la source** dans `RadioService` : recherche par nom, **pays**, **genre/tag**, **langue**, top votes et fallback GitHub — aucune station bloquée ne peut apparaître dans l'app.
+- ⛔ **Garde-fous** : lecture refusée dans `PlayerContext.play()` (toast neutre) et purge automatique des favoris / récents au démarrage.
+- ✅ Suite de tests `src/test/contentFilter.test.ts` (50+ cas) validant les variantes et l'absence de faux positifs sur les stations légitimes.
+- 📝 **Rappel Play Store** : notes de version + fiches store à créer/traduire en UK / SV / TR / PL.
+- Notes cumulatives de la v1.5.1 (receiver Chromecast personnalisé 65257ADB).
+
+---
+
 ## v1.5.1 — Juin 2026 — *Réactivation du receiver Chromecast personnalisé*
 
 **Statut :** En préparation

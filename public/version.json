@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.1",
-  "releaseNotes": "Réactivation du receiver Chromecast personnalisé RadioSphere (App ID 65257ADB).",
+  "latestVersion": "1.5.2",
+  "releaseNotes": "Filtrage de contenu renforcé : les stations liées à l'extrémisme violent sont exclues de toutes les recherches (nom, pays, genre, langue) et ne peuvent plus être lues.",
   "forceUpdate": false
 }

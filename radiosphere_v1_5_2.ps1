@@ -1,25 +1,29 @@
- # radiosphere_v1_5_0.ps1
-# v1.5.0 -- 4 nouvelles langues : Ukrainien, Suedois, Turc, Polonais (16 langues au total)
-# Notes v1.5.0:
+ # radiosphere_v1_5_2.ps1
+# v1.5.2 -- Filtrage de contenu multi-scripts (conformite Google Play)
+# Notes v1.5.2:
+#   - Nouveau service contentFilter.ts : blocage cote client des stations liees au terrorisme
+#     et a l'extremisme violent (Al Nour, Hezbollah, Hamas, ISIS/Daesh, Al-Qaeda, Al-Shabaab,
+#     Boko Haram, Al-Nusra/HTS, Ansar al-Islam/Sharia, Lashkar-e-Taiba, Jaish-e-Mohammed).
+#   - Couverture multi-scripts : arabe, hebreu, cyrillique, grec, japonais, chinois, coreen,
+#     plus variantes localisees (Islamiska Staten, Panstwo Islamskie, Etat Islamique).
+#     normalizeText gere les diacritiques, le tashkeel/tatweel arabe et le niqqud hebreu.
+#   - Filtrage applique A LA SOURCE dans RadioService (recherche par nom, pays, genre/tag,
+#     langue, top votes, fallback GitHub) : aucune station bloquee ne peut apparaitre.
+#   - Garde-fous : lecture bloquee dans PlayerContext.play(), purge automatique des favoris
+#     et des recents au demarrage.
+# Notes cumulees v1.5.1:
+#   - Chromecast : receiver personnalise RadioSphere reactive (App ID 65257ADB) cote web et natif.
+# Notes cumulees v1.5.0:
 #   - i18n : ajout de l'Ukrainien (uk), du Suedois (sv), du Turc (tr) et du Polonais (pl).
-#     Dictionnaires complets (~286 cles chacun), detection automatique selon la langue systeme,
-#     selecteur de langue mis a jour. Total : 16 langues supportees.
+#     Total : 16 langues supportees.
 #   - RAPPEL : creer les fiches Play Store en UK / SV / TR / PL avant publication.
-# Notes cumulees v1.4.5:
-#   - Feedback modales : nouveau Hiro (coeur) dans les favoris, filigrane du logo plus visible
-#     sur Accueil, Recherche, Favoris et Reglages, mascotte Premium renouvelee dans le guide.
-# Notes cumulees v1.4.4:
-#   - Fix cold boot AA: onPlay() rehydrate la derniere station jouee si currentStation est null
-#     (KEY_LAST_STATION persistee, fallback recents[0] puis premier favori). Metadata restauree
-#     dans onCreate() pour que l'UI AA affiche la bonne station des le reveil du service.
-#   - Fix Skip volant: queue native Next/Prev = favoris AA-flaggees (KEY_FAVORITES) au lieu
-#     de la liste complete, coherent avec le mirror mode JS.
-# Notes cumulees v1.4.2: Bump Play Store. v1.4.1: dual-engine AA + focus audio + Next/Prev volant.
+# Notes cumulees v1.4.5: Feedback modales + UI Hiro.
+# Notes cumulees v1.4.4: Fix cold boot Android Auto + queue Skip favoris.
 # Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
 
 #
 # USAGE :
-#   .\radiosphere_v1_5_0.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_5_2.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
@@ -37,7 +41,7 @@ $ProjectFolder = "radiosphere-1.5.2 (version 26)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.5.0 - 4 nouvelles langues UK/SV/TR/PL (16 langues)" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.5.2 - Filtrage de contenu multi-scripts (conformite Play)" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -934,6 +938,6 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.5.0 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.5.2 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host ""

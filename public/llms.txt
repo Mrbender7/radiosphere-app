@@ -1,0 +1,15 @@
+# RadioSphere.be
+
+> Premium radio streaming app with thousands of stations worldwide, available on Android, Windows and Linux.
+
+RadioSphere.be lets users discover, favorite and stream internet radio stations across 16 languages. The app focuses on a clean dark UI, Chromecast support, background playback, favorites collections, a TimeBack Machine and a premium sleep timer.
+
+## Pages
+
+- [/](/): Home of the RadioSphere.be web app.
+- [About](/about.md): Technical and product documentation for the project.
+- [Cast Receiver](/cast-receiver.html): Chromecast custom receiver page used by the Android sender.
+
+## Optional
+
+- [Privacy Policy](https://radiosphere.be/app-privacy.html): App privacy policy hosted on the main domain.

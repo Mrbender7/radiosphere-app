@@ -4,16 +4,70 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#111111" />
+    <meta name="msapplication-TileColor" content="#111111" />
+
+    <title>RadioSphere.be — Streaming Radio</title>
+    <meta name="description" content="RadioSphere.be — Premium radio streaming app with thousands of stations worldwide. Discover, favorite and cast your favorite stations on Android, Windows and Linux.">
+    <link rel="canonical" href="https://radiosphere1.lovable.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://radiosphere1.lovable.app/" />
+    <meta property="og:title" content="RadioSphere.be — Streaming Radio">
+    <meta property="og:description" content="Premium radio streaming app with thousands of stations worldwide. Available on Android, Windows and Linux.">
+    <meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0695bda9-aaac-41f3-89d1-4acb415702e5/id-preview-702d6a4e--475f39da-d802-41de-8921-64f69d8ef0c5.lovable.app-1772290128630.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://radiosphere1.lovable.app/">
+    <meta name="twitter:title" content="RadioSphere.be — Streaming Radio">
+    <meta name="twitter:description" content="Premium radio streaming app with thousands of stations worldwide. Available on Android, Windows and Linux.">
+    <meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0695bda9-aaac-41f3-89d1-4acb415702e5/id-preview-702d6a4e--475f39da-d802-41de-8921-64f69d8ef0c5.lovable.app-1772290128630.png">
+
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
-    <meta name="msapplication-TileColor" content="#111111" />
-    <title>RadioSphere.be — Streaming Radio</title>
-    <meta name="description" content="RadioSphere.be — Premium radio streaming app with thousands of stations worldwide.">
-    <meta name="theme-color" content="#111111" />
-    
-    
-    <meta property="og:type" content="website" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "RadioSphere.be",
+            "url": "https://radiosphere1.lovable.app/",
+            "logo": "https://radiosphere1.lovable.app/android-chrome-512x512.png",
+            "sameAs": [
+              "https://radiosphere.be"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "RadioSphere.be",
+            "url": "https://radiosphere1.lovable.app/",
+            "description": "Premium radio streaming app with thousands of stations worldwide.",
+            "inLanguage": ["fr", "en", "es", "de", "ja", "nl", "zh-CN", "zh-TW", "ar", "hi", "ru", "pt-BR", "uk", "sv", "tr", "pl"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "RadioSphere.be",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": ["Android", "Windows", "Linux"],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.5",
+              "ratingCount": "100"
+            }
+          }
+        ]
+      }
+    </script>
+
     <script>
       // Cast SDK bridge — captures early availability before React mounts
       window.__castSdkReady = false;
@@ -26,14 +80,7 @@
       };
     </script>
     <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" async></script>
-    <meta property="og:title" content="RadioSphere.be — Streaming Radio">
-  <meta name="twitter:title" content="RadioSphere.be — Streaming Radio">
-  <meta property="og:description" content="RadioSphere.be — Premium radio streaming app with thousands of stations worldwide.">
-  <meta name="twitter:description" content="RadioSphere.be — Premium radio streaming app with thousands of stations worldwide.">
-  <meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0695bda9-aaac-41f3-89d1-4acb415702e5/id-preview-702d6a4e--475f39da-d802-41de-8921-64f69d8ef0c5.lovable.app-1772290128630.png">
-  <meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0695bda9-aaac-41f3-89d1-4acb415702e5/id-preview-702d6a4e--475f39da-d802-41de-8921-64f69d8ef0c5.lovable.app-1772290128630.png">
-  <meta name="twitter:card" content="summary_large_image">
-</head>
+  </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

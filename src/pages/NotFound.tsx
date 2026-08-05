@@ -6,6 +6,13 @@ const NotFound = () => {
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+
+    // Update page metadata for the 404 route so it differs from the home page
+    document.title = "Page Not Found — RadioSphere.be";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute("content", "The page you are looking for does not exist. Return to RadioSphere.be to stream thousands of radio stations.");
+    }
   }, [location.pathname]);
 
   return (

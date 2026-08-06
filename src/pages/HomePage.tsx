@@ -25,6 +25,8 @@ interface HomePageProps {
 
 export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGenreClick }: HomePageProps) {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const isPremiumTheme = theme === "premium";
   const { discoveries, refresh, isRefreshing } = useWeeklyDiscoveries(favorites);
   const [favLimit, setFavLimit] = useState(10);
   const visibleFavs = favorites.slice(0, favLimit);

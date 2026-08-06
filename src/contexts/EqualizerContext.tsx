@@ -37,6 +37,7 @@ const EqualizerContext = createContext<EqualizerContextType | undefined>(undefin
 let audioContext: AudioContext | null = null;
 let mediaSource: MediaElementAudioSourceNode | null = null;
 let masterGain: GainNode | null = null;
+let analyser: AnalyserNode | null = null;
 let filterNodes: BiquadFilterNode[] | null = null;
 
 function readStored(): EqualizerSettings {
@@ -65,6 +66,49 @@ function writeStored(settings: EqualizerSettings) {
   } catch {}
 }
 
+/**
+ * A cross-origin media resource loaded WITHOUT CORS approval makes
+ * MediaElementAudioSourceNode output pure silence. So before touching the
+ * audio element we verify the stream actually serves CORS headers.
+ */
+async function streamSupportsCors(url: string): Promise<boolean> {
+  if (!url || url.startsWith("data:") || url.startsWith("blob:")) return false;
+  try {
+    if (new URL(url, window.location.href).origin === window.location.origin) return true;
+  } catch {
+    return false;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      mode: "cors",
+      headers: { Range: "bytes=0-1" },
+      signal: controller.signal,
+    });
+    // Cancel the body immediately, we only needed the headers.
+    try { await res.body?.cancel(); } catch {}
+    return res.ok || res.status === 206 || res.status === 200;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Reload the current stream so the new crossOrigin policy takes effect. */
+function reloadCurrentStream() {
+  const src = globalAudio.src;
+  if (!src) return;
+  const wasPlaying = !globalAudio.paused;
+  globalAudio.load();
+  if (wasPlaying) {
+    globalAudio.play().catch(() => {});
+  }
+}
+
 function initAudioChain(): { success: boolean; error?: string } {
   if (audioContext && mediaSource && filterNodes && masterGain) {
     return { success: true };
@@ -74,14 +118,10 @@ function initAudioChain(): { success: boolean; error?: string } {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     audioContext = ctx;
 
-    // Attempt CORS-aware source creation. If the stream is cross-origin and
-    // lacks CORS headers, this will still create the node but output silence.
-    // We do not set crossOrigin permanently to avoid breaking streams that
-    // cannot serve CORS headers.
     const source = ctx.createMediaElementSource(globalAudio);
     mediaSource = source;
 
-    // Build filter chain: source -> f0 -> f1 -> ... -> f7 -> masterGain -> destination
+    // source -> f0 -> ... -> f7 -> masterGain -> analyser -> destination
     let previousNode: AudioNode = source;
     filterNodes = BANDS.map((freq) => {
       const filter = ctx.createBiquadFilter();
@@ -97,7 +137,11 @@ function initAudioChain(): { success: boolean; error?: string } {
     masterGain = ctx.createGain();
     masterGain.gain.value = 1;
     previousNode.connect(masterGain);
-    masterGain.connect(ctx.destination);
+
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    masterGain.connect(analyser);
+    analyser.connect(ctx.destination);
 
     return { success: true };
   } catch (err) {
@@ -116,12 +160,43 @@ async function resumeAudioContext() {
   }
 }
 
+/** Returns true if the graph actually carries a signal (non-silent). */
+async function detectSignal(timeoutMs = 4000): Promise<boolean> {
+  if (!analyser) return false;
+  const buffer = new Uint8Array(analyser.fftSize);
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (globalAudio.paused) return true; // nothing to measure, don't punish
+    analyser.getByteTimeDomainData(buffer);
+    for (let i = 0; i < buffer.length; i++) {
+      if (Math.abs(buffer[i] - 128) > 2) return true;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
 export function EqualizerProvider({ children }: { children: ReactNode }) {
   const { isPremium } = usePremium();
   const [settings, setSettings] = useState<EqualizerSettings>(readStored);
   const [isAvailable, setIsAvailable] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const initAttemptedRef = useRef(false);
+  const activatingRef = useRef(false);
+
+  const disableAfterFailure = useCallback((description: string) => {
+    setSettings((prev) => {
+      const next = { ...prev, enabled: false };
+      writeStored(next);
+      return next;
+    });
+    setIsAvailable(false);
+    setError(description);
+    toast({
+      title: "Égaliseur indisponible",
+      description,
+      variant: "destructive",
+    });
+  }, []);
 
   // Apply gains to filters whenever settings change
   useEffect(() => {
@@ -137,25 +212,64 @@ export function EqualizerProvider({ children }: { children: ReactNode }) {
     });
   }, [settings]);
 
-  // Try to initialize the audio chain when the equalizer is enabled and premium is active
+  // Activate the audio chain only when the current stream is CORS-capable
   useEffect(() => {
-    if (!isPremium || !settings.enabled || initAttemptedRef.current) return;
-    initAttemptedRef.current = true;
-
-    const result = initAudioChain();
-    if (!result.success) {
-      setIsAvailable(false);
-      setError(result.error || "Init failed");
-      toast({
-        title: "Égaliseur indisponible",
-        description: "Cette station ne permet pas le traitement audio (CORS). La lecture continue normalement.",
-        variant: "destructive",
-      });
+    if (!isPremium || !settings.enabled) return;
+    if (audioContext) {
+      resumeAudioContext();
       return;
     }
+    if (activatingRef.current) return;
+    activatingRef.current = true;
 
-    resumeAudioContext();
-  }, [isPremium, settings.enabled]);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const src = globalAudio.currentSrc || globalAudio.src;
+        if (!src) {
+          disableAfterFailure("Lance d'abord une station avant d'activer l'égaliseur.");
+          return;
+        }
+
+        const corsOk = await streamSupportsCors(src);
+        if (cancelled) return;
+        if (!corsOk) {
+          disableAfterFailure("Cette station ne permet pas le traitement audio (CORS). La lecture continue normalement.");
+          return;
+        }
+
+        // The element must be CORS-clean BEFORE the source node is created,
+        // otherwise the Web Audio graph outputs silence.
+        globalAudio.crossOrigin = "anonymous";
+        reloadCurrentStream();
+
+        const result = initAudioChain();
+        if (!result.success) {
+          globalAudio.crossOrigin = null;
+          reloadCurrentStream();
+          disableAfterFailure("Le moteur audio n'a pas pu démarrer sur cet appareil.");
+          return;
+        }
+
+        await resumeAudioContext();
+
+        // Safety net: if the graph turns out silent anyway, restore playback.
+        const hasSignal = await detectSignal();
+        if (cancelled || hasSignal) return;
+
+        globalAudio.crossOrigin = null;
+        reloadCurrentStream();
+        disableAfterFailure("Le son était coupé par le traitement audio, l'égaliseur a été désactivé.");
+      } finally {
+        activatingRef.current = false;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPremium, settings.enabled, disableAfterFailure]);
 
   // Resume context on user interaction (mobile browsers often suspend it)
   useEffect(() => {
@@ -171,6 +285,10 @@ export function EqualizerProvider({ children }: { children: ReactNode }) {
   }, [settings.enabled, isPremium]);
 
   const setEnabled = useCallback((enabled: boolean) => {
+    if (enabled) {
+      setIsAvailable(true);
+      setError(null);
+    }
     setSettings((prev) => {
       const next = { ...prev, enabled };
       writeStored(next);

@@ -1,8 +1,10 @@
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
+import { usePremium } from "@/contexts/PremiumContext";
 import { useRef, useEffect, useState } from "react";
-import { Play, Pause, Heart, Loader2, Cast } from "lucide-react";
+import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
+import { EqualizerModal } from "@/components/EqualizerModal";
 import stationPlaceholder from "@/assets/station-placeholder.png";
 
 const MARQUEE_SPEED = 40; // pixels per second — constant speed

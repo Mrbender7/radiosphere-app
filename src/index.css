@@ -243,13 +243,12 @@ html.theme-premium [role="dialog"] {
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
-/* Gradient hairline borders instead of flat grey */
+/* Luminous hairline borders instead of flat grey */
 html.theme-premium .border,
-html.theme-premium .border-border {
-  border-color: transparent;
-  background-image: var(--glass-border);
-  background-origin: border-box;
-  background-clip: border-box;
+html.theme-premium .border-border,
+html.theme-premium .border-t,
+html.theme-premium .border-b {
+  border-color: hsla(258, 70%, 72%, 0.22);
 }
 
 html.theme-premium .bg-card,

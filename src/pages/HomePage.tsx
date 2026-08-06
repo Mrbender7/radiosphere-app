@@ -198,11 +198,18 @@ const GENRE_COLORS: Record<string, string> = {
 function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; t: (key: string) => string }) {
   return (
     <div
-      className={`rounded-xl p-4 h-20 flex items-end bg-gradient-to-br ${GENRE_COLORS[genre] || "from-gray-700 to-gray-500"} cursor-pointer active:scale-95 transition-all shadow-lg border-t border-white/10 relative overflow-hidden`}
+      className={cn(
+        "rounded-xl p-4 h-20 flex items-end cursor-pointer active:scale-95 transition-all",
+        "shadow-lg border-t border-white/10 relative overflow-hidden",
+        "before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/25 before:via-white/5 before:to-transparent",
+        "before:opacity-70 before:pointer-events-none before:z-[1]",
+        "after:absolute after:top-px after:left-4 after:right-4 after:h-px after:bg-gradient-to-r after:from-transparent after:via-white/60 after:to-transparent after:z-[1]",
+        GENRE_COLORS[genre] || "from-gray-700 to-gray-500"
+      )}
       onClick={onClick}
     >
       <GenreAnimation genre={genre} />
-      <span className="text-sm font-heading font-bold text-white capitalize drop-shadow-md relative z-10">{t("genre." + genre)}</span>
+      <span className="text-sm font-heading font-bold text-white capitalize drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10">{t("genre." + genre)}</span>
     </div>
   );
 }

@@ -1,56 +1,45 @@
-## Plan : renforcer le pare-feu contenu (option 2)
+# Thème Premium — "Obsidian Aurora"
 
-### Objectif
-Étendre la liste noire du module `src/services/contentFilter.ts` avec les variantes orthographiques des groupes déjà listés et les organisations connexes signalées, sans casser le filtrage des stations légitimes.
+Un thème réservé aux membres premium, activable/désactivable depuis les réglages, annoncé par un splash screen au premier lancement après achat.
 
-### 1. Mise à jour de `src/services/contentFilter.ts`
+## 1. Le thème (proposition)
 
-Dans `BASE_BLOCKLIST` :
+Pas un simple changement de couleur : c'est une refonte de la matière visuelle de l'app.
 
-**A. Variantes orthographiques des groupes existants**
-- `hezbollah` → ajouter `hizballah`, `hezballah`, `hizbullah`, `hezb Allah`
-- `hamas` → ajouter `khamas`, `hammas`, `hamasradio`
-- `isis` → ajouter `islamic state`, `dawla islamia`, `daech`
-- `al-qaeda` / `alqaeda` → ajouter `qaida`, `alkaida`, `al-qaida`
+**Fond** — dégradé profond obsidienne (noir bleuté vers noir violacé) au lieu du noir plat, avec un halo aurore très diffus en haut d'écran qui réagit légèrement à la lecture en cours.
 
-**B. Groupes connexes**
-- `al-shabaab`
-- `boko haram`
-- `jabhat al-nusra`
-- `tahrir al-sham`
-- `ansar al-islam`
-- `ansar al-sharia`
-- `lashkar-e-taiba`
-- `jaish-e-mohammed`
+**Surfaces** — cartes en verre dépoli : fond semi-transparent, flou d'arrière-plan, bordure d'1px en dégradé (bleu → violet) au lieu d'une bordure grise. Rayon des angles augmenté (plus lisse, plus doux).
 
-**C. Termes génériques à fort signal (avec prudence)**
-- `mujahideen`
-- `takfiri`
+**Profondeur** — ombres colorées douces sous les éléments actifs au lieu des ombres noires ; la carte en lecture reçoit un liseré lumineux animé discret.
 
-**D. Regex ciblées**
-- Conserver `/\bal[\s-]?nour\b/i`
-- Ajouter des regex avec word boundaries pour les acronymes courts à risque de faux positifs :
-  - `/\bhts\b/i` (Tahrir al-Sham / Hayat Tahrir al-Sham)
+**Typographie** — titres en Poppins avec un léger dégradé de texte sur les en-têtes de section ; hiérarchie renforcée (plus de contraste entre titre et sous-titre).
 
-Les termes longs et composites seront ajoutés en version normalisée sans espaces/tirets (`alshabaab`, `bokoharam`, etc.) pour matcher le résultat de `normalizeText`.
+**Contrôles** — bouton play avec anneau lumineux et dégradé, mini-player en verre flottant détaché du bas d'écran (au lieu de collé), barre de navigation translucide avec indicateur lumineux glissant.
 
-### 2. Mise à jour des tests
+**Mouvement** — transitions plus longues et plus douces (courbes ease-out), apparition en fondu-montée des listes, pression sur les cartes avec effet d'enfoncement subtil.
 
-Dans `src/test/contentFilter.test.ts` :
-- Ajouter des cas `it.each` pour les nouvelles variantes (Hezbollah/Hamas/ISIS/Al-Qaeda).
-- Ajouter des cas pour les groupes connexes (Al-Shabaab, Boko Haram, etc.).
-- Ajouter un cas pour s'assurer qu'une station légitime contenant un sous-fragment ambigu n'est pas bloquée (ex. vérifier qu'on ne bloque pas à tort).
+Le thème standard reste strictement inchangé.
 
-### 3. Vérification
+## 2. Splash d'annonce
 
-- Lancer `bunx vitest run src/test/contentFilter.test.ts` pour valider que tous les tests passent.
-- Vérifier que le build TypeScript passe (`tsgo` ou `bun run build`).
+Un écran d'annonce plein écran, affiché une seule fois, uniquement aux membres premium :
+- Aperçu visuel du thème (mini-maquette animée)
+- Titre + court texte de présentation
+- Deux actions : « Activer le thème » (active immédiatement) et « Plus tard »
+- Mémorisé localement pour ne plus réapparaître ; traduit dans les 16 langues
 
-### 4. Documentation / mémoire
+## 3. Toggle dans les réglages
 
-- Ajouter une entrée mémoire (ou mettre à jour la checklist Google Play existante) pour documenter que la v1.5.1 intègre un renforcement du filtre de modération.
+Nouvelle ligne « Thème Premium » dans les réglages, avec interrupteur, **visible uniquement si `isPremium` est vrai**. Le choix est persistant et appliqué instantanément, sans rechargement.
 
-### Livrables
-- `src/services/contentFilter.ts` : blocklist enrichie.
-- `src/test/contentFilter.test.ts` : tests couvrant les nouveaux cas.
-- Mémoire projet mise à jour avec le rappel Play Store.
+## Détails techniques
+
+- Nouveau `src/contexts/ThemeContext.tsx` : état `premiumTheme` persistant en `localStorage` (`radiosphere_theme`), applique/retire la classe `theme-premium` sur `<html>`. Force le retour au standard si `isPremium` devient faux.
+- `src/index.css` : bloc `.theme-premium` redéfinissant les tokens HSL existants (`--background`, `--card`, `--border`, `--radius`, etc.) + nouveaux tokens (`--gradient-aurora`, `--glass-bg`, `--glass-border`, `--shadow-premium`, `--ease-smooth`) et keyframes associées. Aucune couleur en dur dans les composants.
+- `tailwind.config.ts` : exposition des nouveaux tokens (couleurs, ombres, animations).
+- Composants adaptés via classes utilitaires basées sur tokens (`MiniPlayer`, `BottomNav`, `StationCard`, `FullScreenPlayer`, en-têtes de pages) — mise en forme uniquement, pas de logique modifiée.
+- Nouveau `src/components/PremiumThemeSplash.tsx` sur le modèle de `PremiumNewsModal` (clé `radiosphere_premium_theme_splash_seen`), monté dans `src/pages/Index.tsx`.
+- `src/pages/SettingsPage.tsx` : ligne toggle conditionnée par `isPremium`.
+- `src/i18n/translations.ts` : clés `premiumTheme.*` pour les 16 langues.
+- Provider `ThemeProvider` monté sous `PremiumProvider` dans `src/pages/Index.tsx`.
+- Aucune bump de version (à confirmer séparément).

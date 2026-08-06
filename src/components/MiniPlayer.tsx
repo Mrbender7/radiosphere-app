@@ -1,6 +1,7 @@
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { usePremium } from "@/contexts/PremiumContext";
+import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
 import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
@@ -13,6 +14,7 @@ export function MiniPlayer() {
   const { currentStation, isPlaying, isBuffering, togglePlay, openFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { isPremium } = usePremium();
+  const { t } = useTranslation();
   const [showEqualizer, setShowEqualizer] = useState(false);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);

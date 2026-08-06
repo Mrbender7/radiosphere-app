@@ -739,6 +739,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         </DialogContent>
       </Dialog>
 
+      {/* Equalizer modal */}
+      <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />
+
     </div>
     </div>
   );

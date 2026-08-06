@@ -360,6 +360,9 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
         />
       )}
 
+      {/* Equalizer modal */}
+      <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />
+
       {/* Export Sheet */}
       {showSaveSheet && lastRecording && (
         <div className="fixed inset-0 z-[60] bg-black/60 flex items-start justify-center" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 2rem)" }} onClick={() => { setShowSaveSheet(false); setLastRecording(null); }}>

@@ -3275,7 +3275,7 @@ const translations: Record<Language, Record<string, string>> = {
     "premiumNews.whatsNew": "Что нового?",
     "premiumTheme.title": "Премиум-тема уже здесь",
     "premiumTheme.subtitle": "Obsidian Aurora — только для вас",
-    "premiumTheme.description": "Матовое стекло, сияние авроры, светящиеся границы и más плавные анимации: полное обновление внешнего вида RadioSphere.",
+    "premiumTheme.description": "Матовое стекло, сияние авроры, светящиеся границы и более плавные анимации: полное обновление внешнего вида RadioSphere.",
     "premiumTheme.hint": "Вы можете включить её или вернуться к стандартной теме в любой момент в настройках.",
     "premiumTheme.activate": "Включить тему",
     "premiumTheme.later": "Позже",

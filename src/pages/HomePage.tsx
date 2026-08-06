@@ -201,6 +201,7 @@ function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; 
       className={cn(
         "rounded-xl p-4 h-20 flex items-end cursor-pointer active:scale-95 transition-all",
         "shadow-lg border-t border-white/10 relative overflow-hidden",
+        "bg-gradient-to-br",
         GENRE_COLORS[genre] || "from-gray-700 to-gray-500"
       )}
       onClick={onClick}

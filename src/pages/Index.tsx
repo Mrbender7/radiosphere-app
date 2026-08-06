@@ -17,6 +17,7 @@ import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
 import { PremiumNewsModal } from "@/components/PremiumNewsModal";
 import { PremiumThemeSplash } from "@/components/PremiumThemeSplash";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { EqualizerProvider } from "@/contexts/EqualizerContext";
 
 import { useBackButton } from "@/hooks/useBackButton";
 import type { Language } from "@/i18n/translations";

@@ -94,6 +94,7 @@ const Index = () => {
   return (
     <PremiumProvider>
       <ThemeProvider>
+      <EqualizerProvider>
       <SleepTimerProvider>
         <SleepTimerIndicator />
         <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
@@ -111,6 +112,7 @@ const Index = () => {
           <PremiumThemeSplash />
         </div>
       </SleepTimerProvider>
+      </EqualizerProvider>
       </ThemeProvider>
     </PremiumProvider>
   );

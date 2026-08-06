@@ -6,11 +6,12 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { OtherAppsModal } from "@/components/OtherAppsModal";
 import { Switch } from "@/components/ui/switch";
+import { useTheme } from "@/contexts/ThemeContext";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
 import {
   Select,
@@ -115,6 +116,7 @@ interface SettingsPageProps {
 export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps) {
   const { language, setLanguage, t } = useTranslation();
   const { isPremium, lockPremium, restorePurchases, purchasePremium } = usePremium();
+  const { premiumTheme, setPremiumTheme } = useTheme();
   const { isActive, formattedTime, startTimer, cancelTimer } = useSleepTimer();
   const { favorites, importFavorites } = useFavoritesContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -500,6 +502,29 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
             <p className="text-[9px] text-muted-foreground text-center mt-2">{t("premium.disclaimer")}</p>
           </div>
         </div>
+
+        {/* Premium theme toggle — premium members only */}
+        {isPremium && (
+          <div className="mt-4 pt-3 border-t border-border">
+            <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-primary shrink-0" />
+                  {t("premiumTheme.settingLabel")}
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{t("premiumTheme.settingDesc")}</p>
+              </div>
+              <Switch
+                checked={premiumTheme}
+                onCheckedChange={(v) => {
+                  setPremiumTheme(v);
+                  toast({ title: v ? t("premiumTheme.enabledToast") : t("premiumTheme.disabledToast") });
+                }}
+                aria-label={t("premiumTheme.settingLabel")}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Buy button — only visible when not premium */}
         {!isPremium && (

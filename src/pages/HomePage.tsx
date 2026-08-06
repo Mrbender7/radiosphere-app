@@ -196,29 +196,86 @@ const GENRE_COLORS: Record<string, string> = {
   world: "from-teal-700 to-emerald-400",
 };
 
+const GENRE_GLOW: Record<string, { color: string; accent: string }> = {
+  "60s": { color: "bg-amber-500", accent: "bg-amber-400" },
+  "70s": { color: "bg-orange-500", accent: "bg-orange-400" },
+  "80s": { color: "bg-fuchsia-500", accent: "bg-fuchsia-400" },
+  "90s": { color: "bg-cyan-500", accent: "bg-cyan-400" },
+  ambient: { color: "bg-indigo-500", accent: "bg-indigo-400" },
+  blues: { color: "bg-blue-600", accent: "bg-blue-400" },
+  chillout: { color: "bg-sky-500", accent: "bg-sky-400" },
+  classical: { color: "bg-blue-500", accent: "bg-blue-400" },
+  country: { color: "bg-amber-500", accent: "bg-amber-400" },
+  electronic: { color: "bg-violet-500", accent: "bg-violet-400" },
+  funk: { color: "bg-yellow-500", accent: "bg-yellow-400" },
+  hiphop: { color: "bg-emerald-500", accent: "bg-emerald-400" },
+  jazz: { color: "bg-amber-500", accent: "bg-amber-400" },
+  latin: { color: "bg-red-500", accent: "bg-red-400" },
+  metal: { color: "bg-gray-500", accent: "bg-gray-400" },
+  news: { color: "bg-slate-500", accent: "bg-slate-400" },
+  pop: { color: "bg-pink-500", accent: "bg-pink-400" },
+  "r&b": { color: "bg-rose-500", accent: "bg-rose-400" },
+  reggae: { color: "bg-green-500", accent: "bg-green-400" },
+  rock: { color: "bg-red-500", accent: "bg-red-400" },
+  soul: { color: "bg-orange-500", accent: "bg-orange-400" },
+  techno: { color: "bg-purple-500", accent: "bg-purple-400" },
+  trance: { color: "bg-indigo-500", accent: "bg-indigo-400" },
+  world: { color: "bg-teal-500", accent: "bg-teal-400" },
+};
+
+const GLOW_POSITIONS = [
+  "-top-1/2 -left-1/2",
+  "-bottom-1/2 -right-1/2",
+  "top-0 right-0",
+  "-bottom-1/4 -left-1/4",
+];
+
 function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; t: (key: string) => string }) {
   const { premiumTheme } = useTheme();
+  const glow = GENRE_GLOW[genre] || { color: "bg-gray-500", accent: "bg-gray-400" };
+  const positionIndex = GENRES.indexOf(genre) % GLOW_POSITIONS.length;
+  const positionClass = GLOW_POSITIONS[positionIndex];
+
   return (
     <div
       className={cn(
         "rounded-xl p-4 h-20 flex items-end cursor-pointer active:scale-95 transition-all",
-        "shadow-lg border-t border-white/10 relative overflow-hidden",
-        "bg-gradient-to-br",
-        GENRE_COLORS[genre] || "from-gray-700 to-gray-500",
+        "shadow-lg border-t border-white/10 relative overflow-hidden group",
+        !premiumTheme && [
+          "bg-gradient-to-br",
+          GENRE_COLORS[genre] || "from-gray-700 to-gray-500",
+        ],
         premiumTheme && [
-          // Diagonal glossy reflection
-          "before:content-[''] before:absolute before:inset-0 before:pointer-events-none before:z-[5]",
-          "before:bg-[linear-gradient(135deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0.12)_38%,rgba(255,255,255,0)_55%)]",
-          "before:transition-opacity before:duration-300 hover:before:opacity-80 active:before:opacity-70",
-          // Top light edge
-          "after:content-[''] after:absolute after:inset-x-0 after:top-0 after:h-px after:pointer-events-none after:z-[6]",
-          "after:bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.75)_50%,rgba(255,255,255,0)_100%)]",
+          "bg-zinc-950 border-white/15",
         ]
       )}
       onClick={onClick}
     >
+      {premiumTheme && (
+        <>
+          {/* Obsidian base layer */}
+          <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 to-black" />
+          {/* Aurora glow */}
+          <div
+            className={cn(
+              "absolute w-full h-full rounded-full blur-[40px] opacity-40 transition-all duration-700 group-hover:opacity-60",
+              glow.color,
+              positionClass
+            )}
+          />
+          {/* Gloss overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent" />
+          {/* Shine sweep on hover */}
+          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+        </>
+      )}
       <GenreAnimation genre={genre} />
-      <span className="text-sm font-heading font-bold text-white capitalize drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10">{t("genre." + genre)}</span>
+      <div className="relative z-10 flex flex-col items-start">
+        <span className="text-sm font-heading font-bold text-white capitalize drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">{t("genre." + genre)}</span>
+        {premiumTheme && (
+          <div className={cn("h-1 w-8 rounded-full mt-1.5 shadow-[0_0_10px_rgba(255,255,255,0.35)]", glow.accent)} />
+        )}
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { ScrollableRow } from "@/components/ScrollableRow";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import { useWeeklyDiscoveries } from "@/hooks/useWeeklyDiscoveries";
 import { Heart, Sparkles, RefreshCw, ChevronRight, ArrowUp } from "lucide-react";
@@ -196,13 +197,23 @@ const GENRE_COLORS: Record<string, string> = {
 };
 
 function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; t: (key: string) => string }) {
+  const { premiumTheme } = useTheme();
   return (
     <div
       className={cn(
         "rounded-xl p-4 h-20 flex items-end cursor-pointer active:scale-95 transition-all",
         "shadow-lg border-t border-white/10 relative overflow-hidden",
         "bg-gradient-to-br",
-        GENRE_COLORS[genre] || "from-gray-700 to-gray-500"
+        GENRE_COLORS[genre] || "from-gray-700 to-gray-500",
+        premiumTheme && [
+          // Diagonal glossy reflection
+          "before:content-[''] before:absolute before:inset-0 before:pointer-events-none before:z-[5]",
+          "before:bg-[linear-gradient(135deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0.12)_38%,rgba(255,255,255,0)_55%)]",
+          "before:transition-opacity before:duration-300 hover:before:opacity-80 active:before:opacity-70",
+          // Top light edge
+          "after:content-[''] after:absolute after:inset-x-0 after:top-0 after:h-px after:pointer-events-none after:z-[6]",
+          "after:bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.75)_50%,rgba(255,255,255,0)_100%)]",
+        ]
       )}
       onClick={onClick}
     >

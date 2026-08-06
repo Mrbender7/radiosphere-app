@@ -310,8 +310,18 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           </div>
         </div>
 
-        {/* Controls: TBM + Play/Pause centered on the page */}
-        <div className="flex items-center justify-center gap-14 w-full">
+        {/* Controls: EQ + TBM + Play/Pause centered on the page */}
+        <div className="flex items-center justify-center gap-8 w-full">
+          {isPremium && (
+            <button
+              onClick={() => setShowEqualizer(true)}
+              className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-foreground active:scale-95 transition-all border border-white/10"
+              aria-label={t("equalizer.title")}
+            >
+              <SlidersHorizontal className="w-5 h-5" />
+            </button>
+          )}
+
           <div className="relative">
             <button
               onClick={() => setShowTimeback(true)}

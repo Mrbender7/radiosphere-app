@@ -151,7 +151,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
         <h2 className="text-lg font-heading font-semibold mb-2 bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("home.exploreByGenre")}</h2>
         <div className="grid grid-cols-2 gap-3">
           {GENRES.map(genre => (
-            <GenreCard key={genre} genre={genre} onClick={() => onGenreClick(genre)} t={t} />
+            <GenreCard key={genre} genre={genre} onClick={() => onGenreClick(genre)} t={t} isPremiumTheme={isPremiumTheme} />
           ))}
         </div>
       </section>

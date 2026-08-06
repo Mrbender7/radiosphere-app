@@ -15,6 +15,8 @@ import { WelcomePage } from "@/pages/WelcomePage";
 import { ExitConfirmDialog } from "@/components/ExitConfirmDialog";
 import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
 import { PremiumNewsModal } from "@/components/PremiumNewsModal";
+import { PremiumThemeSplash } from "@/components/PremiumThemeSplash";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 import { useBackButton } from "@/hooks/useBackButton";
 import type { Language } from "@/i18n/translations";
@@ -90,6 +92,7 @@ const Index = () => {
 
   return (
     <PremiumProvider>
+      <ThemeProvider>
       <SleepTimerProvider>
         <SleepTimerIndicator />
         <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
@@ -104,8 +107,10 @@ const Index = () => {
           <FullScreenPlayer onTagClick={handleTagClick} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
           <PremiumNewsModal />
+          <PremiumThemeSplash />
         </div>
       </SleepTimerProvider>
+      </ThemeProvider>
     </PremiumProvider>
   );
 };

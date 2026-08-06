@@ -166,3 +166,152 @@ html[dir="rtl"] .rtl-flip {
   transform-origin: center bottom;
   will-change: transform;
 }
+
+/* ============================================================
+   PREMIUM THEME — "Obsidian Aurora"
+   Activated by adding .theme-premium on <html> (premium members only)
+   ============================================================ */
+html.theme-premium {
+  --background: 232 32% 6%;
+  --foreground: 240 20% 97%;
+
+  --card: 234 28% 11%;
+  --card-foreground: 240 20% 97%;
+
+  --popover: 234 30% 9%;
+  --popover-foreground: 240 20% 97%;
+
+  --primary: 228 92% 66%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 236 24% 15%;
+  --secondary-foreground: 240 18% 95%;
+
+  --muted: 236 22% 16%;
+  --muted-foreground: 235 14% 68%;
+
+  --accent: 262 45% 22%;
+  --accent-foreground: 240 20% 97%;
+
+  --border: 240 24% 22%;
+  --input: 240 24% 22%;
+  --ring: 268 80% 66%;
+
+  --radius: 1.25rem;
+
+  --gradient-aurora: radial-gradient(120% 70% at 15% -10%, hsla(228, 92%, 60%, 0.28), transparent 60%),
+                     radial-gradient(110% 70% at 90% -5%, hsla(280, 85%, 62%, 0.22), transparent 62%),
+                     linear-gradient(180deg, hsl(234 34% 9%) 0%, hsl(232 32% 6%) 45%, hsl(240 30% 4%) 100%);
+  --glass-bg: 234 28% 13%;
+  --glass-alpha: 0.55;
+  --glass-border: linear-gradient(140deg, hsla(228, 92%, 70%, 0.55), hsla(280, 85%, 68%, 0.28) 45%, hsla(0, 0%, 100%, 0.06));
+  --shadow-premium: 0 18px 42px -22px hsla(228, 92%, 55%, 0.55), 0 8px 28px -18px hsla(280, 85%, 60%, 0.45);
+  --shadow-premium-soft: 0 10px 30px -20px hsla(240, 60%, 10%, 0.9);
+  --ease-smooth: cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+/* Obsidian backdrop with a diffuse aurora halo */
+html.theme-premium body {
+  background-image: var(--gradient-aurora);
+  background-attachment: fixed;
+  background-color: hsl(var(--background));
+}
+
+html.theme-premium body::before {
+  content: "";
+  position: fixed;
+  inset: -20% -20% auto -20%;
+  height: 55vh;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(60% 60% at 50% 0%, hsla(262, 85%, 62%, 0.18), transparent 70%);
+  filter: blur(40px);
+  animation: aurora-drift 16s var(--ease-smooth) infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0%   { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.75; }
+  100% { transform: translate3d(6%, 3%, 0) scale(1.1); opacity: 1; }
+}
+
+/* Frosted glass surfaces */
+html.theme-premium .bg-card,
+html.theme-premium .bg-secondary,
+html.theme-premium [role="dialog"] {
+  background-color: hsla(var(--glass-bg) / var(--glass-alpha));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Gradient hairline borders instead of flat grey */
+html.theme-premium .border,
+html.theme-premium .border-border {
+  border-color: transparent;
+  background-image: var(--glass-border);
+  background-origin: border-box;
+  background-clip: border-box;
+}
+
+html.theme-premium .bg-card,
+html.theme-premium .bg-secondary\/50,
+html.theme-premium [role="dialog"] {
+  box-shadow: var(--shadow-premium-soft);
+}
+
+/* Depth: coloured shadows on active/primary surfaces */
+html.theme-premium .bg-primary,
+html.theme-premium .shadow-lg {
+  box-shadow: var(--shadow-premium);
+}
+
+/* Section headings get a subtle gradient wash */
+html.theme-premium h1,
+html.theme-premium h2,
+html.theme-premium .font-heading {
+  background-image: linear-gradient(100deg, hsl(240 25% 99%), hsl(268 80% 84%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.015em;
+}
+
+/* Softer, longer motion */
+html.theme-premium button,
+html.theme-premium a,
+html.theme-premium [role="button"] {
+  transition-timing-function: var(--ease-smooth);
+  transition-duration: 320ms;
+}
+
+html.theme-premium button:active,
+html.theme-premium [role="button"]:active {
+  transform: scale(0.975);
+}
+
+/* Floating glass mini-player + translucent nav */
+html.theme-premium .premium-glass {
+  background-color: hsla(var(--glass-bg) / 0.7);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--shadow-premium);
+}
+
+/* Lists fade up on mount */
+html.theme-premium .animate-fade-in,
+html.theme-premium [data-premium-fade] {
+  animation: premium-rise 420ms var(--ease-smooth) both;
+}
+
+@keyframes premium-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Now-playing luminous ring */
+@keyframes premium-ring {
+  0%, 100% { box-shadow: 0 0 0 1px hsla(228, 92%, 68%, 0.5), 0 0 22px hsla(268, 85%, 62%, 0.35); }
+  50%      { box-shadow: 0 0 0 1px hsla(268, 85%, 72%, 0.7), 0 0 38px hsla(228, 92%, 62%, 0.5); }
+}
+html.theme-premium .animate-card-glow {
+  animation: premium-ring 2.6s ease-in-out infinite;
+}

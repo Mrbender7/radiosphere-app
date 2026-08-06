@@ -2,12 +2,14 @@ import { useState, useRef, useEffect } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { usePremium } from "@/contexts/PremiumContext";
 // Premium context no longer needed here - TBM accessible to all
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download } from "lucide-react";
+import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal } from "lucide-react";
 import { CastButton } from "@/components/CastButton";
 import { ShibaPlayerAnimation } from "@/components/ShibaPlayerAnimation";
 import { TimebackMachine } from "@/components/TimebackMachine";
+import { EqualizerModal } from "@/components/EqualizerModal";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import stationPlaceholder from "@/assets/station-placeholder.png";
@@ -19,10 +21,12 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
   const { currentStation, isPlaying, isBuffering, togglePlay, volume, setVolume, isFullScreen, closeFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
+  const { isPremium } = usePremium();
   
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
 
   const [showTimeback, setShowTimeback] = useState(false);
+  const [showEqualizer, setShowEqualizer] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [lastRecording, setLastRecording] = useState<{ blob: Blob; fileName: string } | null>(null);
 

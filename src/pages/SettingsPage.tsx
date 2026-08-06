@@ -127,6 +127,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
   const [showOtherApps, setShowOtherApps] = useState(false);
+  const [showEqualizer, setShowEqualizer] = useState(false);
 
   // v1.3.2: Android Auto Discoveries country preference
   const AA_DISCOVERIES_KEY = "radiosphere_aa_discoveries_country";

@@ -17,6 +17,7 @@ import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
 import { PremiumNewsModal } from "@/components/PremiumNewsModal";
 import { PremiumThemeSplash } from "@/components/PremiumThemeSplash";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { EqualizerProvider } from "@/contexts/EqualizerContext";
 
 import { useBackButton } from "@/hooks/useBackButton";
 import type { Language } from "@/i18n/translations";
@@ -93,6 +94,7 @@ const Index = () => {
   return (
     <PremiumProvider>
       <ThemeProvider>
+      <EqualizerProvider>
       <SleepTimerProvider>
         <SleepTimerIndicator />
         <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
@@ -110,6 +112,7 @@ const Index = () => {
           <PremiumThemeSplash />
         </div>
       </SleepTimerProvider>
+      </EqualizerProvider>
       </ThemeProvider>
     </PremiumProvider>
   );

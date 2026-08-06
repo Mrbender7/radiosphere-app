@@ -6,10 +6,11 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette, SlidersHorizontal } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { OtherAppsModal } from "@/components/OtherAppsModal";
+import { EqualizerModal } from "@/components/EqualizerModal";
 import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/contexts/ThemeContext";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
@@ -126,6 +127,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
   const [unavailableStations, setUnavailableStations] = useState<RadioStation[]>([]);
   const [showUnavailableDialog, setShowUnavailableDialog] = useState(false);
   const [showOtherApps, setShowOtherApps] = useState(false);
+  const [showEqualizer, setShowEqualizer] = useState(false);
 
   // v1.3.2: Android Auto Discoveries country preference
   const AA_DISCOVERIES_KEY = "radiosphere_aa_discoveries_country";
@@ -157,6 +159,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
     { icon: FolderHeart, title: t("premium.collections"), desc: t("premium.collectionsDesc") },
+    { icon: SlidersHorizontal, title: t("premium.equalizer"), desc: t("premium.equalizerDesc") },
   ];
 
   return (
@@ -503,6 +506,25 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </div>
         </div>
 
+        {/* Equalizer shortcut — premium members only */}
+        {isPremium && (
+          <div className="mt-4 pt-3 border-t border-border">
+            <button
+              onClick={() => setShowEqualizer(true)}
+              className="w-full flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50 text-left"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
+                  {t("equalizer.title")}
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{t("equalizer.settingDesc")}</p>
+              </div>
+              <ChevronDown className="w-4 h-4 text-muted-foreground -rotate-90" />
+            </button>
+          </div>
+        )}
+
         {/* Premium theme toggle — premium members only */}
         {isPremium && (
           <div className="mt-4 pt-3 border-t border-border">
@@ -716,6 +738,9 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Equalizer modal */}
+      <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />
 
     </div>
     </div>

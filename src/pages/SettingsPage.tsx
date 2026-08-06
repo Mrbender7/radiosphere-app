@@ -506,6 +506,25 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
           </div>
         </div>
 
+        {/* Equalizer shortcut — premium members only */}
+        {isPremium && (
+          <div className="mt-4 pt-3 border-t border-border">
+            <button
+              onClick={() => setShowEqualizer(true)}
+              className="w-full flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50 text-left"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
+                  {t("equalizer.title")}
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{t("equalizer.settingDesc")}</p>
+              </div>
+              <ChevronDown className="w-4 h-4 text-muted-foreground -rotate-90" />
+            </button>
+          </div>
+        )}
+
         {/* Premium theme toggle — premium members only */}
         {isPremium && (
           <div className="mt-4 pt-3 border-t border-border">

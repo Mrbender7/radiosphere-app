@@ -159,6 +159,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
     { icon: FolderHeart, title: t("premium.collections"), desc: t("premium.collectionsDesc") },
+    { icon: SlidersHorizontal, title: t("premium.equalizer"), desc: t("premium.equalizerDesc") },
   ];
 
   return (

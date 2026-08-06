@@ -6,7 +6,7 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { OtherAppsModal } from "@/components/OtherAppsModal";

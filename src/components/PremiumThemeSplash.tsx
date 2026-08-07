@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, Palette, Check } from "lucide-react";
+import { Sparkles, Palette, Check, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";

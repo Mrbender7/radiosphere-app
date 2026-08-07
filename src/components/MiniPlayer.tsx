@@ -50,7 +50,7 @@ export function MiniPlayer() {
   return (
     <div
       className="fixed left-0 right-0 z-30 flex items-center gap-3 px-4 py-2 bg-secondary/80 backdrop-blur-lg border-t border-border cursor-pointer"
-      style={{ bottom: 'calc(56px + env(safe-area-inset-bottom, 0px))' }}
+      style={{ bottom: 'calc(56px + max(env(safe-area-inset-bottom, 0px), 12px))' }}
       onClick={openFullScreen}
     >
       <div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center overflow-hidden flex-shrink-0" style={{ boxShadow: '0 4px 15px -3px hsla(250, 80%, 50%, 0.4), 0 2px 8px -2px hsla(220, 90%, 60%, 0.25)' }}>

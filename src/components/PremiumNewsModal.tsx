@@ -10,12 +10,6 @@ const STORAGE_KEY = "radiosphere_premium_news_v1_5_3_theme_eq_seen";
 const UPDATE_DATE = "07/08/2026";
 export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
 
-const NEW_LANGUAGES = [
-  { flag: "🇨🇳", label: "中文" },
-  { flag: "🇳🇱", label: "Nederlands" },
-  { flag: "🇹🇼", label: "國語" },
-  { flag: "🇸🇦", label: "العربية" },
-];
 
 export function PremiumNewsModal() {
   const { t } = useTranslation();
@@ -122,24 +116,6 @@ export function PremiumNewsModal() {
             <p className="text-sm leading-relaxed">
               {t("premiumNews.equalizerMessage")}
             </p>
-          </div>
-
-          {/* Languages section */}
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground text-center">
-              {t("premiumNews.languagesTitle")}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {NEW_LANGUAGES.map((lang) => (
-                <div
-                  key={lang.label}
-                  className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm"
-                >
-                  <span aria-hidden>{lang.flag}</span>
-                  <span>{lang.label}</span>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Rating section */}

@@ -5,28 +5,28 @@ Premium Obsidian Aurora theme: aurora background, glossy Explore by Genre cards,
 Premium Obsidian Aurora theme: aurora background, glossy Explore by Genre cards, 8-band equaliser for Premium members, and a subtle violet home tint. Switch Standard/Premium in Settings.
 </en-GB>
 <fr-FR>
-Theme Premium Obsidian Aurora : fond auroral, cartes Explorer par genre avec effet gloss, egaliseur 8 bandes reserve aux membres Premium et teinte violette subtile sur l'accueil. Basculez Standard/Premium dans les reglages.
+Thème Premium Obsidian Aurora : fond auroral, cartes Explorer par genre avec effet gloss, égaliseur 8 bandes réservé aux membres Premium et teinte violette subtile sur l'accueil. Basculez Standard/Premium dans les réglages.
 </fr-FR>
 <de-DE>
-Premium-Theme Obsidian Aurora: Aurora-Hintergrund, glaenzende "Nach Genre erkunden"-Karten, 8-Band-Equalizer fuer Premium-Mitglieder und dezenter violetter Farbton. Wechseln Sie in den Einstellungen zwischen Standard und Premium.
+Premium-Theme Obsidian Aurora: Aurora-Hintergrund, glänzende Nach-Genre-erkunden-Karten, 8-Band-Equalizer für Premium-Mitglieder und dezenter violetter Farbton. Wechseln Sie in den Einstellungen zwischen Standard und Premium.
 </de-DE>
 <es-ES>
-Nuevo tema Premium Obsidian Aurora: fondo auroral, tarjetas Explorar por genero con efecto gloss, ecualizador de 8 bandas para usuarios Premium y tinte violeta sutil. Cambia entre Estandar y Premium en Ajustes.
+Nuevo tema Premium Obsidian Aurora: fondo auroral, tarjetas Explorar por género con efecto gloss, ecualizador de 8 bandas para usuarios Premium y tinte violeta sutil. Cambia entre Estándar y Premium en Ajustes.
 </es-ES>
 <pt-BR>
-Novo tema Premium Obsidian Aurora: fundo aurora, cartoes Explorar por genero com efeito gloss, equalizador de 8 bandas para membros Premium e leve tom violeta na tela inicial. Alterne entre Padrao e Premium nas Configuracoes.
+Novo tema Premium Obsidian Aurora: fundo aurora, cartões Explorar por gênero com efeito gloss, equalizador de 8 bandas para membros Premium e leve tom violeta na tela inicial. Alterne entre Padrão e Premium nas Configurações.
 </pt-BR>
 <nl-NL>
 Premium-thema Obsidian Aurora: aurora-achtergrond, glanzende Verkennen op genre-kaarten, 8-band equalizer voor Premium-leden en subtiele violette tint op de startpagina. Wissel tussen Standaard en Premium in Instellingen.
 </nl-NL>
 <pl-PL>
-Motyw Premium Obsidian Aurora: tlo aurory, blyszczace karty Przegladaj wedlug gatunku, 8-pasmowy korektor dla czlonkow Premium i subtelny fioletowy odcien na ekranie glownym. Przelaczaj Standard/Premium w Ustawieniach.
+Motyw Premium Obsidian Aurora: tło aurory, błyszczące karty Przeglądaj według gatunku, 8-pasmowy korektor dla członków Premium i subtelny fioletowy odcień na ekranie głównym. Przełączaj Standard/Premium w Ustawieniach.
 </pl-PL>
 <sv-SE>
-Premium-tema Obsidian Aurora: aurorabakgrund, blanka Utforska efter genre-kort, 8-bandsequalizer for Premium-medlemmar och subtil violett ton pa startsidan. Byt mellan Standard och Premium i Installningar.
+Premium-tema Obsidian Aurora: aurorabakgrund, blanka Utforska efter genre-kort, 8-bandsequalizer för Premium-medlemmar och subtil violett ton på startsidan. Byt mellan Standard och Premium i Inställningar.
 </sv-SE>
 <tr-TR>
-Premium Obsidian Aurora temasi: aurora arka plani, parlak Ture Gore Kesfet kartlari, Premium uyeler icin 8 bantli ekolayzer ve ana ekranda hafif mor ton. Ayarlarda Standart/Premium arasinda gecis yapin.
+Premium Obsidian Aurora teması: aurora arka planı, parlak Türe Göre Keşfet kartları, Premium üyeler için 8 bantlı ekolayzer ve ana ekranda hafif mor ton. Ayarlarda Standart/Premium arasında geçiş yapın.
 </tr-TR>
 <ru-RU>
 Премиум-тема Obsidian Aurora: фон с северным сиянием, блестящие карточки «Исследовать по жанру», 8-полосный эквалайзер для премиум-пользователей и лёгкий фиолетовый оттенок на главном экране. Переключайте стандартную и премиум-тему в настройках.

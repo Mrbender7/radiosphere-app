@@ -56,7 +56,17 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
           opacity: 0.10,
           filter: "grayscale(1) brightness(1.4) contrast(1.2)",
         }}
-      />
+      >
+        {premiumTheme && (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: "radial-gradient(ellipse 75% 55% at 50% 38%, hsla(268, 80%, 62%, 0.18) 0%, hsla(268, 80%, 62%, 0.06) 45%, transparent 70%)",
+              mixBlendMode: "screen",
+            }}
+          />
+        )}
+      </div>
       <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">
         <div className="relative flex items-center">
           <img src={hiroLogo} alt="RadioSphere.be" className="w-12 h-12 object-contain shrink-0" />

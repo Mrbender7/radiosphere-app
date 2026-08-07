@@ -120,6 +120,10 @@ export function PremiumThemeSplash() {
             {t("premiumTheme.description")}
           </p>
           <div className="flex items-start gap-2 rounded-lg bg-accent/40 p-3">
+            <SlidersHorizontal className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+            <p className="text-xs leading-relaxed">{t("premiumTheme.equalizer")}</p>
+          </div>
+          <div className="flex items-start gap-2 rounded-lg bg-accent/40 p-3">
             <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
             <p className="text-xs leading-relaxed">{t("premiumTheme.hint")}</p>
           </div>

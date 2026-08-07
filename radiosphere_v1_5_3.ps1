@@ -1,16 +1,17 @@
- # radiosphere_v1_5_2.ps1
-# v1.5.2 -- Filtrage de contenu multi-scripts (conformite Google Play)
-# Notes v1.5.2:
-#   - Nouveau service contentFilter.ts : blocage cote client des stations liees au terrorisme
-#     et a l'extremisme violent (Al Nour, Hezbollah, Hamas, ISIS/Daesh, Al-Qaeda, Al-Shabaab,
-#     Boko Haram, Al-Nusra/HTS, Ansar al-Islam/Sharia, Lashkar-e-Taiba, Jaish-e-Mohammed).
-#   - Couverture multi-scripts : arabe, hebreu, cyrillique, grec, japonais, chinois, coreen,
-#     plus variantes localisees (Islamiska Staten, Panstwo Islamskie, Etat Islamique).
-#     normalizeText gere les diacritiques, le tashkeel/tatweel arabe et le niqqud hebreu.
-#   - Filtrage applique A LA SOURCE dans RadioService (recherche par nom, pays, genre/tag,
-#     langue, top votes, fallback GitHub) : aucune station bloquee ne peut apparaitre.
-#   - Garde-fous : lecture bloquee dans PlayerContext.play(), purge automatique des favoris
-#     et des recents au demarrage.
+ # radiosphere_v1_5_3.ps1
+# v1.5.3 -- Theme Premium Obsidian Aurora + Equalizer 8 bandes + Gloss genres
+# Notes v1.5.3:
+#   - Theme premium "Obsidian Aurora" : fond auroral, surfaces en verre, bordures
+#     lumineuses, animations fluides et splash screen de presentation.
+#   - Cartes "Explorer par genre" retravaillees avec un effet gloss/brillance
+#     en theme premium tout en conservant les degrades colores en theme standard.
+#   - Egaliseur graphique 8 bandes (60 Hz - 12 kHz) reserve aux membres premium,
+#     avec detection CORS automatique et rechargement du flux si necessaire.
+#   - Teinte violette subtile sur le watermark d'accueil en theme premium.
+#   - Toggle dans les reglages pour basculer entre theme standard et premium
+#     (visible uniquement par les membres premium).
+# Notes cumulees v1.5.2:
+#   - Filtrage de contenu multi-scripts (terrorisme / extremisme violent).
 # Notes cumulees v1.5.1:
 #   - Chromecast : receiver personnalise RadioSphere reactive (App ID 65257ADB) cote web et natif.
 # Notes cumulees v1.5.0:
@@ -23,7 +24,7 @@
 
 #
 # USAGE :
-#   .\radiosphere_v1_5_2.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_5_3.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
@@ -34,14 +35,14 @@
 # =====================================================================
 
 
-$VersionCode = 26
-$VersionName = "1.5.2"
+$VersionCode = 27
+$VersionName = "1.5.3"
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
-$ProjectFolder = "radiosphere-1.5.2 (version 26)"
+$ProjectFolder = "radiosphere-1.5.3 (version 27)"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.5.2 - Filtrage de contenu multi-scripts (conformite Play)" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.5.3 - Theme Premium Obsidian Aurora + Equalizer + Gloss" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, Palette, Check } from "lucide-react";
+import { Sparkles, Palette, Check, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -119,6 +119,10 @@ export function PremiumThemeSplash() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             {t("premiumTheme.description")}
           </p>
+          <div className="flex items-start gap-2 rounded-lg bg-accent/40 p-3">
+            <SlidersHorizontal className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+            <p className="text-xs leading-relaxed">{t("premiumTheme.equalizer")}</p>
+          </div>
           <div className="flex items-start gap-2 rounded-lg bg-accent/40 p-3">
             <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
             <p className="text-xs leading-relaxed">{t("premiumTheme.hint")}</p>

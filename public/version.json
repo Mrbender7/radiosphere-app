@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.2",
-  "releaseNotes": "Filtrage de contenu renforcé : les stations liées à l'extrémisme violent sont exclues de toutes les recherches (nom, pays, genre, langue) et ne peuvent plus être lues.",
+  "latestVersion": "1.5.3",
+  "releaseNotes": "Thème Premium Obsidian Aurora : fond auroral, cartes Explorer par genre avec effet gloss, égaliseur 8 bandes réservé aux membres premium, et teinte violette subtile sur le watermark d'accueil.",
   "forceUpdate": false
 }

@@ -2,6 +2,22 @@
 
 ---
 
+## v1.5.3 — Août 2026 — *Thème Premium Obsidian Aurora + Égaliseur + Gloss*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **27**
+
+### Changements
+
+- 🌌 **Nouveau thème Premium "Obsidian Aurora"** : fond auroral diffus, surfaces en verre dépoli, bordures lumineuses, ombres colorées et animations fluides. Splash screen de présentation au premier démarrage après l'achat Premium.
+- ✨ **Cartes "Explorer par genre" retravaillées** : effet gloss et reflets brillants en thème Premium, avec conservation des dégradés colorés existants en thème standard. Lisibilité préservée.
+- 🎚️ **Égaliseur graphique 8 bandes** (Premium uniquement) : 60 Hz / 170 Hz / 310 Hz / 600 Hz / 1 kHz / 3 kHz / 6 kHz / 12 kHz. Détection CORS automatique et rechargement du flux si une station ne supporte pas le traitement audio.
+- 💜 **Teinte violette subtile** appliquée au watermark du logo sur l'accueil en thème Premium.
+- 🎛️ **Toggle thème dans les réglages** : bascule Standard / Premium visible uniquement par les membres Premium.
+- Notes cumulatives de la v1.5.2 (filtrage de contenu multi-scripts).
+
+---
+
 ## v1.5.2 — Août 2026 — *Filtrage de contenu multi-scripts (conformité Google Play)*
 
 **Statut :** En préparation

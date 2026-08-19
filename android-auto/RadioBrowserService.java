@@ -628,21 +628,99 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
     }
 
+    /**
+     * v2.5.4: Memory-safe artwork loading (Play Console "bitmap optimization" advice).
+     * - Hard cap on downloaded bytes (2 MB) to avoid OOM on oversized favicons.
+     * - Two-pass decode with inSampleSize so the bitmap never exceeds ~512 px.
+     * - RGB_565-friendly LruCache (4 MB) keyed by URL to avoid re-download/re-decode.
+     */
+    private static final int ARTWORK_TARGET_PX = 512;
+    private static final int ARTWORK_MAX_BYTES = 2 * 1024 * 1024;
+
+    private static final android.util.LruCache<String, Bitmap> artworkCache =
+        new android.util.LruCache<String, Bitmap>(4 * 1024 * 1024) {
+            @Override
+            protected int sizeOf(String key, Bitmap value) {
+                return value.getByteCount();
+            }
+        };
+
     @Nullable
     private Bitmap downloadBitmap(String urlStr) {
+        if (urlStr == null || urlStr.isEmpty()) return null;
+
+        Bitmap cached = artworkCache.get(urlStr);
+        if (cached != null && !cached.isRecycled()) return cached;
+
+        HttpURLConnection conn = null;
         try {
             String safeUrl = urlStr.replace("http://", "https://");
-            HttpURLConnection conn = (HttpURLConnection) new URL(safeUrl).openConnection();
+            conn = (HttpURLConnection) new URL(safeUrl).openConnection();
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
+            conn.setInstanceFollowRedirects(true);
+
+            int declaredLength = conn.getContentLength();
+            if (declaredLength > ARTWORK_MAX_BYTES) {
+                Log.w(TAG, "Artwork too large (" + declaredLength + " bytes), skipped: " + safeUrl);
+                return null;
+            }
+
+            byte[] data;
             InputStream in = conn.getInputStream();
-            Bitmap bmp = BitmapFactory.decodeStream(in);
-            in.close();
-            conn.disconnect();
+            try {
+                java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream(
+                    declaredLength > 0 ? declaredLength : 16 * 1024);
+                byte[] chunk = new byte[8 * 1024];
+                int read;
+                int total = 0;
+                while ((read = in.read(chunk)) != -1) {
+                    total += read;
+                    if (total > ARTWORK_MAX_BYTES) {
+                        Log.w(TAG, "Artwork stream exceeded cap, aborted: " + safeUrl);
+                        return null;
+                    }
+                    buffer.write(chunk, 0, read);
+                }
+                data = buffer.toByteArray();
+            } finally {
+                try { in.close(); } catch (Exception ignored) {}
+            }
+
+            if (data.length == 0) return null;
+
+            // Pass 1: read dimensions only (no pixel allocation).
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+
+            // Pass 2: decode subsampled.
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, ARTWORK_TARGET_PX);
+            opts.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length, opts);
+
+            if (bmp != null) artworkCache.put(urlStr, bmp);
             return bmp;
+        } catch (OutOfMemoryError oom) {
+            Log.w(TAG, "OOM while decoding artwork, cache cleared");
+            artworkCache.evictAll();
+            return null;
         } catch (Exception e) {
             return null;
+        } finally {
+            if (conn != null) conn.disconnect();
         }
+    }
+
+    private static int computeInSampleSize(int width, int height, int targetPx) {
+        int sampleSize = 1;
+        int largest = Math.max(width, height);
+        while (largest / (sampleSize * 2) >= targetPx) {
+            sampleSize *= 2;
+        }
+        return sampleSize;
     }
 
     /**

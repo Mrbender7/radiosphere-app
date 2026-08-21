@@ -204,17 +204,57 @@ const BASE_BLOCKLIST: Blocklist = {
     "하마스",                // Hamas (ko)
     "탈레반",                // Taliban (ko)
 
+    // ── Yemen / Houthi (Ansar Allah) armed-propaganda sphere ──
+    "houthi",
+    "houthis",
+    "huthi",
+    "huthis",
+    "hutiler",
+    "hutytow",
+    "ansarallah",
+    "ansar allah",
+    "ansarullah",
+    "almasirah",
+    "al masirah",
+    "almasira",
+    "houthimedia",
+    "الحوثي",
+    "الحوثيين",
+    "أنصار الله",
+    "انصار الله",
+    "المسيرة",
+    "хуситы",
+    "хуситов",
+    "ансар алла",
+    "フーシ",
+    "胡塞",
+    "후티",
+
+    // ── Additional designated organisations ──
+    "aqap",
+    "alqaedaarabianpeninsula",
+    "kataibhezbollah",
+    "kataib hezbollah",
+    "كتائب حزب الله",
+    "islamicjihad",
+    "الجهاد الاسلامي",
+
   ],
   regex: [
     /\bal[\s-]?nour\b/i,
     // Short acronyms that need word boundaries to avoid false positives
     /\bhts\b/i,
+    /\bal[\s-]?masirah?\b/i,
+    /\bansar[\s-]?all?ah\b/i,
+    /\bhouthi(s)?\b/i,
   ],
 };
 
 // Live blocklist (base + remote merge). Kept mutable inside the module only.
 const active: Blocklist = {
   names: [...BASE_BLOCKLIST.names],
+  nameByCountry: [...BASE_BLOCKLIST.nameByCountry],
+  stationIds: [...BASE_BLOCKLIST.stationIds],
   domains: [...BASE_BLOCKLIST.domains],
   streamUrls: [...BASE_BLOCKLIST.streamUrls],
   keywords: [...BASE_BLOCKLIST.keywords],
@@ -225,13 +265,20 @@ const active: Blocklist = {
 let normNames: string[] = [];
 let normKeywords: string[] = [];
 let normStreamUrls: string[] = [];
+let normStationIds: string[] = [];
+let normNameByCountry: { name: string; country: string }[] = [];
 
 function recomputeCaches() {
   normNames = active.names.map(normalizeText).filter(Boolean);
   normKeywords = active.keywords.map(normalizeText).filter(Boolean);
   normStreamUrls = active.streamUrls.map(s => s.trim().toLowerCase()).filter(Boolean);
+  normStationIds = active.stationIds.map(s => s.trim().toLowerCase()).filter(Boolean);
+  normNameByCountry = active.nameByCountry
+    .map(e => ({ name: normalizeText(e.name), country: (e.country || "").trim().toUpperCase() }))
+    .filter(e => e.name && e.country);
 }
 recomputeCaches();
+
 
 // ─── Text normalization ────────────────────────────────────────────
 

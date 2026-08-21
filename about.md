@@ -164,6 +164,19 @@ Matching rules, in order of strength:
 
 All comparisons use `normalizeText()` (NFKD, diacritics/tashkeel/tatweel stripped, Arabic and Hebrew letter unification, letters+digits only). Blocking is always silent — no toast, no station identity in logs. An optional remote blocklist (`REMOTE_BLOCKLIST_URL`, 24 h localStorage cache) can extend every field OTA.
 
+#### Periodic audit workflow
+
+`scripts/scan-radiobrowser.py` scans a full Radio Browser dump (`stations.json`) and reports candidate stations by whole-word keyword match and by sensitive country. Its output is reviewed **manually**, then confirmed hits are added to `stationIds` (exact UUIDs) and, when the name itself is unambiguous, to `keywords`.
+
+Known false positives — never block these:
+
+| Station | UUID | Why it matched |
+|---|---|---|
+| SAM FM Hampshire (GB) | `484f4416-…`, `93f0757d-…` | Innocuous music station sharing the "Sam FM" name |
+| Tamil_Murasam FM (IN) | `094d3902-…` | Substring "…sam fm" inside "Murasam FM" |
+
+Being broadcast from a sensitive country is a **review signal, not a blocking criterion**: Yemeni Quranic and local stations are only blocked when individually confirmed, never as a whole-country ban.
+
 ---
 
 

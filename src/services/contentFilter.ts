@@ -16,9 +16,20 @@ import type { RadioStation } from "@/types/radio";
 
 // ─── Blocklist configuration ───────────────────────────────────────
 
+interface CountryScopedName {
+  /** Raw name fragment; normalized internally. */
+  name: string;
+  /** ISO-3166 alpha-2 country code (case-insensitive). */
+  country: string;
+}
+
 interface Blocklist {
   /** Substring matches on the normalized station name (Unicode-safe). */
   names: string[];
+  /** Name fragments blocked ONLY when the station is from a given country. */
+  nameByCountry: CountryScopedName[];
+  /** Exact Radio Browser station UUIDs (strongest, zero false positives). */
+  stationIds: string[];
   /** Substring matches on lowercase homepage/stream URL (raw). */
   domains: string[];
   /** Exact normalized stream URLs (strong match). */
@@ -36,12 +47,47 @@ const BASE_BLOCKLIST: Blocklist = {
     "al-nour",
     "radio al nour",
     "النور",
+    // Yemeni armed-propaganda outlets (unambiguous names)
+    "al masirah",
+    "almasirah",
+    "al-masirah",
+    "al masira",
+    "almasira",
+    "21 september",
+    "21september",
+    "twenty one september",
+    "saba news",
+    "sabanews",
+    "al eman radio",
+    "aleman radio",
+    "المسيرة",
+    "٢١ سبتمبر",
+    "21 سبتمبر",
+    "إذاعة الإيمان",
+    "سبأ نت",
   ],
+  nameByCountry: [
+    // "Sam FM" / "Samaa FM" exist as innocuous music stations elsewhere
+    // (UK, NL, NG…), so these are blocked only for Yemen.
+    { name: "sam fm", country: "YE" },
+    { name: "samfm", country: "YE" },
+    { name: "samaa fm", country: "YE" },
+    { name: "samaafm", country: "YE" },
+    { name: "سام", country: "YE" },
+  ],
+  stationIds: [],
   domains: [
     "alnour.com.lb",
     "alnour.fm",
+    "almasirah.net",
+    "almasirah.net.ye",
+    "saba.ye",
+    "sabanews.net",
+    "21sep.net",
+    "26sep.net",
   ],
   streamUrls: [],
+
   keywords: [
     // Hezbollah + spelling variants
     "hezbollah",

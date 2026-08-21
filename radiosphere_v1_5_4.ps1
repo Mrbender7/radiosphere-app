@@ -1,6 +1,14 @@
  # radiosphere_v1_5_4.ps1
-# v1.5.4 -- Theme Premium Obsidian Aurora + Equalizer 8 bandes + Gloss genres
+# v1.5.4 -- Filtrage de contenu renforce (UUID + mots-cles) + Theme Premium + Equalizer
 # Notes v1.5.4:
+#   - Pare-feu contenu renforce : ajout de 13 UUID Radio Browser specifiques (Yemen,
+#     Indonesie) bloques chirurgicalement + mots-cles arabes (21 September, Al Jihad,
+#     Al Manar, Al Aqsa). Regle nameByCountry pour "Sam FM" / "Samaa FM" (YE uniquement)
+#     evitant les faux positifs UK / Inde.
+#   - Purge du cache des decouvertes hebdomadaires et filetre final natif Android Auto.
+#   - Script d'audit scripts/scan-radiobrowser.py pour verification periodique.
+#   - Suite de tests portee a 85 cas (variantes + faux positifs + UUID).
+# Notes cumulees v1.5.3:
 #   - Theme premium "Obsidian Aurora" : fond auroral, surfaces en verre, bordures
 #     lumineuses, animations fluides et splash screen de presentation.
 #   - Cartes "Explorer par genre" retravaillees avec un effet gloss/brillance

@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.3",
-  "releaseNotes": "Thème Premium Obsidian Aurora : fond auroral, cartes Explorer par genre avec effet gloss, égaliseur 8 bandes réservé aux membres premium, et teinte violette subtile sur le watermark d'accueil.",
+  "latestVersion": "1.5.4",
+  "releaseNotes": "Pare-feu de contenu renforcé : blocage chirurgical de 13 stations (UUID) et mots-clés arabes supplémentaires, dans le respect de la politique anti-terrorisme de Google Play. Optimisation mémoire des bitmaps Android Auto.",
   "forceUpdate": false
 }

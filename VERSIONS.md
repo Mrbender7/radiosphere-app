@@ -2,9 +2,26 @@
 
 ---
 
-## v1.5.3 — Août 2026 — *Thème Premium Obsidian Aurora + Égaliseur + Gloss*
+## v1.5.4 — Août 2026 — *Filtrage de contenu renforcé (UUID + mots-clés arabes)*
 
 **Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **28**
+
+### Changements
+
+- 🛡️ **Pare-feu contenu renforcé** : ajout de 13 UUID Radio Browser spécifiques (Yémen, Indonésie) bloqués chirurgicalement — stations identifiées comme vrais positifs lors de l'audit de l'API.
+- 🔤 **Mots-clés arabes supplémentaires** : « 21 September » (سبتمبر), « Al Jihad » (الجهاد), « Al Manar » (المنار), « Al Aqsa » (الأقصى) et leurs variantes orthographiques.
+- 🎯 **Règle `nameByCountry`** : « Sam FM » / « Samaa FM » bloqués **uniquement** pour le Yémen (`YE`), évitant les faux positifs au Royaume-Uni et en Inde.
+- 🧹 **Purge automatique** des découvertes hebdomadaires (`useWeeklyDiscoveries`) et filtre final natif (`nativeMediaQueue`) pour Android Auto.
+- 🔍 **Script d'audit** `scripts/scan-radiobrowser.py` : scan périodique de l'API avec matching whole-word et exclusion des faux positifs connus.
+- ✅ **Suite de tests portée à 85 cas** : variantes orthographiques, UUID bloqués et faux positifs UK/Inde préservés.
+- Notes cumulatives de la v1.5.3 (thème Premium Obsidian Aurora, égaliseur 8 bandes, gloss genres).
+
+---
+
+## v1.5.3 — Août 2026 — *Thème Premium Obsidian Aurora + Égaliseur + Gloss*
+
+**Statut :** Publié
 **Package :** `com.fhm.radiosphere` — VersionCode **27**
 
 ### Changements

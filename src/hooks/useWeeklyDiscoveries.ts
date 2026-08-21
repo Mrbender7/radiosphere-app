@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RadioStation } from "@/types/radio";
 import { radioBrowserProvider } from "@/services/RadioService";
+import { pruneBlockedFavorites } from "@/services/contentFilter";
 
 const DISCOVERIES_KEY = "radioshere_weekly_discoveries";
 const DISCOVERIES_HISTORY_KEY = "radioshere_discoveries_history";

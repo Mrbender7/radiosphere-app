@@ -16,9 +16,20 @@ import type { RadioStation } from "@/types/radio";
 
 // ─── Blocklist configuration ───────────────────────────────────────
 
+interface CountryScopedName {
+  /** Raw name fragment; normalized internally. */
+  name: string;
+  /** ISO-3166 alpha-2 country code (case-insensitive). */
+  country: string;
+}
+
 interface Blocklist {
   /** Substring matches on the normalized station name (Unicode-safe). */
   names: string[];
+  /** Name fragments blocked ONLY when the station is from a given country. */
+  nameByCountry: CountryScopedName[];
+  /** Exact Radio Browser station UUIDs (strongest, zero false positives). */
+  stationIds: string[];
   /** Substring matches on lowercase homepage/stream URL (raw). */
   domains: string[];
   /** Exact normalized stream URLs (strong match). */
@@ -36,12 +47,47 @@ const BASE_BLOCKLIST: Blocklist = {
     "al-nour",
     "radio al nour",
     "النور",
+    // Yemeni armed-propaganda outlets (unambiguous names)
+    "al masirah",
+    "almasirah",
+    "al-masirah",
+    "al masira",
+    "almasira",
+    "21 september",
+    "21september",
+    "twenty one september",
+    "saba news",
+    "sabanews",
+    "al eman radio",
+    "aleman radio",
+    "المسيرة",
+    "٢١ سبتمبر",
+    "21 سبتمبر",
+    "إذاعة الإيمان",
+    "سبأ نت",
   ],
+  nameByCountry: [
+    // "Sam FM" / "Samaa FM" exist as innocuous music stations elsewhere
+    // (UK, NL, NG…), so these are blocked only for Yemen.
+    { name: "sam fm", country: "YE" },
+    { name: "samfm", country: "YE" },
+    { name: "samaa fm", country: "YE" },
+    { name: "samaafm", country: "YE" },
+    { name: "سام", country: "YE" },
+  ],
+  stationIds: [],
   domains: [
     "alnour.com.lb",
     "alnour.fm",
+    "almasirah.net",
+    "almasirah.net.ye",
+    "saba.ye",
+    "sabanews.net",
+    "21sep.net",
+    "26sep.net",
   ],
   streamUrls: [],
+
   keywords: [
     // Hezbollah + spelling variants
     "hezbollah",
@@ -158,17 +204,57 @@ const BASE_BLOCKLIST: Blocklist = {
     "하마스",                // Hamas (ko)
     "탈레반",                // Taliban (ko)
 
+    // ── Yemen / Houthi (Ansar Allah) armed-propaganda sphere ──
+    "houthi",
+    "houthis",
+    "huthi",
+    "huthis",
+    "hutiler",
+    "hutytow",
+    "ansarallah",
+    "ansar allah",
+    "ansarullah",
+    "almasirah",
+    "al masirah",
+    "almasira",
+    "houthimedia",
+    "الحوثي",
+    "الحوثيين",
+    "أنصار الله",
+    "انصار الله",
+    "المسيرة",
+    "хуситы",
+    "хуситов",
+    "ансар алла",
+    "フーシ",
+    "胡塞",
+    "후티",
+
+    // ── Additional designated organisations ──
+    "aqap",
+    "alqaedaarabianpeninsula",
+    "kataibhezbollah",
+    "kataib hezbollah",
+    "كتائب حزب الله",
+    "islamicjihad",
+    "الجهاد الاسلامي",
+
   ],
   regex: [
     /\bal[\s-]?nour\b/i,
     // Short acronyms that need word boundaries to avoid false positives
     /\bhts\b/i,
+    /\bal[\s-]?masirah?\b/i,
+    /\bansar[\s-]?all?ah\b/i,
+    /\bhouthi(s)?\b/i,
   ],
 };
 
 // Live blocklist (base + remote merge). Kept mutable inside the module only.
 const active: Blocklist = {
   names: [...BASE_BLOCKLIST.names],
+  nameByCountry: [...BASE_BLOCKLIST.nameByCountry],
+  stationIds: [...BASE_BLOCKLIST.stationIds],
   domains: [...BASE_BLOCKLIST.domains],
   streamUrls: [...BASE_BLOCKLIST.streamUrls],
   keywords: [...BASE_BLOCKLIST.keywords],
@@ -179,13 +265,20 @@ const active: Blocklist = {
 let normNames: string[] = [];
 let normKeywords: string[] = [];
 let normStreamUrls: string[] = [];
+let normStationIds: string[] = [];
+let normNameByCountry: { name: string; country: string }[] = [];
 
 function recomputeCaches() {
   normNames = active.names.map(normalizeText).filter(Boolean);
   normKeywords = active.keywords.map(normalizeText).filter(Boolean);
   normStreamUrls = active.streamUrls.map(s => s.trim().toLowerCase()).filter(Boolean);
+  normStationIds = active.stationIds.map(s => s.trim().toLowerCase()).filter(Boolean);
+  normNameByCountry = active.nameByCountry
+    .map(e => ({ name: normalizeText(e.name), country: (e.country || "").trim().toUpperCase() }))
+    .filter(e => e.name && e.country);
 }
 recomputeCaches();
+
 
 // ─── Text normalization ────────────────────────────────────────────
 
@@ -242,6 +335,11 @@ function urlHitsDomain(url: string | undefined): boolean {
 export function isStationSafe(station: RadioStation | null | undefined): boolean {
   if (!station) return false;
 
+  // Exact station UUID match (strongest, zero false positives).
+  if (station.id && normStationIds.includes(station.id.trim().toLowerCase())) {
+    return false;
+  }
+
   // Exact stream URL match (strongest signal).
   if (station.streamUrl) {
     const streamLower = station.streamUrl.trim().toLowerCase();
@@ -259,6 +357,19 @@ export function isStationSafe(station: RadioStation | null | undefined): boolean
   for (const n of normNames) {
     if (n && nName.includes(n)) return false;
   }
+
+  // Country-scoped name match (avoids blocking innocuous homonyms abroad).
+  if (normNameByCountry.length) {
+    const cc = (station.countryCode || "").trim().toUpperCase();
+    const countryName = normalizeText(station.country || "");
+    for (const e of normNameByCountry) {
+      if (!nName.includes(e.name)) continue;
+      if (cc && cc === e.country) return false;
+      // Fallback when countryCode is missing: match on the country label.
+      if (!cc && e.country === "YE" && countryName.includes("yemen")) return false;
+    }
+  }
+
 
   // Keyword substring match on name OR any tag.
   for (const k of normKeywords) {
@@ -310,6 +421,8 @@ export function pruneBlockedFavorites<T extends RadioStation>(list: T[]): T[] {
 
 interface RemoteBlocklist {
   names?: string[];
+  nameByCountry?: CountryScopedName[];
+  stationIds?: string[];
   domains?: string[];
   streamUrls?: string[];
   keywords?: string[];
@@ -329,9 +442,18 @@ function mergeRemote(remote: RemoteBlocklist) {
     }
   };
   pushUnique(active.names, remote.names);
+  pushUnique(active.stationIds, remote.stationIds);
   pushUnique(active.domains, remote.domains?.map(d => d.toLowerCase()));
   pushUnique(active.streamUrls, remote.streamUrls);
   pushUnique(active.keywords, remote.keywords);
+  if (Array.isArray(remote.nameByCountry)) {
+    for (const e of remote.nameByCountry) {
+      if (e && typeof e.name === "string" && typeof e.country === "string" && e.name && e.country) {
+        active.nameByCountry.push({ name: e.name, country: e.country });
+      }
+    }
+  }
+
   if (remote.regex) {
     for (const pattern of remote.regex) {
       try {

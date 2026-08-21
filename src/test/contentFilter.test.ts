@@ -135,3 +135,47 @@ describe("native-script blocklist coverage", () => {
     expect(isStationSafe(mk({ name: "東京 FM", tags: ["jpop"] }))).toBe(true);
   });
 });
+
+describe("Yemen / Houthi propaganda outlets", () => {
+  it.each([
+    "Al Masirah TV",
+    "Al-Masirah FM",
+    "Almasira Radio",
+    "21 September Radio",
+    "Ansar Allah Radio",
+    "Houthi Media",
+    "إذاعة المسيرة",
+    "أنصار الله",
+    "راديو الحوثي",
+  ])("blocks %s", (name) => {
+    expect(isStationSafe(mk({ name }))).toBe(false);
+  });
+
+  it("blocks by Yemeni propaganda domain", () => {
+    expect(isStationSafe(mk({ name: "News FM", homepage: "https://www.almasirah.net.ye/" }))).toBe(false);
+  });
+});
+
+describe("country-scoped name rules", () => {
+  it("blocks Sam FM from Yemen", () => {
+    expect(isStationSafe(mk({ name: "Sam FM", country: "Yemen", countryCode: "YE" }))).toBe(false);
+  });
+
+  it("blocks Samaa FM 107.4 from Yemen", () => {
+    expect(isStationSafe(mk({ name: "Samaa FM 107.4", country: "Yemen", countryCode: "YE" }))).toBe(false);
+  });
+
+  it("blocks a Yemeni station even without a country code", () => {
+    expect(isStationSafe(mk({ name: "Sam FM", country: "Yemen", countryCode: "" }))).toBe(false);
+  });
+
+  it("keeps Sam FM from other countries", () => {
+    expect(isStationSafe(mk({ name: "Sam FM", country: "United Kingdom", countryCode: "GB" }))).toBe(true);
+    expect(isStationSafe(mk({ name: "Sam FM Bristol", country: "Netherlands", countryCode: "NL" }))).toBe(true);
+  });
+
+  it("keeps other Yemeni stations that are not on the list", () => {
+    expect(isStationSafe(mk({ name: "Yemen Music FM", country: "Yemen", countryCode: "YE", tags: ["music"] }))).toBe(true);
+  });
+});
+

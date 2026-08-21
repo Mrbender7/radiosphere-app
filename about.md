@@ -146,7 +146,27 @@ if (text.trim().startsWith("<!") || text.includes("<html")) {
 | **Same broken mirror retried repeatedly** | No negative caching | Blacklist map with 60s TTL per mirror |
 | **All mirrors fail** | Global outage or network issue | Blacklist cleared, all mirrors retried from scratch |
 
+### Content Moderation (Content Firewall)
+
+`src/services/contentFilter.ts` silently filters stations linked to violent extremism / terrorist organisations (Google Play policy compliance). Applied at four points: API layer (`RadioService`), playback guard (`PlayerContext`), local storage (`useFavorites`, weekly discoveries cache), and the Android Auto queue (`nativeMediaQueue`).
+
+Matching rules, in order of strength:
+
+| Rule | Field | Notes |
+|---|---|---|
+| Station UUID | `stationIds` | Exact Radio Browser UUID, zero false positives |
+| Stream URL | `streamUrls` | Exact lowercase match |
+| Domain | `domains` | Substring on homepage + stream URL |
+| Name | `names` | Substring on the normalized name |
+| **Name + country** | `nameByCountry` | Blocks a name **only** in a given ISO country (e.g. `Sam FM` / `Samaa FM` in `YE`), preserving innocuous homonyms elsewhere |
+| Keywords | `keywords` | Substring on normalized name **or** any tag, multi-script (Arabic, Hebrew, Cyrillic, Greek, CJK, Hangul) |
+| Regex | `regex` | Word-boundary patterns (`\bhts\b`, `\bhouthi(s)?\b`, …) |
+
+All comparisons use `normalizeText()` (NFKD, diacritics/tashkeel/tatweel stripped, Arabic and Hebrew letter unification, letters+digits only). Blocking is always silent — no toast, no station identity in logs. An optional remote blocklist (`REMOTE_BLOCKLIST_URL`, 24 h localStorage cache) can extend every field OTA.
+
 ---
+
+
 
 ## 5. Audio Engine (Web)
 

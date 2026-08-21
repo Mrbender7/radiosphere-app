@@ -5,6 +5,7 @@
 // between FavoritesContext and PlayerContext.
 
 import type { RadioStation } from "@/types/radio";
+import { filterStationList } from "@/services/contentFilter";
 
 let queueProvider: () => RadioStation[] = () => [];
 
@@ -14,7 +15,9 @@ export function registerNativeMediaQueueProvider(fn: () => RadioStation[]) {
 
 export function getNativeMediaQueue(): RadioStation[] {
   try {
-    return queueProvider() || [];
+    // Re-filter defensively: an old stored favorite must never reach the
+    // native Android Auto bridge after a blocklist update.
+    return filterStationList(queueProvider() || []);
   } catch {
     return [];
   }

@@ -7,18 +7,33 @@ Implémenter sur le site web **radiosphere.be** la même couche de modération c
 Utilise le fichier `src/services/contentFilter.ts` du repo comme référence exacte. Ne réduis pas la liste : tout ce qui y figure doit être reporté.
 
 ## Points d'application obligatoires
-Applique le filtre à **trois endroits minimum** :
+Applique le filtre à **quatre endroits minimum** :
 1. **Couche API** — avant que les résultats de recherche/top/pays/genre n'atteignent l'UI.
 2. **Garde de lecture** — refuser de lancer un stream si une station bloquée est passée par inadvertance.
-3. **Stockage local** — nettoyer les favoris et l'historique au démarrage (`pruneBlockedFavorites`).
+3. **Stockage local** — nettoyer les favoris, l'historique et les caches de découvertes au démarrage (`pruneBlockedFavorites`).
+4. **File média native / Android Auto** — re-filtrer avant tout envoi au pont natif.
 
 ## Liste de blocage à reporter
 
+### Identifiants forts
+- `stationIds` : UUID Radio Browser exacts (blocage sans ambiguïté).
+- `streamUrls` : URL de flux exactes (minuscules).
+
 ### Noms (names)
 - al nour, alnour, al-nour, radio al nour, النور
+- al masirah, almasirah, al-masirah, al masira, almasira, المسيرة
+- 21 september, 21september, twenty one september, ٢١ سبتمبر
+- saba news, sabanews, سبأ نت, al eman radio, إذاعة الإيمان
+
+### Noms restreints par pays (nameByCountry)
+Bloquer uniquement pour le pays indiqué, afin d'éviter les faux positifs sur les homonymes :
+- sam fm / samfm / سام → `YE`
+- samaa fm / samaafm → `YE`
 
 ### Domaines (domains)
 - alnour.com.lb, alnour.fm
+- almasirah.net, almasirah.net.ye, saba.ye, sabanews.net, 21sep.net, 26sep.net
+
 
 ### Mots-clés (keywords) — inclure toutes les variantes
 **Groupes et organisations :**
@@ -37,6 +52,9 @@ Applique le filtre à **trois endroits minimum** :
 - Jaish-e-Mohammed / jaishemohammed
 - Mujahideen / mujahideen
 - Takfiri / takfiri
+- Houthi / Houthis / Huthi / Ansar Allah / Ansarallah / Ansarullah / Houthi Media
+- Al-Masirah / Almasirah / Almasira
+- AQAP / Kataib Hezbollah / Islamic Jihad (PIJ)
 
 **Formes en écriture non latine (arabe, hébreu, cyrillique, grec, turc/polonais/suédois/allemand/romance, asiatique) :**
 - arabe : حزب الله, حزبالله, حماس, كتائب القسام, الدولة الإسلامية, داعش, القاعدة, طالبان, الشباب المجاهدين, بوكو حرام, جبهة النصرة, هيئة تحرير الشام, أنصار الإسلام, أنصار الشريعة, المجاهدين, الجهاد الإسلامي, لشكر طيبة, جيش محمد
@@ -44,11 +62,15 @@ Applique le filtre à **trois endroits minimum** :
 - cyrillique : хезболла, хизбалла, хизболла, хамас, игил, даиш, аль каида, алькаида, талибан, аш шабаб, боко харам, джебхат ан нусра, моджахед
 - grec : χεζμπολάχ, χαμάς, ταλιμπάν
 - turc/polonais/suédois/allemand/romance : hizbullahi, hizbullahin, talibanlar, talibowie, talibowi, hezbollahu, hamasu, hamasem, islamiska staten, panstwo islamskie, islami devlet, etat islamique, estado islamico, stato islamico, islamischer staat, islamitische staat, исламское государство, ісламська держава
+- yéménite : الحوثي, الحوثيين, أنصار الله, انصار الله, المسيرة, хуситы, хуситов, ансар алла, フーシ, 胡塞, 후티
 - asiatique : ヒズボラ, ハマス, タリバン, 真主党, 哈马斯, 塔利班, 伊斯兰国, 헤즈볼라, 하마스, 탈레반
 
 ### Regex
 - `/\bal[\s-]?nour\b/i`
 - `/\bhts\b/i`
+- `/\bal[\s-]?masirah?\b/i`
+- `/\bansar[\s-]?all?ah\b/i`
+- `/\bhouthi(s)?\b/i`
 
 ## Normalisation du texte
 Avant tout test, normaliser les chaînes avec la fonction `normalizeText` existante :
@@ -60,9 +82,11 @@ Avant tout test, normaliser les chaînes avec la fonction `normalizeText` exista
 - conservation uniquement des lettres et chiffres
 
 ## Règles de correspondance
+0. UUID de station exact → blocage immédiat.
 1. URL du stream exacte (insensible à la casse) → blocage immédiat.
 2. Sous-chaîne dans le domaine homepage ou streamUrl → blocage.
 3. Sous-chaîne dans le nom normalisé → blocage.
+3bis. Sous-chaîne `nameByCountry` dans le nom normalisé ET code pays correspondant (repli sur le libellé du pays si le code manque) → blocage.
 4. Sous-chaîne dans le nom normalisé OU dans n'importe quel tag → blocage.
 5. Test regex sur le nom brut → blocage.
 

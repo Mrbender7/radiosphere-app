@@ -335,6 +335,11 @@ function urlHitsDomain(url: string | undefined): boolean {
 export function isStationSafe(station: RadioStation | null | undefined): boolean {
   if (!station) return false;
 
+  // Exact station UUID match (strongest, zero false positives).
+  if (station.id && normStationIds.includes(station.id.trim().toLowerCase())) {
+    return false;
+  }
+
   // Exact stream URL match (strongest signal).
   if (station.streamUrl) {
     const streamLower = station.streamUrl.trim().toLowerCase();
@@ -352,6 +357,19 @@ export function isStationSafe(station: RadioStation | null | undefined): boolean
   for (const n of normNames) {
     if (n && nName.includes(n)) return false;
   }
+
+  // Country-scoped name match (avoids blocking innocuous homonyms abroad).
+  if (normNameByCountry.length) {
+    const cc = (station.countryCode || "").trim().toUpperCase();
+    const countryName = normalizeText(station.country || "");
+    for (const e of normNameByCountry) {
+      if (!nName.includes(e.name)) continue;
+      if (cc && cc === e.country) return false;
+      // Fallback when countryCode is missing: match on the country label.
+      if (!cc && e.country === "YE" && countryName.includes("yemen")) return false;
+    }
+  }
+
 
   // Keyword substring match on name OR any tag.
   for (const k of normKeywords) {

@@ -258,6 +258,23 @@ const BASE_BLOCKLIST: Blocklist = {
     "islamicjihad",
     "الجهاد الاسلامي",
 
+    // ── Jihadi-branded outlets (2026-08 Radio Browser scan) ──
+    "al jihad",
+    "aljihad",
+    "suara al jihad",
+    "الجهاد",
+    // "21 September" written out in Arabic words
+    "الحادي والعشرين من سبتمبر",
+    "الحادي والعشرون من سبتمبر",
+    // Hezbollah / Hamas broadcasters (media arms, not the mosque name alone)
+    "al manar",
+    "almanar",
+    "المنار",
+    "al aqsa tv",
+    "alaqsa tv",
+    "al aqsa radio",
+    "alaqsa radio",
+
   ],
   regex: [
     /\bal[\s-]?nour\b/i,

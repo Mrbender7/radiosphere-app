@@ -7,18 +7,33 @@ Implémenter sur le site web **radiosphere.be** la même couche de modération c
 Utilise le fichier `src/services/contentFilter.ts` du repo comme référence exacte. Ne réduis pas la liste : tout ce qui y figure doit être reporté.
 
 ## Points d'application obligatoires
-Applique le filtre à **trois endroits minimum** :
+Applique le filtre à **quatre endroits minimum** :
 1. **Couche API** — avant que les résultats de recherche/top/pays/genre n'atteignent l'UI.
 2. **Garde de lecture** — refuser de lancer un stream si une station bloquée est passée par inadvertance.
-3. **Stockage local** — nettoyer les favoris et l'historique au démarrage (`pruneBlockedFavorites`).
+3. **Stockage local** — nettoyer les favoris, l'historique et les caches de découvertes au démarrage (`pruneBlockedFavorites`).
+4. **File média native / Android Auto** — re-filtrer avant tout envoi au pont natif.
 
 ## Liste de blocage à reporter
 
+### Identifiants forts
+- `stationIds` : UUID Radio Browser exacts (blocage sans ambiguïté).
+- `streamUrls` : URL de flux exactes (minuscules).
+
 ### Noms (names)
 - al nour, alnour, al-nour, radio al nour, النور
+- al masirah, almasirah, al-masirah, al masira, almasira, المسيرة
+- 21 september, 21september, twenty one september, ٢١ سبتمبر
+- saba news, sabanews, سبأ نت, al eman radio, إذاعة الإيمان
+
+### Noms restreints par pays (nameByCountry)
+Bloquer uniquement pour le pays indiqué, afin d'éviter les faux positifs sur les homonymes :
+- sam fm / samfm / سام → `YE`
+- samaa fm / samaafm → `YE`
 
 ### Domaines (domains)
 - alnour.com.lb, alnour.fm
+- almasirah.net, almasirah.net.ye, saba.ye, sabanews.net, 21sep.net, 26sep.net
+
 
 ### Mots-clés (keywords) — inclure toutes les variantes
 **Groupes et organisations :**

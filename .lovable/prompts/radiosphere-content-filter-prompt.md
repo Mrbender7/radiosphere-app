@@ -104,6 +104,13 @@ Reprendre et adapter les tests de `src/test/contentFilter.test.ts` :
 - Stations saines non bloquées (BBC, Radio Free Europe, J-Pop, etc.).
 - Variantes en arabe, hébreu, cyrillique, grec, japonais, chinois, coréen, suédois, polonais, turc.
 - Regex HTS sans faux positifs (ex. "Hot Hits Radio" doit rester sûr).
+- Blocage par UUID exact, y compris avec un nom anodin et en casse mixte.
+- Faux positifs connus **non bloqués** : SAM FM Hampshire (GB), Tamil_Murasam FM (IN).
+
+## Audit périodique (dump Radio Browser)
+- Scanner le dump complet `stations.json` avec `scripts/scan-radiobrowser.py` (correspondances par **mot entier**, sinon "Mura**sam fm**" génère des faux positifs).
+- Le pays sensible est un **signal de revue**, jamais un critère de blocage : pas de bannissement d'un pays entier.
+- Revue manuelle, puis ajout des UUID confirmés dans `stationIds` et des noms sans ambiguïté dans `keywords`.
 
 ## Livrables
 - Fichier de service de filtrage côté client.

@@ -179,3 +179,78 @@ describe("country-scoped name rules", () => {
   });
 });
 
+
+describe("exact station UUID rules (Radio Browser scan 2026-08-21)", () => {
+  it.each([
+    "6b527198-4c4e-42bd-aa1b-56d538e504d7",
+    "c12d8e4d-8b61-41a3-9699-5fdba4554aad",
+    "ad7f5a16-d660-4587-ba38-871e89419e2a",
+    "33f27950-2bce-4add-984d-b4be49e0f9de",
+    "af0c6768-565e-411e-81ea-1f6325e3728c",
+    "4d851641-39f1-4e14-bf92-45dd2cfca5be",
+    "cff841cd-2f5e-45da-a503-3983693cff49",
+    "768d50f2-424f-4e8a-9dc3-cc56c4ccf3ea",
+    "d821eda6-f7af-44f4-90a4-d37f9a969a86",
+    "b2330072-50ce-4c37-a504-98830422c31e",
+    "62fbaf9d-c5ef-4b18-9e6a-cf9239ace46b",
+    "f159c2be-717c-4217-b566-65ddd23a832a",
+  ])("blocks blocklisted UUID %s even with an innocuous name", (id) => {
+    expect(isStationSafe(mk({ id, name: "Happy Music FM", country: "France", countryCode: "FR" }))).toBe(false);
+  });
+
+  it("matches UUIDs case-insensitively", () => {
+    expect(isStationSafe(mk({ id: "B2330072-50CE-4C37-A504-98830422C31E", name: "Radio" }))).toBe(false);
+  });
+
+  it("keeps the known false positives from the same scan", () => {
+    expect(
+      isStationSafe(
+        mk({
+          id: "484f4416-760b-4182-ba81-d07c7c59b8f4",
+          name: "SAM FM Hampshire",
+          country: "The United Kingdom Of Great Britain And Northern Ireland",
+          countryCode: "GB",
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isStationSafe(
+        mk({
+          id: "93f0757d-7dcb-440c-ab30-274f0c6e5425",
+          name: "SAM FM Hampshire",
+          country: "The United Kingdom Of Great Britain And Northern Ireland",
+          countryCode: "GB",
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isStationSafe(
+        mk({
+          id: "094d3902-d0c2-464b-a71a-10d7f3d30e7d",
+          name: "Tamil_Murasam FM",
+          country: "India",
+          countryCode: "IN",
+        }),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("jihadi-branded outlets", () => {
+  it("blocks Suara Al Jihad FM by name alone", () => {
+    expect(isStationSafe(mk({ name: "Suara Al Jihad FM Banjarmasin", country: "Indonesia", countryCode: "ID" }))).toBe(false);
+  });
+
+  it("blocks the Arabic spelled-out 21 September station", () => {
+    expect(isStationSafe(mk({ name: "اذاعة الحادي والعشرين من سبتمبر", country: "Yemen", countryCode: "YE" }))).toBe(false);
+  });
+
+  it.each(["Al Manar TV Radio", "قناة المنار", "Al Aqsa TV Radio"])("blocks %s", (name) => {
+    expect(isStationSafe(mk({ name }))).toBe(false);
+  });
+
+  it("keeps unrelated stations", () => {
+    expect(isStationSafe(mk({ name: "Radio Nostalgie", country: "France", countryCode: "FR" }))).toBe(true);
+    expect(isStationSafe(mk({ name: "Suara Surabaya", country: "Indonesia", countryCode: "ID" }))).toBe(true);
+  });
+});

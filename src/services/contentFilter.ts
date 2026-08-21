@@ -75,7 +75,26 @@ const BASE_BLOCKLIST: Blocklist = {
     { name: "samaafm", country: "YE" },
     { name: "سام", country: "YE" },
   ],
-  stationIds: [],
+  // Exact Radio Browser UUIDs collected from a full dump scan (2026-08-21).
+  // Strongest possible rule: zero false positives, independent of the name.
+  // Must be re-audited if Radio Browser ever renumbers its station UUIDs.
+  // NOTE: the scan also surfaced three FALSE POSITIVES that must NEVER be
+  // added here — SAM FM Hampshire (UK, 484f4416… / 93f0757d…) and
+  // Tamil_Murasam FM (India, 094d3902…) only matched "…sam fm" by substring.
+  stationIds: [
+    "6b527198-4c4e-42bd-aa1b-56d538e504d7", // ". quran" (YE)
+    "c12d8e4d-8b61-41a3-9699-5fdba4554aad", // Huna Aden FM (YE)
+    "ad7f5a16-d660-4587-ba38-871e89419e2a", // Sana'a Radio (YE)
+    "33f27950-2bce-4add-984d-b4be49e0f9de", // Sayun Radio (YE)
+    "af0c6768-565e-411e-81ea-1f6325e3728c", // Ibn al-Qayyim Salafi (YE)
+    "4d851641-39f1-4e14-bf92-45dd2cfca5be", // Quran Kareem Sanaa (YE)
+    "cff841cd-2f5e-45da-a503-3983693cff49", // Dar al-Hadith al-Dhale (YE)
+    "768d50f2-424f-4e8a-9dc3-cc56c4ccf3ea", // Dar al-Hadith al-Dhale (YE)
+    "d821eda6-f7af-44f4-90a4-d37f9a969a86", // Dar al-Hadith al-Mudi (YE)
+    "b2330072-50ce-4c37-a504-98830422c31e", // 21 September Radio (YE)
+    "62fbaf9d-c5ef-4b18-9e6a-cf9239ace46b", // Al-Muqrami (YE)
+    "f159c2be-717c-4217-b566-65ddd23a832a", // Suara Al Jihad FM (ID)
+  ],
   domains: [
     "alnour.com.lb",
     "alnour.fm",
@@ -238,6 +257,23 @@ const BASE_BLOCKLIST: Blocklist = {
     "كتائب حزب الله",
     "islamicjihad",
     "الجهاد الاسلامي",
+
+    // ── Jihadi-branded outlets (2026-08 Radio Browser scan) ──
+    "al jihad",
+    "aljihad",
+    "suara al jihad",
+    "الجهاد",
+    // "21 September" written out in Arabic words
+    "الحادي والعشرين من سبتمبر",
+    "الحادي والعشرون من سبتمبر",
+    // Hezbollah / Hamas broadcasters (media arms, not the mosque name alone)
+    "al manar",
+    "almanar",
+    "المنار",
+    "al aqsa tv",
+    "alaqsa tv",
+    "al aqsa radio",
+    "alaqsa radio",
 
   ],
   regex: [

@@ -421,6 +421,8 @@ export function pruneBlockedFavorites<T extends RadioStation>(list: T[]): T[] {
 
 interface RemoteBlocklist {
   names?: string[];
+  nameByCountry?: CountryScopedName[];
+  stationIds?: string[];
   domains?: string[];
   streamUrls?: string[];
   keywords?: string[];
@@ -440,9 +442,18 @@ function mergeRemote(remote: RemoteBlocklist) {
     }
   };
   pushUnique(active.names, remote.names);
+  pushUnique(active.stationIds, remote.stationIds);
   pushUnique(active.domains, remote.domains?.map(d => d.toLowerCase()));
   pushUnique(active.streamUrls, remote.streamUrls);
   pushUnique(active.keywords, remote.keywords);
+  if (Array.isArray(remote.nameByCountry)) {
+    for (const e of remote.nameByCountry) {
+      if (e && typeof e.name === "string" && typeof e.country === "string" && e.name && e.country) {
+        active.nameByCountry.push({ name: e.name, country: e.country });
+      }
+    }
+  }
+
   if (remote.regex) {
     for (const pattern of remote.regex) {
       try {

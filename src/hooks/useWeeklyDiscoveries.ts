@@ -33,9 +33,20 @@ function saveHistory(ids: string[]) {
 function loadCached(): StoredDiscoveries | null {
   try {
     const raw = localStorage.getItem(DISCOVERIES_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredDiscoveries;
+    if (!parsed || !Array.isArray(parsed.stations)) return null;
+    // Prune stations cached before a blocklist update.
+    const cleaned = pruneBlockedFavorites(parsed.stations);
+    if (cleaned.length !== parsed.stations.length) {
+      const next = { ...parsed, stations: cleaned };
+      try { localStorage.setItem(DISCOVERIES_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    }
+    return parsed;
   } catch { return null; }
 }
+
 
 function analyzeFavorites(favorites: RadioStation[]): { tags: string[]; countries: string[] } {
   const tagCount: Record<string, number> = {};

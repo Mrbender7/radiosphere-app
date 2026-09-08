@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.4",
-  "releaseNotes": "Pare-feu de contenu renforcé : blocage chirurgical de 13 stations (UUID) et mots-clés arabes supplémentaires, dans le respect de la politique anti-terrorisme de Google Play. Optimisation mémoire des bitmaps Android Auto.",
+  "latestVersion": "1.5.5",
+  "releaseNotes": "Obscurcissement du code Android (R8) réellement activé pour répondre à l'exigence Google Play, avec règles ProGuard complètes et fichier mapping.txt pour la Play Console. Correctifs de la v1.5.4 inclus (filtrage de contenu renforcé, optimisation mémoire Android Auto).",
   "forceUpdate": false
 }

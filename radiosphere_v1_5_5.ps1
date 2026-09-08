@@ -1,6 +1,15 @@
- # radiosphere_v1_5_4.ps1
-# v1.5.4 -- Filtrage de contenu renforce (UUID + mots-cles) + Theme Premium + Equalizer
-# Notes v1.5.4:
+ # radiosphere_v1_5_5.ps1
+# v1.5.5 -- FIX obscurcissement Google Play (R8 reellement active) + mapping.txt
+# Notes v1.5.5:
+#   - Correction du patch build.gradle : minifyEnabled / shrinkResources / proguardFiles
+#     sont desormais reellement injectes dans le bloc release existant de Capacitor
+#     (l'ancienne condition "notmatch buildTypes" ne s'appliquait jamais -> AAB non
+#     obfusque, avertissement Google Play "Obscurcissement 1 %").
+#   - proguard-rules.pro complet et regenere a chaque build (Capacitor, WebView/JS,
+#     ExoPlayer/Media3, Cast, Billing, In-App Review, Gson, enums, Parcelable).
+#   - Verification affichee en console de l'etat final de l'obscurcissement.
+#   - Rappel de recuperation du mapping.txt pour la Play Console en fin de script.
+# Notes cumulees v1.5.4:
 #   - Pare-feu contenu renforce : ajout de 13 UUID Radio Browser specifiques (Yemen,
 #     Indonesie) bloques chirurgicalement + mots-cles arabes (21 September, Al Jihad,
 #     Al Manar, Al Aqsa). Regle nameByCountry pour "Sam FM" / "Samaa FM" (YE uniquement)

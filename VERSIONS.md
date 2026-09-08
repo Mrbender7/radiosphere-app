@@ -17,6 +17,12 @@
 - ✅ **Suite de tests portée à 85 cas** : variantes orthographiques, UUID bloqués et faux positifs UK/Inde préservés.
 - Notes cumulatives de la v1.5.3 (thème Premium Obsidian Aurora, égaliseur 8 bandes, gloss genres).
 
+### Correctif build (script `radiosphere_v1_5_5.ps1`, même VersionCode 28)
+
+- 🔐 **Obscurcissement R8 réellement activé** : l'ancien script testait `if (-notmatch 'buildTypes')`, condition jamais vraie car Capacitor génère déjà ce bloc — l'AAB sortait donc non obfusqué (avertissement Google Play « Obscurcissement 1 % »). Le script patche désormais le bloc `release` existant (`minifyEnabled true`, `shrinkResources true`, `proguardFiles`) et affiche une vérification en console.
+- 📄 **`proguard-rules.pro` complet** régénéré à chaque build (Capacitor et plugins, interfaces JavaScript WebView, ExoPlayer/Media3, Cast, Billing, In-App Review, Gson, enums, Parcelable) pour éviter les crashs post-obfuscation.
+- 🗺️ **`mapping.txt`** copié à côté du projet et rappelé en fin de script, à envoyer dans la Play Console pour des rapports de plantage lisibles.
+
 ---
 
 ## v1.5.3 — Août 2026 — *Thème Premium Obsidian Aurora + Égaliseur + Gloss*

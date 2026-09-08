@@ -53,8 +53,7 @@ le script n'injecte rien, et le build sort **non obfusqué**. D'où les 1 %.
 - `radiosphere_v1_5_5.ps1` (nouveau, basé sur le 1.5.4)
 - `VERSIONS.md` / `about.md` : note sur l'activation effective de R8 et le mapping
 
-## Question ouverte
+## Hors périmètre
 
-Le bloc « Utilisation de mémoire / Comportement insatisfaisant » de la capture : veux-tu que
-je regarde aussi ce point (probablement lié au chargement des pochettes Android Auto, déjà
-optimisé en 1.5.4), ou on se concentre d'abord sur l'obscurcissement ?
+Le point « Utilisation de mémoire » de la capture n'est pas traité ici : on se concentre
+uniquement sur l'obscurcissement.

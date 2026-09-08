@@ -432,48 +432,140 @@ dependencies {
         Write-Host "    WARN: $VersionJsonPath introuvable" -ForegroundColor Red
     }
 
-    # --- ProGuard / R8 : génère mapping.txt pour Google Play ---
-    Write-Host ">>> Gradle: Activation R8 + ProGuard (mapping.txt pour desobscurcissement)..." -ForegroundColor Yellow
-    $BuildTypesBlock = @"
+    # --- ProGuard / R8 : activation REELLE (fix v1.5.5) ---
+    # BUG v1.5.4 : la condition etait "if ($GradleContent -notmatch 'buildTypes')".
+    # Capacitor genere deja un bloc buildTypes { release { ... } } SANS minifyEnabled,
+    # donc rien n'etait injecte et l'AAB sortait non obfusque (Google Play : 1 %).
+    Write-Host ">>> Gradle: Activation R8 + ProGuard (obscurcissement + mapping.txt)..." -ForegroundColor Yellow
+
+    $ProguardLine = "proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'"
+
+    if ($GradleContent -match 'buildTypes\s*\{') {
+        if ($GradleContent -match 'release\s*\{') {
+            # 1) minifyEnabled false -> true
+            $GradleContent = $GradleContent -replace 'minifyEnabled\s+false', 'minifyEnabled true'
+            # 2) minifyEnabled absent -> insertion dans le bloc release
+            if ($GradleContent -notmatch 'minifyEnabled\s+true') {
+                $GradleContent = $GradleContent -replace '(release\s*\{)', "`$1`n            minifyEnabled true"
+            }
+            # 3) shrinkResources
+            $GradleContent = $GradleContent -replace 'shrinkResources\s+false', 'shrinkResources true'
+            if ($GradleContent -notmatch 'shrinkResources\s+true') {
+                $GradleContent = $GradleContent -replace '(minifyEnabled\s+true)', "`$1`n            shrinkResources true"
+            }
+            # 4) proguardFiles
+            if ($GradleContent -notmatch 'proguard-rules\.pro') {
+                $GradleContent = $GradleContent -replace '(shrinkResources\s+true)', "`$1`n            $ProguardLine"
+            }
+        } else {
+            $GradleContent = $GradleContent -replace '(buildTypes\s*\{)', @"
+`$1
+        release {
+            minifyEnabled true
+            shrinkResources true
+            $ProguardLine
+        }
+"@
+        }
+    } else {
+        $BuildTypesBlock = @"
 
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            $ProguardLine
         }
     }
 "@
-    if ($GradleContent -notmatch 'buildTypes') {
         $GradleContent = $GradleContent -replace '(defaultConfig\s*\{[^}]*\})', "`$1`n$BuildTypesBlock"
     }
 
-    # --- Créer proguard-rules.pro si absent ---
+    # --- proguard-rules.pro : TOUJOURS reecrit (evite les crashs post-obfuscation) ---
     $ProguardPath = "android/app/proguard-rules.pro"
-    if (!(Test-Path $ProguardPath)) {
-        $ProguardRules = @"
-# RadioSphere ProGuard Rules
+    $ProguardRules = @"
+# RadioSphere.be -- Regles ProGuard / R8 (generees par le script de build)
+
+# Traces de plantage lisibles via mapping.txt
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+-keepattributes Signature,Exceptions,InnerClasses,EnclosingMethod
+-keepattributes *Annotation*,RuntimeVisibleAnnotations,AnnotationDefault
 
-# Keep Capacitor
+# --- Capacitor : plugins charges par reflexion ---
 -keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keep class com.capacitorjs.** { *; }
 -keep class com.fhm.radiosphere.** { *; }
 
-# Keep ExoPlayer
+# --- Pont WebView <-> Java ---
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep class * implements android.webkit.WebViewClient { *; }
+
+# --- Lecture audio ---
 -keep class com.google.android.exoplayer2.** { *; }
+-dontwarn com.google.android.exoplayer2.**
+-keep class androidx.media.** { *; }
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-keep class android.support.v4.media.** { *; }
 
-# Keep Cast SDK
+# --- Chromecast / MediaRouter ---
 -keep class com.google.android.gms.cast.** { *; }
+-keep class com.google.android.gms.common.** { *; }
+-keep class androidx.mediarouter.** { *; }
+-keep class * implements com.google.android.gms.cast.framework.OptionsProvider { *; }
+-dontwarn com.google.android.gms.**
 
-# Keep Billing
+# --- Google Play Billing + In-App Review ---
+-keep class com.android.billingclient.** { *; }
 -keep class com.android.vending.billing.** { *; }
+-keep class com.google.android.play.core.** { *; }
+-dontwarn com.google.android.play.core.**
+
+# --- Serialisation / reflexion (JSON) ---
+-keepclassmembers class * {
+    public <init>(org.json.JSONObject);
+}
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**
+
+# --- Enums (utilises par les etats de lecture) ---
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# --- Parcelable ---
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final android.os.Parcelable`$Creator *;
+}
 "@
-        [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $ProguardPath), $ProguardRules, $UTF8NoBOM)
-        Write-Host "    proguard-rules.pro cree" -ForegroundColor DarkGray
-    }
+    [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $ProguardPath), $ProguardRules, $UTF8NoBOM)
+    Write-Host "    OK: proguard-rules.pro (re)genere" -ForegroundColor Green
 
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $GradleAppPath), $GradleContent, $UTF8NoBOM)
+
+    # --- Verification explicite de l'etat final ---
+    $GradleCheck = Get-Content $GradleAppPath -Raw
+    if ($GradleCheck -match 'minifyEnabled\s+true') {
+        Write-Host "    [OK] minifyEnabled = true (obscurcissement R8 ACTIF)" -ForegroundColor Green
+    } else {
+        Write-Host "    [ERREUR] minifyEnabled NON ACTIF -- l'AAB sortira non obfusque !" -ForegroundColor Red
+    }
+    if ($GradleCheck -match 'shrinkResources\s+true') {
+        Write-Host "    [OK] shrinkResources = true" -ForegroundColor Green
+    } else {
+        Write-Host "    [WARN] shrinkResources non actif" -ForegroundColor Yellow
+    }
+    if ($GradleCheck -match 'proguard-rules\.pro') {
+        Write-Host "    [OK] proguardFiles reference proguard-rules.pro" -ForegroundColor Green
+    } else {
+        Write-Host "    [ERREUR] proguardFiles absent du bloc release !" -ForegroundColor Red
+    }
 }
 
 # ===================================================================

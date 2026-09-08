@@ -52,14 +52,14 @@
 # =====================================================================
 
 
-$VersionCode = 28
-$VersionName = "1.5.4"
+$VersionCode = 29
+$VersionName = "1.5.5"
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
-$ProjectFolder = "radiosphere-1.5.4 (version 28) - R8"
+$ProjectFolder = "radiosphere-1.5.5 (version 29) - R8"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.5.4 (28) - FIX obscurcissement R8" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.5.5 (29) - FIX obscurcissement R8" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder

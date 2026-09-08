@@ -720,6 +720,41 @@ dependencies {
 }
 ```
 
+### Code Shrinking / Obfuscation (R8) — mandatory for Google Play
+
+Google Play flags bundles whose obfuscation coverage is under 25 % ("App optimization
+below threshold"). RadioSphere 1.5.4 (28) shipped at **1 %** because the build script
+guarded the R8 patch with `if ($GradleContent -notmatch 'buildTypes')` — Capacitor already
+emits a `buildTypes { release { ... } }` block, so the guard never fired and
+`minifyEnabled` was never set.
+
+Since `radiosphere_v1_5_5.ps1`, the script **patches the existing release block**:
+
+```gradle
+buildTypes {
+    release {
+        minifyEnabled true
+        shrinkResources true
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    }
+}
+```
+
+Rules of thumb:
+
+- `android/app/proguard-rules.pro` is **regenerated on every build**. It must keep
+  Capacitor plugins (loaded by reflection), `@JavascriptInterface` members, ExoPlayer /
+  Media3, Cast `OptionsProvider`, Billing, In-App Review, Gson, enums and Parcelable
+  creators — obfuscating any of those breaks playback, casting or purchases at runtime.
+- The script prints an explicit `[OK] minifyEnabled = true` / `[ERREUR]` check after
+  rewriting `build.gradle`. Never upload a bundle when that check fails.
+- Upload `android/app/build/outputs/mapping/release/mapping.txt` to the Play Console
+  (Quality > Crashes and ANRs > Deobfuscation files) so stack traces stay readable.
+- Always smoke-test the **obfuscated release** build (audio, Chromecast, Android Auto,
+  Premium purchase, equalizer) before submitting.
+
+
+
 ### Required Permissions
 
 ```xml

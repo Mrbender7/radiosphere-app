@@ -1,0 +1,51 @@
+<en-US>
+Premium Obsidian Aurora theme: aurora background, glossy Explore by Genre cards, 8-band equalizer for Premium members, and a subtle violet home tint. Switch Standard/Premium in Settings. Improved content filtering for a safer listening experience. Code optimization and obfuscation for better performance and security.
+</en-US>
+<en-GB>
+Premium Obsidian Aurora theme: aurora background, glossy Explore by Genre cards, 8-band equaliser for Premium members, and a subtle violet home tint. Switch Standard/Premium in Settings. Improved content filtering for a safer listening experience. Code optimisation and obfuscation for better performance and security.
+</en-GB>
+<fr-FR>
+Thème Premium Obsidian Aurora : fond auroral, cartes Explorer par genre avec effet gloss, égaliseur 8 bandes réservé aux membres Premium et teinte violette subtile sur l'accueil. Basculez Standard/Premium dans les réglages. Filtrage de contenu amélioré pour une écoute plus sûre. Optimisation et obscurcissement du code pour de meilleures performances et une sécurité renforcée.
+</fr-FR>
+<de-DE>
+Premium-Theme Obsidian Aurora: Aurora-Hintergrund, glänzende Nach-Genre-erkunden-Karten, 8-Band-Equalizer für Premium-Mitglieder und dezenter violetter Farbton. Wechseln Sie in den Einstellungen zwischen Standard und Premium. Verbesserte Inhaltsfilterung für ein sichereres Hörerlebnis. Code-Optimierung und -Verschleierung für bessere Leistung und Sicherheit.
+</de-DE>
+<es-ES>
+Nuevo tema Premium Obsidian Aurora: fondo auroral, tarjetas Explorar por género con efecto gloss, ecualizador de 8 bandas para usuarios Premium y tinte violeta sutil. Cambia entre Estándar y Premium en Ajustes. Filtrado de contenido mejorado para una experiencia de escucha más segura. Optimización y ofuscación del código para mejor rendimiento y seguridad.
+</es-ES>
+<pt-BR>
+Novo tema Premium Obsidian Aurora: fundo aurora, cartões Explorar por gênero com efeito gloss, equalizador de 8 bandas para membros Premium e leve tom violeta na tela inicial. Alterne entre Padrão e Premium nas Configurações. Filtragem de conteúdo aprimorada para uma experiência de audição mais segura. Otimização e ofuscação de código para melhor desempenho e segurança.
+</pt-BR>
+<nl-NL>
+Premium-thema Obsidian Aurora: aurora-achtergrond, glanzende Verkennen op genre-kaarten, 8-band equalizer voor Premium-leden en subtiele violette tint op de startpagina. Wissel tussen Standaard en Premium in Instellingen. Verbeterde inhoudsfiltering voor een veiligere luisterervaring. Code-optimalisatie en -verduistering voor betere prestaties en beveiliging.
+</nl-NL>
+<pl-PL>
+Motyw Premium Obsidian Aurora: tło aurory, błyszczące karty Przeglądaj według gatunku, 8-pasmowy korektor dla członków Premium i subtelny fioletowy odcień na ekranie głównym. Przełączaj Standard/Premium w Ustawieniach. Ulepszone filtrowanie treści dla bezpieczniejszego słuchania. Optymalizacja i zaciemnianie kodu dla lepszej wydajności i bezpieczeństwa.
+</pl-PL>
+<sv-SE>
+Premium-tema Obsidian Aurora: aurorabakgrund, blanka Utforska efter genre-kort, 8-bandsequalizer för Premium-medlemmar och subtil violett ton på startsidan. Byt mellan Standard och Premium i Inställningar. Förbättrad innehållsfiltrering för en säkrare lyssningsupplevelse. Kodoptimering och fördunkling för bättre prestanda och säkerhet.
+</sv-SE>
+<tr-TR>
+Premium Obsidian Aurora teması: aurora arka planı, parlak Türe Göre Keşfet kartları, Premium üyeler için 8 bantlı ekolayzer ve ana ekranda hafif mor ton. Ayarlarda Standart/Premium arasında geçiş yapın. Daha güvenli dinleme deneyimi için geliştirilmiş içerik filtreleme. Daha iyi performans ve güvenlik için kod optimizasyonu ve gizleme.
+</tr-TR>
+<ru-RU>
+Премиум-тема Obsidian Aurora: фон с северным сиянием, блестящие карточки «Исследовать по жанру», 8-полосный эквалайзер для премиум-пользователей и лёгкий фиолетовый оттенок на главном экране. Переключайте стандартную и премиум-тему в настройках. Улучшенная фильтрация контента для более безопасного прослушивания. Оптимизация и обфускация кода для лучшей производительности и безопасности.
+</ru-RU>
+<uk>
+Преміальна тема Obsidian Aurora: фон з полярним сяйвом, картки «Досліджувати за жанром» з ефектом глянцю, 8-смуговий еквалайзер для преміум-користувачів і легкий фіолетовий відтінок на головному екрані. Перемикайте Стандартну/Преміум у налаштуваннях. Покращена фільтрація контенту для безпечнішого прослуховування. Оптимізація та обфускація коду для кращої продуктивності та безпеки.
+</uk>
+<ja-JP>
+プレミアムテーマ「Obsidian Aurora」：オーロラ背景、光沢のあるジャンル探索カード、プレミアム会員向け8バンドイコライザー、ホーム画面に淡い紫のティント。設定でスタンダード/プレミアムを切り替えられます。より安全なリスニング体験のためのコンテンツフィルタリングを改善しました。パフォーマンスとセキュリティ向上のためのコード最適化および難読化。
+</ja-JP>
+<zh-CN>
+高级主题 Obsidian Aurora：极光背景、带光泽效果的按流派探索卡片、高级会员专属8段均衡器，以及主页淡淡的紫色调。在设置中切换标准/高级主题。改进了内容过滤，带来更安全的收听体验。代码优化和混淆，提升性能与安全性。
+</zh-CN>
+<zh-TW>
+高級主題 Obsidian Aurora：極光背景、帶光澤效果的按流派探索卡片、高級會員專屬8段等化器，以及主頁淡淡的紫色調。在設定中切換標準/高級主題。改進了內容過濾，帶來更安全的收聽體驗。程式碼最佳化與混淆，提升效能與安全性。
+</zh-TW>
+<hi-IN>
+प्रीमियम Obsidian Aurora थीम: ऑरोरा बैकग्राउंड, चमकदार शैली-अनुसार एक्सप्लोर कार्ड, प्रीमियम सदस्यों के लिए 8-बैंड इक्वलाइज़र, और होम स्क्रीन पर हल्का बैंगनी रंग। सेटिंग्स में स्टैंडर्ड/प्रीमियम बदलें। बेहतर सुरक्षित सुनवाई अनुभव के लिए सामग्री फ़िल्टरिंग में सुधार किया गया। बेहतर प्रदर्शन और सुरक्षा के लिए कोड ऑप्टिमाइज़ेशन और ऑब्फ़स्केशन।
+</hi-IN>
+<ar>
+سمة Obsidian Aurora المميزة: خلفية شفقية، بطاقات استكشاف حسب النوع بلمعة، معادل صوت من 8 نطاقات للأعضاء المميزين، ولمسة بنفسجية خفيفة على الشاشة الرئيسية. بدّل بين القياسي والمميز من الإعدادات. تحسين تصفية المحتوى لتجربة استماع أكثر أمانًا. تحسين الكود وتشفيره لأداء وأمان أفضل.
+</ar>

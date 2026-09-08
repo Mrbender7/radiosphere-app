@@ -55,11 +55,11 @@
 $VersionCode = 28
 $VersionName = "1.5.4"
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
-$ProjectFolder = "radiosphere-1.5.4 (version 28)"
+$ProjectFolder = "radiosphere-1.5.4 (version 28) - R8"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
 
 
-Write-Host ">>> Lancement du Build v1.5.4 - Theme Premium Obsidian Aurora + Equalizer + Gloss" -ForegroundColor Cyan
+Write-Host ">>> Lancement du Build v1.5.4 (28) - FIX obscurcissement R8" -ForegroundColor Cyan
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
@@ -1048,6 +1048,25 @@ npx cap open android
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ">>> Script v1.5.2 Termine !" -ForegroundColor Green
+Write-Host ">>> Script v1.5.5 Termine !" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
+Write-Host ""
+
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> OBSCURCISSEMENT (R8) - A FAIRE APRES LE BUILD" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "  1. Dans Android Studio : Build > Generate Signed Bundle / APK > Android App Bundle (release)."
+Write-Host "  2. Le fichier de desobscurcissement se trouve ici :" -ForegroundColor Yellow
+Write-Host "     android/app/build/outputs/mapping/release/mapping.txt" -ForegroundColor Yellow
+Write-Host "     -> a envoyer dans la Play Console (Qualite > Plantages et ANR > Fichiers de desobscurcissement)."
+Write-Host "  3. TESTER l'AAB/APK release obfusque avant envoi :" -ForegroundColor Yellow
+Write-Host "     lecture audio, Chromecast, Android Auto, achats Premium, egaliseur."
+Write-Host ""
+$MappingPath = "android/app/build/outputs/mapping/release/mapping.txt"
+if (Test-Path $MappingPath) {
+    Copy-Item $MappingPath "mapping-$VersionName-$VersionCode.txt" -Force
+    Write-Host "  [OK] mapping.txt copie -> mapping-$VersionName-$VersionCode.txt" -ForegroundColor Green
+} else {
+    Write-Host "  [INFO] mapping.txt pas encore genere (il apparait apres le build release)." -ForegroundColor DarkGray
+}
 Write-Host ""

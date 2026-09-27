@@ -6,6 +6,7 @@ import { requestAllPermissions } from "@/utils/permissions";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS, isRTL } from "@/i18n/translations";
 import translations from "@/i18n/translations";
+import { detectInitialLanguage } from "@/i18n/detectLanguage";
 import {
   Select,
   SelectContent,
@@ -21,32 +22,8 @@ interface WelcomePageProps {
 const FEATURE_ICONS = [Radio, Search, Heart, Music] as const;
 const FEATURE_KEYS = ["welcome.stations", "welcome.search", "welcome.favExport", "welcome.genres"] as const;
 
-function detectInitialLang(): Language {
-  try {
-    const nav = navigator.language?.toLowerCase();
-    if (nav?.startsWith("ar")) return "ar";
-    if (nav === "zh-tw" || nav === "zh-hant") return "zh-TW";
-    if (nav?.startsWith("zh")) return "zh-CN";
-    if (nav?.startsWith("nl")) return "nl";
-    if (nav?.startsWith("fr")) return "fr";
-    if (nav?.startsWith("es")) return "es";
-    if (nav?.startsWith("de")) return "de";
-    if (nav?.startsWith("ja")) return "ja";
-    if (nav?.startsWith("hi")) return "hi";
-    if (nav?.startsWith("ru")) return "ru";
-    if (nav?.startsWith("pt")) return "pt-BR";
-    if (nav?.startsWith("uk")) return "uk";
-    if (nav?.startsWith("sv")) return "sv";
-    if (nav?.startsWith("tr")) return "tr";
-    if (nav?.startsWith("pl")) return "pl";
-    return "en";
-  } catch {
-    return "en";
-  }
-}
-
 export function WelcomePage({ onComplete }: WelcomePageProps) {
-  const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLang);
+  const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLanguage);
   const t = (key: string) => translations[selectedLang][key] ?? key;
   const isRtl = isRTL(selectedLang);
 

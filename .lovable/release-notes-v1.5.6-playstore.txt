@@ -1,51 +1,51 @@
 <en-US>
-RadioSphere is now Radio Sphere — same app, new name, in all 17 languages. Language detection at first launch is smarter, with English as fallback. Premium: Obsidian Aurora theme and 8-band equalizer. Improved content filtering, plus code optimization and obfuscation for better performance and security. Now also in Ukrainian, Swedish, Turkish and Polish.
+RadioSphere is now Radio Sphere — same app, new name, in all 16 languages. Language detection at first launch is smarter, with English as fallback. Premium: Obsidian Aurora theme and 8-band equalizer. Improved content filtering, plus code optimization and obfuscation for better performance and security. Now also in Ukrainian, Swedish, Turkish and Polish.
 </en-US>
 <en-GB>
-RadioSphere is now Radio Sphere — same app, new name, in all 17 languages. Language detection at first launch is smarter, with English as fallback. Premium: Obsidian Aurora theme and 8-band equaliser. Improved content filtering, plus code optimisation and obfuscation for better performance and security. Now also in Ukrainian, Swedish, Turkish and Polish.
+RadioSphere is now Radio Sphere — same app, new name, in all 16 languages. Language detection at first launch is smarter, with English as fallback. Premium: Obsidian Aurora theme and 8-band equaliser. Improved content filtering, plus code optimisation and obfuscation for better performance and security. Now also in Ukrainian, Swedish, Turkish and Polish.
 </en-GB>
 <fr-FR>
-RadioSphere devient Radio Sphere — même appli, nouveau nom, dans les 17 langues. La détection de la langue au premier lancement est améliorée, avec l'anglais par défaut. Premium : thème Obsidian Aurora et égaliseur 8 bandes. Filtrage de contenu amélioré, optimisation et obscurcissement du code pour de meilleures performances et une sécurité renforcée. Désormais aussi en ukrainien, suédois, turc et polonais.
+RadioSphere devient Radio Sphere — même appli, nouveau nom, dans les 16 langues. La détection de la langue au premier lancement est améliorée, avec l'anglais par défaut. Premium : thème Obsidian Aurora et égaliseur 8 bandes. Filtrage de contenu amélioré, optimisation et obscurcissement du code pour de meilleures performances et une sécurité renforcée. Désormais aussi en ukrainien, suédois, turc et polonais.
 </fr-FR>
 <de-DE>
-RadioSphere heißt jetzt Radio Sphere — dieselbe App, neuer Name, in allen 17 Sprachen. Die Spracherkennung beim ersten Start wurde verbessert, Englisch ist Standardsprache. Premium: Obsidian-Aurora-Theme und 8-Band-Equalizer. Verbesserte Inhaltsfilterung sowie Code-Optimierung und -Verschleierung für bessere Leistung und Sicherheit. Jetzt auch auf Ukrainisch, Schwedisch, Türkisch und Polnisch.
+RadioSphere heißt jetzt Radio Sphere — dieselbe App, neuer Name, in allen 16 Sprachen. Die Spracherkennung beim ersten Start wurde verbessert, Englisch ist Standardsprache. Premium: Obsidian-Aurora-Theme und 8-Band-Equalizer. Verbesserte Inhaltsfilterung sowie Code-Optimierung und -Verschleierung für bessere Leistung und Sicherheit. Jetzt auch auf Ukrainisch, Schwedisch, Türkisch und Polnisch.
 </de-DE>
 <es-ES>
-RadioSphere ahora es Radio Sphere — la misma app con nuevo nombre, en los 17 idiomas. La detección de idioma en el primer arranque es más precisa, con inglés como predeterminado. Premium: tema Obsidian Aurora y ecualizador de 8 bandas. Filtrado de contenido mejorado, optimización y ofuscación de código para mejor rendimiento y seguridad. Ahora también en ucraniano, sueco, turco y polaco.
+RadioSphere ahora es Radio Sphere — la misma app con nuevo nombre, en los 16 idiomas. La detección de idioma en el primer arranque es más precisa, con inglés como predeterminado. Premium: tema Obsidian Aurora y ecualizador de 8 bandas. Filtrado de contenido mejorado, optimización y ofuscación de código para mejor rendimiento y seguridad. Ahora también en ucraniano, sueco, turco y polaco.
 </es-ES>
 <pt-BR>
-RadioSphere agora é Radio Sphere — o mesmo app com novo nome, nos 17 idiomas. A detecção de idioma na primeira abertura está melhor, com inglês como padrão. Premium: tema Obsidian Aurora e equalizador de 8 bandas. Filtragem de conteúdo aprimorada, otimização e ofuscação de código para melhor desempenho e segurança. Agora também em ucraniano, sueco, turco e polonês.
+RadioSphere agora é Radio Sphere — o mesmo app com novo nome, nos 16 idiomas. A detecção de idioma na primeira abertura está melhor, com inglês como padrão. Premium: tema Obsidian Aurora e equalizador de 8 bandas. Filtragem de conteúdo aprimorada, otimização e ofuscação de código para melhor desempenho e segurança. Agora também em ucraniano, sueco, turco e polonês.
 </pt-BR>
 <nl-NL>
-RadioSphere heet nu Radio Sphere — dezelfde app, nieuwe naam, in alle 17 talen. De taaldetectie bij de eerste start is verbeterd, met Engels als standaard. Premium: Obsidian Aurora-thema en 8-bands equalizer. Verbeterde inhoudsfiltering, code-optimalisatie en -verduistering voor betere prestaties en beveiliging. Nu ook in het Oekraïens, Zweeds, Turks en Pools.
+RadioSphere heet nu Radio Sphere — dezelfde app, nieuwe naam, in alle 16 talen. De taaldetectie bij de eerste start is verbeterd, met Engels als standaard. Premium: Obsidian Aurora-thema en 8-bands equalizer. Verbeterde inhoudsfiltering, code-optimalisatie en -verduistering voor betere prestaties en beveiliging. Nu ook in het Oekraïens, Zweeds, Turks en Pools.
 </nl-NL>
 <pl-PL>
-RadioSphere to teraz Radio Sphere — ta sama aplikacja, nowa nazwa, we wszystkich 17 językach. Wykrywanie języka przy pierwszym uruchomieniu działa lepiej, a domyślnie ustawiany jest angielski. Premium: motyw Obsidian Aurora i 8-pasmowy korektor. Ulepszone filtrowanie treści, optymalizacja i zaciemnianie kodu dla lepszej wydajności i bezpieczeństwa. Teraz także po ukraińsku, szwedzku, turecku i polsku.
+RadioSphere to teraz Radio Sphere — ta sama aplikacja, nowa nazwa, we wszystkich 16 językach. Wykrywanie języka przy pierwszym uruchomieniu działa lepiej, a domyślnie ustawiany jest angielski. Premium: motyw Obsidian Aurora i 8-pasmowy korektor. Ulepszone filtrowanie treści, optymalizacja i zaciemnianie kodu dla lepszej wydajności i bezpieczeństwa. Teraz także po ukraińsku, szwedzku, turecku i polsku.
 </pl-PL>
 <sv-SE>
-RadioSphere heter nu Radio Sphere — samma app, nytt namn, på alla 17 språk. Språkidentifieringen vid första starten är förbättrad, med engelska som standard. Premium: Obsidian Aurora-tema och 8-bandsequalizer. Förbättrad innehållsfiltrering, kodoptimering och fördunkling för bättre prestanda och säkerhet. Nu också på ukrainska, svenska, turkiska och polska.
+RadioSphere heter nu Radio Sphere — samma app, nytt namn, på alla 16 språk. Språkidentifieringen vid första starten är förbättrad, med engelska som standard. Premium: Obsidian Aurora-tema och 8-bandsequalizer. Förbättrad innehållsfiltrering, kodoptimering och fördunkling för bättre prestanda och säkerhet. Nu också på ukrainska, svenska, turkiska och polska.
 </sv-SE>
 <tr-TR>
-RadioSphere artık Radio Sphere — aynı uygulama, yeni ad, 17 dilin tamamında. İlk açılışta dil algılama geliştirildi, varsayılan dil İngilizce. Premium: Obsidian Aurora teması ve 8 bantlı ekolayzer. Geliştirilmiş içerik filtreleme, daha iyi performans ve güvenlik için kod optimizasyonu ve gizleme. Artık Ukraynaca, İsveççe, Türkçe ve Lehçe olarak da kullanılabilir.
+RadioSphere artık Radio Sphere — aynı uygulama, yeni ad, 16 dilin tamamında. İlk açılışta dil algılama geliştirildi, varsayılan dil İngilizce. Premium: Obsidian Aurora teması ve 8 bantlı ekolayzer. Geliştirilmiş içerik filtreleme, daha iyi performans ve güvenlik için kod optimizasyonu ve gizleme. Artık Ukraynaca, İsveççe, Türkçe ve Lehçe olarak da kullanılabilir.
 </tr-TR>
 <ru-RU>
-RadioSphere теперь Radio Sphere — то же приложение с новым названием, на всех 17 языках. Улучшено определение языка при первом запуске, английский используется по умолчанию. Премиум: тема Obsidian Aurora и 8-полосный эквалайзер. Улучшенная фильтрация контента, оптимизация и обфускация кода для лучшей производительности и безопасности. Теперь также на украинском, шведском, турецком и польском.
+RadioSphere теперь Radio Sphere — то же приложение с новым названием, на всех 16 языках. Улучшено определение языка при первом запуске, английский используется по умолчанию. Премиум: тема Obsidian Aurora и 8-полосный эквалайзер. Улучшенная фильтрация контента, оптимизация и обфускация кода для лучшей производительности и безопасности. Теперь также на украинском, шведском, турецком и польском.
 </ru-RU>
 <uk>
-RadioSphere тепер Radio Sphere — та сама програма з новою назвою, всіма 17 мовами. Покращено визначення мови під час першого запуску, англійська використовується типово. Преміум: тема Obsidian Aurora та 8-смуговий еквалайзер. Покращена фільтрація контенту, оптимізація та обфускація коду для кращої швидкодії та безпеки. Тепер також українською, шведською, турецькою та польською.
+RadioSphere тепер Radio Sphere — та сама програма з новою назвою, всіма 16 мовами. Покращено визначення мови під час першого запуску, англійська використовується типово. Преміум: тема Obsidian Aurora та 8-смуговий еквалайзер. Покращена фільтрація контенту, оптимізація та обфускація коду для кращої швидкодії та безпеки. Тепер також українською, шведською, турецькою та польською.
 </uk>
 <ja-JP>
-RadioSphereはRadio Sphereに名称変更しました — 同じアプリ、新しい名前、17言語すべてに対応。初回起動時の言語検出を改善し、既定は英語です。プレミアム：Obsidian Auroraテーマと8バンドイコライザー。コンテンツフィルタリングを改善し、パフォーマンスとセキュリティ向上のためコードの最適化と難読化を行いました。ウクライナ語・スウェーデン語・トルコ語・ポーランド語にも対応しました。
+RadioSphereはRadio Sphereに名称変更しました — 同じアプリ、新しい名前、16言語すべてに対応。初回起動時の言語検出を改善し、既定は英語です。プレミアム：Obsidian Auroraテーマと8バンドイコライザー。コンテンツフィルタリングを改善し、パフォーマンスとセキュリティ向上のためコードの最適化と難読化を行いました。ウクライナ語・スウェーデン語・トルコ語・ポーランド語にも対応しました。
 </ja-JP>
 <zh-CN>
-RadioSphere 现已更名为 Radio Sphere — 同一应用，全新名称，支持全部17种语言。改进了首次启动时的语言检测，默认使用英语。高级版：Obsidian Aurora 主题与8段均衡器。改进了内容过滤，并对代码进行优化和混淆，以提升性能和安全性。现已支持乌克兰语、瑞典语、土耳其语和波兰语。
+RadioSphere 现已更名为 Radio Sphere — 同一应用，全新名称，支持全部16种语言。改进了首次启动时的语言检测，默认使用英语。高级版：Obsidian Aurora 主题与8段均衡器。改进了内容过滤，并对代码进行优化和混淆，以提升性能和安全性。现已支持乌克兰语、瑞典语、土耳其语和波兰语。
 </zh-CN>
 <zh-TW>
-RadioSphere 現已更名為 Radio Sphere — 同一應用程式，全新名稱，支援全部17種語言。改進首次啟動時的語言偵測，預設使用英語。高級版：Obsidian Aurora 主題與8段等化器。改進了內容過濾，並最佳化與混淆程式碼，提升效能與安全性。現已支援烏克蘭語、瑞典語、土耳其語與波蘭語。
+RadioSphere 現已更名為 Radio Sphere — 同一應用程式，全新名稱，支援全部16種語言。改進首次啟動時的語言偵測，預設使用英語。高級版：Obsidian Aurora 主題與8段等化器。改進了內容過濾，並最佳化與混淆程式碼，提升效能與安全性。現已支援烏克蘭語、瑞典語、土耳其語與波蘭語。
 </zh-TW>
 <hi-IN>
-RadioSphere अब Radio Sphere है — वही ऐप, नया नाम, सभी 17 भाषाओं में। पहली बार खोलने पर भाषा पहचान बेहतर है, डिफ़ॉल्ट अंग्रेज़ी है। प्रीमियम: Obsidian Aurora थीम और 8-बैंड इक्वलाइज़र। बेहतर सुरक्षित सुनवाई के लिए सामग्री फ़िल्टरिंग में सुधार, ऐवम बेहतर प्रदर्शन और सुरक्षा के लिए कोड ऑप्टिमाइज़ेशन और ऑब्फ़स्केशन। अब उक्रेनियन, स्वीडिश, तुर୍କी और पोलिश में भी।
+RadioSphere अब Radio Sphere है — वही ऐप, नया नाम, सभी 16 भाषाओं में। पहली बार खोलने पर भाषा पहचान बेहतर है, डिफ़ॉल्ट अंग्रेज़ी है। प्रीमियम: Obsidian Aurora थीम और 8-बैंड इक्वलाइज़र। बेहतर सुरक्षित सुनवाई के लिए सामग्री फ़िल्टरिंग में सुधार, और बेहतर प्रदर्शन और सुरक्षा के लिए कोड ऑप्टिमाइज़ेशन और ऑब्फ़स्केशन। अब उक्रेनियन, स्वीडिश, तुर୍କी और पोलिश में भी।
 </hi-IN>
 <ar>
-RadioSphere أصبح الآن Radio Sphere — التطبيق نفسه باسم جديد، بجميع اللغات الـ17. تحسّن اكتشاف اللغة عند أول تشغيل، والإنجليزية هي اللغة الافتراضية. المميز: سمة Obsidian Aurora ومعادل صوت من 8 نطاقات. تحسين تصفية المحتوى، وتحسين الكود وتشفيره لأداء وأمان أفضل. متوفر الآن أيضًا بالأوكرانية والسويدية والتركية والبولندية.
+RadioSphere أصبح الآن Radio Sphere — التطبيق نفسه باسم جديد، بجميع اللغات الـ16. تحسّن اكتشاف اللغة عند أول تشغيل، والإنجليزية هي اللغة الافتراضية. المميز: سمة Obsidian Aurora ومعادل صوت من 8 نطاقات. تحسين تصفية المحتوى، وتحسين الكود وتشفيره لأداء وأمان أفضل. متوفر الآن أيضًا بالأوكرانية والسويدية والتركية والبولندية.
 </ar>

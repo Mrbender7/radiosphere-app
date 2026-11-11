@@ -17,7 +17,7 @@ export function ShareRateButtons() {
 
   const handleShare = async () => {
     const shareText = t("settings.shareText");
-    const shareTitle = "RadioSphere.be";
+    const shareTitle = "Radio Sphere";
 
     if (Capacitor.isNativePlatform()) {
       try {

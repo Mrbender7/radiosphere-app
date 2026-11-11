@@ -48,14 +48,14 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
         <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl scale-150 animate-pulse" />
         <img
           src={radioSphereLogo}
-          alt="RadioSphere.be"
+          alt="Radio Sphere"
           className="w-24 h-24 rounded-2xl relative z-10 mix-blend-screen animate-logo-glow"
         />
       </div>
 
       {/* Title */}
       <h1 className="text-3xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent mb-2 drop-shadow-[0_0_16px_hsla(250,80%,60%,0.4)]">
-        RadioSphere
+        Radio Sphere
       </h1>
       <p className="text-sm text-muted-foreground mb-8">
         {t("welcome.subtitle")}
@@ -132,7 +132,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
       <SocialLinks className="mt-4" iconSize="w-4 h-4" />
 
-      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">RadioSphere.be v1.4.4</p>
+      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.4.4</p>
     </div>
   );
 }

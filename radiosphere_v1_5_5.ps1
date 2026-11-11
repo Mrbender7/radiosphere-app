@@ -73,7 +73,7 @@ Write-Host ">>> Configuration Capacitor..." -ForegroundColor Yellow
 $ConfigJSON = @"
 {
   "appId": "com.fhm.radiosphere",
-  "appName": "RadioSphere.be",
+  "appName": "Radio Sphere",
   "webDir": "dist",
   "server": { "androidScheme": "https", "allowNavigation": ["*"] }
 }
@@ -236,7 +236,7 @@ $WidgetXml = @'
         android:layout_toLeftOf="@+id/widget_play_pause"
         android:layout_marginLeft="16dp"
         android:layout_marginRight="8dp"
-        android:text="RadioSphere.be"
+        android:text="Radio Sphere"
         android:textColor="#FFFFFF"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -411,7 +411,7 @@ dependencies {
         Write-Host "    WARN: $UpdateModalPath introuvable" -ForegroundColor Red
     }
 
-    # --- Sync WelcomePage version footer (RadioSphere.be vX.Y.Z) ---
+    # --- Sync WelcomePage version footer (Radio Sphere vX.Y.Z) ---
     $WelcomePagePath = "src/pages/WelcomePage.tsx"
     if (Test-Path $WelcomePagePath) {
         $WelcomeContent = Get-Content $WelcomePagePath -Raw -Encoding UTF8
@@ -493,7 +493,7 @@ dependencies {
     # --- proguard-rules.pro : TOUJOURS reecrit (evite les crashs post-obfuscation) ---
     $ProguardPath = "android/app/proguard-rules.pro"
     $ProguardRules = @"
-# RadioSphere.be -- Regles ProGuard / R8 (generees par le script de build)
+# Radio Sphere -- Regles ProGuard / R8 (generees par le script de build)
 
 # Traces de plantage lisibles via mapping.txt
 -keepattributes SourceFile,LineNumberTable
@@ -630,7 +630,7 @@ public class RadioWidgetProvider extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_layout);
             
-            views.setTextViewText(R.id.widget_title, name != null ? name : "RadioSphere.be");
+            views.setTextViewText(R.id.widget_title, name != null ? name : "Radio Sphere");
             views.setImageViewResource(R.id.widget_play_pause, 
                 isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
 
@@ -979,9 +979,9 @@ if ($MainAct) {
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         android.app.NotificationChannel autoChannel = new android.app.NotificationChannel(
-            "radio_auto_playback", "RadioSphere.be Playback", android.app.NotificationManager.IMPORTANCE_LOW);
+            "radio_auto_playback", "Radio Sphere Playback", android.app.NotificationManager.IMPORTANCE_LOW);
         autoChannel.setShowBadge(false);
-        autoChannel.setDescription("Notification pour la lecture RadioSphere.be");
+        autoChannel.setDescription("Notification pour la lecture Radio Sphere");
         autoChannel.enableVibration(false);
         nm.createNotificationChannel(autoChannel);
     }

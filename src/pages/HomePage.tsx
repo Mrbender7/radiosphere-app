@@ -69,8 +69,8 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
       </div>
       <div className="relative z-10 bg-background/0 px-4 pt-6 pb-4">
         <div className="relative flex items-center">
-          <img src={hiroLogo} alt="RadioSphere.be" className="w-12 h-12 object-contain shrink-0" />
-          <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">RadioSphere</h1>
+          <img src={hiroLogo} alt="Radio Sphere" className="w-12 h-12 object-contain shrink-0" />
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">Radio Sphere</h1>
           <div className="ml-auto">
             <CastButton />
           </div>

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { RadioStation } from "@/types/radio";
 import { registerPlugin } from "@capacitor/core";
 
-// Custom receiver App ID for RadioSphere.be
+// Custom receiver App ID for Radio Sphere
 const CAST_APP_ID = "65257ADB";
 
 declare global {
@@ -305,7 +305,7 @@ export function useCast() {
           mediaInfo.streamType = chr.cast.media.StreamType.LIVE;
           mediaInfo.metadata = new chr.cast.media.MusicTrackMediaMetadata();
           mediaInfo.metadata.title = station.name;
-          mediaInfo.metadata.artist = "RadioSphere.be";
+          mediaInfo.metadata.artist = "Radio Sphere";
 
           const logoUrl = station.logo
             ? station.logo.replace("http://", "https://")

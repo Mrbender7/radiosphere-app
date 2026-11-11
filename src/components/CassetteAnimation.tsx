@@ -13,7 +13,7 @@ interface CassetteAnimationProps {
 export function CassetteAnimation({
   duration,
   maxDuration = 600,
-  stationName = "RadioSphere",
+  stationName = "Radio Sphere",
   stationLogo,
   size = "small",
   isSpinning = true,

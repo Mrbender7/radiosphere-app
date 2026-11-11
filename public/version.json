@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.5",
-  "releaseNotes": "Obscurcissement du code Android (R8) réellement activé pour répondre à l'exigence Google Play, avec règles ProGuard complètes et fichier mapping.txt pour la Play Console. Correctifs de la v1.5.4 inclus (filtrage de contenu renforcé, optimisation mémoire Android Auto).",
+  "latestVersion": "1.5.6",
+  "releaseNotes": "RadioSphere devient Radio Sphere : nouveau nom dans les 17 langues, même appli. Détection de la langue améliorée au premier lancement (anglais par défaut). Thème Premium Obsidian Aurora, égaliseur 8 bandes, filtrage de contenu amélioré et obscurcissement du code (R8) pour de meilleures performances et une sécurité renforcée.",
   "forceUpdate": false
 }

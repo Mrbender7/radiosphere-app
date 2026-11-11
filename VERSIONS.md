@@ -2,6 +2,26 @@
 
 ---
 
+## v1.5.6 — Novembre 2026 — *Identité « Radio Sphere » + détection de langue*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **30**
+**Script :** `radiosphere_v1_5_6.ps1`
+
+### Changements
+
+- 🏷️ **Nom de l'application harmonisé en « Radio Sphere »** dans les 17 langues : titre de l'écran d'accueil, nom sous l'icône du téléphone, page Premium, Android Auto, partage, permissions, guide utilisateur, enregistreur, notifications, Chromecast et titre de la page web. `radiosphere.be` ne subsiste que pour le site web et l'adresse `info@radiosphere.be`.
+- 🌐 **Détection de la langue de l'appareil centralisée** (`src/i18n/detectLanguage.ts`) : appliquée dès le premier lancement, gère les variantes régionales (`fr-CA`, `pt-PT`, `zh-HK`…) et retombe sur l'anglais si la langue n'est pas supportée. 7 tests unitaires dédiés.
+- 📝 **Script de build corrigé** : la synchronisation du pied de page `WelcomePage` ciblait encore `RadioSphere.be vX.Y.Z` ; elle reconnaît désormais `Radio Sphere vX.Y.Z`.
+- Notes cumulatives de la v1.5.5 (obscurcissement R8 réellement activé, `proguard-rules.pro` complet, `mapping.txt`) et de la v1.5.4 (filtrage de contenu renforcé, optimisation mémoire Android Auto).
+
+### ⚠️ Rappel Play Store avant publication
+
+- Fiches store à créer / mettre à jour en **ukrainien, suédois, turc et polonais**.
+- **Nouveau nom « Radio Sphere »** à appliquer sur la fiche Play Store (titre, description courte, description longue) et dans les captures d'écran.
+
+---
+
 ## v1.5.5 — Septembre 2026 — *Obscurcissement R8 (conformité Google Play)*
 
 **Statut :** En préparation

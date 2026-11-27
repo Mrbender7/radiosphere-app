@@ -18,10 +18,10 @@ import { FiveHourFeedbackModal } from "@/components/FiveHourFeedbackModal";
 const queryClient = new QueryClient();
 
 function CoreProviders({ children }: { children: React.ReactNode }) {
-  const { addRecent } = useFavoritesContext();
+  const { addRecent, isFavorite, toggleFavorite } = useFavoritesContext();
 
   return (
-    <PlayerProvider onStationPlay={addRecent}>
+    <PlayerProvider onStationPlay={addRecent} isFavorite={isFavorite} onRemoveFavorite={toggleFavorite}>
       <PremiumProvider>
         <StreamBufferProvider>
           {children}

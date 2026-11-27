@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
 import { toast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { planDeadStreamToast } from "@/lib/deadStreamToast";
 import { isStationSafe } from "@/services/contentFilter";
 import { reportStationClick } from "@/services/RadioService";
 import { notifyNativePlaybackState, playStationNative } from "@/plugins/RadioAutoPlugin";
@@ -64,8 +66,46 @@ export function usePlayer() {
   return ctx;
 }
 
-export function PlayerProvider({ children, onStationPlay }: { children: React.ReactNode; onStationPlay?: (station: RadioStation) => void }) {
+export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFavorite }: {
+  children: React.ReactNode;
+  onStationPlay?: (station: RadioStation) => void;
+  isFavorite?: (id: string) => boolean;
+  onRemoveFavorite?: (station: RadioStation) => void;
+}) {
   const { t } = useTranslation();
+
+  // Refs so long-lived audio listeners always see the latest language and favorites.
+  const tRef = useRef(t);
+  const isFavoriteRef = useRef(isFavorite);
+  const onRemoveFavoriteRef = useRef(onRemoveFavorite);
+  useEffect(() => {
+    tRef.current = t;
+    isFavoriteRef.current = isFavorite;
+    onRemoveFavoriteRef.current = onRemoveFavorite;
+  });
+
+  // Dead stream: plain info toast, or an interactive one (Remove) when the station is a favorite.
+  const notifyStreamDead = useCallback((station: RadioStation | null) => {
+    const tr = tRef.current;
+    const fav = !!station && !!isFavoriteRef.current?.(station.id);
+    const plan = planDeadStreamToast(fav);
+    toast({
+      title: tr("player.stationUnavailable"),
+      description: tr(plan.descriptionKey),
+      variant: "destructive",
+      duration: plan.duration,
+      action: plan.showRemoveAction && station ? (
+        <ToastAction
+          altText={tr("player.removeFromFavorites")}
+          onClick={() => {
+            if (isFavoriteRef.current?.(station.id)) onRemoveFavoriteRef.current?.(station);
+          }}
+        >
+          {tr("player.removeFromFavorites")}
+        </ToastAction>
+      ) : undefined,
+    });
+  }, []);
   const { isCastAvailable, isCasting, castDeviceName, castUiMode, castInitState, startCast, stopCast, loadMedia: castLoadMedia, toggleCastPlayPause } = useCast();
   const audioRef = useRef<HTMLAudioElement>(globalAudio);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -496,7 +536,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       stopHeartbeat();
       pushNative(null, false);
       if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
-      toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
+      notifyStreamDead(currentStationRef.current);
     };
     audio.addEventListener("error", handleError);
 
@@ -650,7 +690,11 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
             isPlayingRef.current = false;
             setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
-            toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
+            if (e?.name === "NotSupportedError") {
+              notifyStreamDead(station);
+            } else {
+              toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
+            }
           });
         audio.removeEventListener('canplay', startPlayback);
         pendingCanplayRef.current = null;
@@ -669,7 +713,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
           pushNative(null, false);
           if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
           setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
-          toast({ title: t("player.timeout"), description: t("player.timeoutDesc"), variant: "destructive" });
+          notifyStreamDead(station);
         }
       }, 15000);
       pendingTimeoutRef.current = timeout;
@@ -692,7 +736,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
       toast({ title: t("player.unexpectedError"), description: t("player.unexpectedErrorDesc"), variant: "destructive" });
     }
-  }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia]);
+  }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia, notifyStreamDead]);
 
   // v1.3.5: Keep a stable ref so native event handlers can call play() without re-subscribing.
   useEffect(() => { playRef.current = play; }, [play]);

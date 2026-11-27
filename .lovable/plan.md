@@ -55,7 +55,7 @@ Android 12 et plus demandent une autorisation « Alarmes et rappels ». Si elle 
 4. Carte « Réveil radio » dans les réglages + bandeau « ça sonne »
 5. Fenêtre des nouveautés Premium et listes d'avantages
 6. Traductions 16 langues, guide, `about.md`
-7. Script de build (voir « Version » ci-dessous)
+7. Mise à jour du script de build et de `VERSIONS.md` (voir ci-dessous)
 
 ## Limites assumées
 
@@ -63,9 +63,18 @@ Android 12 et plus demandent une autorisation « Alarmes et rappels ». Si elle 
 - Sur Windows et Linux, le réveil ne fonctionne que si l'app reste ouverte ; la carte le dit clairement.
 - Pas d'écran plein écran par-dessus le verrouillage : Google réserve cette autorisation aux apps d'appel et aux horloges, et la demander exposerait l'app à un refus. La notification avec boutons sur l'écran verrouillé suffit.
 
-## Version
+## Script de build et version
 
-Le réveil ajoute du code Android : il faudra un nouveau script de build. Conformément à la règle du projet, je ne change pas le numéro de version sans confirmation. À la fin de la construction je te demanderai : rester sur 1.5.6 (30) si elle n'est pas encore envoyée, ou passer à 1.6.0 (31). Les notes de version et le rappel Play Store (fiches uk/sv/tr/pl, nom « Radio Sphere ») suivront ce choix.
+Le script de build fait partie de ce chantier, il est mis à jour en même temps que le reste :
+
+- Copie des quatre nouveaux fichiers Android du réveil, comme pour `RadioAutoPlugin.java`
+- Ajout des deux autorisations, du service et des deux receivers dans le manifest
+- Enregistrement du réveil dans `MainActivity`
+- Règles de protection du code (R8) pour les nouvelles classes
+- Ligne de contrôle en console pour chaque étape (« [OK] Réveil : ... »), pour voir tout de suite si une injection a échoué
+- Rappel de fin de script complété : tests du réveil à faire sur le téléphone
+
+Numéro de version : selon la règle du projet, ces ajouts sont cumulés dans le script de la version en préparation, `radiosphere_v1_5_6.ps1` (1.5.6 / 30), avec ses notes dans `VERSIONS.md`. Je ne change pas le numéro sans ton accord : si la 1.5.6 est déjà partie chez Google, dis-le et je crée `radiosphere_v1_6_0.ps1` (1.6.0 / 31) avec notes de version 17 locales et rappel Play Store (fiches uk/sv/tr/pl, nom « Radio Sphere »).
 
 ## Détails techniques
 

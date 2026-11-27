@@ -1,4 +1,4 @@
-import { Crown, Moon, CheckCircle, Disc, RefreshCw, Loader2 } from "lucide-react";
+import { Crown, Moon, CheckCircle, Disc, RefreshCw, Loader2, AlarmClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -11,6 +11,7 @@ export function PremiumPage() {
   const features = [
     { icon: Moon, title: t("premium.sleepTimer"), desc: t("premium.sleepTimerDesc") },
     { icon: Disc, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
+    { icon: AlarmClock, title: t("premium.alarm"), desc: t("premium.alarmDesc") },
   ];
 
   const handlePurchase = async () => {

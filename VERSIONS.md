@@ -2,7 +2,7 @@
 
 ---
 
-## v1.5.6 — Novembre 2026 — *Identité « Radio Sphere » + détection de langue*
+## v1.5.6 — Novembre 2026 — *Identité « Radio Sphere » + détection de langue + Réveil radio Premium*
 
 **Statut :** En préparation
 **Package :** `com.fhm.radiosphere` — VersionCode **30**
@@ -10,6 +10,8 @@
 
 ### Changements
 
+- ⏰ **Réveil radio Premium** (cumulé dans cette version non publiée) : réveil par la station de son choix même app fermée et écran éteint (`AlarmManager.setAlarmClock` + service natif dédié), montée progressive du volume, répétition par jour, snooze 5/9 min, sonnerie du téléphone en secours si la radio ne répond pas en 20 s, réarmement après redémarrage. Nouvelle carte « Réveil radio » dans les réglages sous la minuterie de sommeil, bandeau de sonnerie dans l'app, annonce dans la fenêtre des nouveautés Premium avec bouton « Régler mon réveil », ajout aux listes d'avantages Premium et au guide, 16 langues. Nouvelles autorisations : `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (pas de déclaration Play Console). 11 tests unitaires sur la règle de calcul.
+- 📝 **Script de build** : copie des 4 fichiers natifs du réveil, injection manifest + `MainActivity`, lignes de contrôle « [OK] Reveil : … » et liste de tests du réveil en fin de script.
 - 🏷️ **Nom de l'application harmonisé en « Radio Sphere »** dans les 17 langues : titre de l'écran d'accueil, nom sous l'icône du téléphone, page Premium, Android Auto, partage, permissions, guide utilisateur, enregistreur, notifications, Chromecast et titre de la page web. `radiosphere.be` ne subsiste que pour le site web et l'adresse `info@radiosphere.be`.
 - 🌐 **Détection de la langue de l'appareil centralisée** (`src/i18n/detectLanguage.ts`) : appliquée dès le premier lancement, gère les variantes régionales (`fr-CA`, `pt-PT`, `zh-HK`…) et retombe sur l'anglais si la langue n'est pas supportée. 7 tests unitaires dédiés.
 - 📝 **Script de build corrigé** : la synchronisation du pied de page `WelcomePage` ciblait encore `RadioSphere.be vX.Y.Z` ; elle reconnaît désormais `Radio Sphere vX.Y.Z`.
@@ -19,6 +21,7 @@
 
 - Fiches store à créer / mettre à jour en **ukrainien, suédois, turc et polonais**.
 - **Nouveau nom « Radio Sphere »** à appliquer sur la fiche Play Store (titre, description courte, description longue) et dans les captures d'écran.
+- **Réveil radio** : à mentionner dans la description Premium de la fiche et dans les notes de version ; tester le réveil sur téléphone (liste affichée en fin de script) avant envoi.
 
 ---
 

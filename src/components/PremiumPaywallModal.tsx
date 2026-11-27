@@ -51,6 +51,7 @@ export function PremiumPaywallModal({ open, onOpenChange }: PremiumPaywallModalP
             t("paywall.benefitCollections"),
             t("paywall.benefitTBM"),
             t("paywall.benefitSleep"),
+            t("premium.alarm"),
           ].map((label) => (
             <div key={label} className="flex items-start gap-2 rounded-lg bg-accent/40 p-2.5">
               <Check className="w-4 h-4 mt-0.5 shrink-0 text-primary" />

@@ -6,7 +6,8 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette, SlidersHorizontal } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette, SlidersHorizontal, AlarmClock } from "lucide-react";
+import { AlarmCard, AlarmBadge } from "@/components/AlarmCard";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
 import { OtherAppsModal } from "@/components/OtherAppsModal";
@@ -55,10 +56,16 @@ import { toast } from "@/hooks/use-toast";
 import { RadioStation } from "@/types/radio";
 
 
-function CollapsibleSection({ icon: Icon, iconSrc, title, badge, children }: { icon: React.ElementType; iconSrc?: string; title: string; badge?: React.ReactNode; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function CollapsibleSection({ icon: Icon, iconSrc, title, badge, children, openSignal }: { icon: React.ElementType; iconSrc?: string; title: string; badge?: React.ReactNode; children: React.ReactNode; /** Increment to open the section and scroll to it */ openSignal?: number }) {
+  const [open, setOpen] = useState(!!openSignal);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!openSignal) return;
+    setOpen(true);
+    rootRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [openSignal]);
   return (
-    <div className="w-full rounded-xl bg-accent p-4 mb-4 text-left transition-all">
+    <div ref={rootRef} className="w-full rounded-xl bg-accent p-4 mb-4 text-left transition-all">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-2"
@@ -112,9 +119,11 @@ function CollapsibleDisclaimer({ icon: Icon, iconSize, title, desc }: { icon: Re
 interface SettingsPageProps {
   onReopenWelcome?: () => void;
   onResetApp?: () => void;
+  /** Increment to open the radio alarm card (from the Premium news window) */
+  alarmFocusSignal?: number;
 }
 
-export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps) {
+export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal }: SettingsPageProps) {
   const { language, setLanguage, t } = useTranslation();
   const { isPremium, lockPremium, restorePurchases, purchasePremium } = usePremium();
   const { premiumTheme, setPremiumTheme } = useTheme();
@@ -160,6 +169,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
     { icon: Rewind, title: t("premium.recorder"), desc: t("premium.recorderDesc") },
     { icon: FolderHeart, title: t("premium.collections"), desc: t("premium.collectionsDesc") },
     { icon: SlidersHorizontal, title: t("premium.equalizer"), desc: t("premium.equalizerDesc") },
+    { icon: AlarmClock, title: t("premium.alarm"), desc: t("premium.alarmDesc") },
   ];
 
   return (
@@ -288,7 +298,12 @@ export function SettingsPage({ onReopenWelcome, onResetApp }: SettingsPageProps)
         </div>
       </CollapsibleSection>
 
-      {/* Favorites management — moved right after sleep timer */}
+      {/* Radio alarm — evening timer and morning alarm sit together */}
+      <CollapsibleSection icon={AlarmClock} title={t("alarm.title")} badge={<AlarmBadge />} openSignal={alarmFocusSignal}>
+        <AlarmCard />
+      </CollapsibleSection>
+
+      {/* Favorites management */}
       <CollapsibleSection icon={Heart} title={t("favorites.manage")}>
         <div className="space-y-2">
           <Button

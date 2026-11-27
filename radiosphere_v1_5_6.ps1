@@ -10,6 +10,16 @@
 #     appliquee des le premier lancement, gere les variantes regionales (fr-CA, pt-PT,
 #     zh-HK...) et retombe sur l'anglais si la langue n'est pas supportee.
 #   - Notes cumulatives v1.5.5 : obscurcissement R8 reellement active + mapping.txt.
+#   - REVEIL RADIO PREMIUM (cumule dans la v1.5.6 non publiee) :
+#       * 4 fichiers natifs copies depuis android-auto/ : AlarmPlugin.java,
+#         AlarmReceiver.java, AlarmService.java, AlarmBootReceiver.java.
+#       * Manifest : permissions SCHEDULE_EXACT_ALARM + RECEIVE_BOOT_COMPLETED,
+#         service AlarmService (foregroundServiceType mediaPlayback), receivers
+#         AlarmReceiver et AlarmBootReceiver.
+#       * MainActivity : registerPlugin(AlarmPlugin.class).
+#       * Volontairement PAS de USE_EXACT_ALARM ni USE_FULL_SCREEN_INTENT (reservees
+#         par Google Play aux apps horloge/appel -> risque de refus).
+#       * Controle en console : lignes "[OK] Reveil : ..." a chaque etape.
 # Notes v1.5.5:
 #   - Correction du patch build.gradle : minifyEnabled / shrinkResources / proguardFiles
 #     sont desormais reellement injectes dans le bloc release existant de Capacitor
@@ -302,7 +312,9 @@ if (Test-Path $ManifestPath) {
         "android.permission.CHANGE_WIFI_MULTICAST_STATE",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "com.android.vending.BILLING"
+        "com.android.vending.BILLING",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
     )
     $PermsToAdd = ""
     foreach ($perm in $PermsList) {
@@ -353,6 +365,18 @@ if (Test-Path $ManifestPath) {
         </intent-filter>
         <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
     </receiver>
+
+    <!-- Reveil radio Premium -->
+    <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+    <receiver android:name=".AlarmReceiver" android:exported="false" />
+    <receiver android:name=".AlarmBootReceiver" android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.BOOT_COMPLETED" />
+            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            <action android:name="android.intent.action.TIME_SET" />
+            <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        </intent-filter>
+    </receiver>
 "@
     $ManifestContent = $ManifestContent -replace '(<application[^>]*>)', "`$1`n$ServiceDecl"
 
@@ -377,6 +401,27 @@ if (Test-Path $ManifestPath) {
     }
 
     [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path $ManifestPath), $ManifestContent, $UTF8NoBOM)
+
+    # --- Controle Reveil radio (manifest) ---
+    $AlarmManifestChecks = [ordered]@{
+        "permission SCHEDULE_EXACT_ALARM"   = 'android\.permission\.SCHEDULE_EXACT_ALARM'
+        "permission RECEIVE_BOOT_COMPLETED" = 'android\.permission\.RECEIVE_BOOT_COMPLETED'
+        "service AlarmService"              = 'android:name="\.AlarmService"'
+        "receiver AlarmReceiver"            = 'android:name="\.AlarmReceiver"'
+        "receiver AlarmBootReceiver"        = 'android:name="\.AlarmBootReceiver"'
+    }
+    foreach ($check in $AlarmManifestChecks.GetEnumerator()) {
+        if ($ManifestContent -match $check.Value) {
+            Write-Host "    [OK] Reveil : $($check.Key) present dans le manifest" -ForegroundColor Green
+        } else {
+            Write-Host "    [ERREUR] Reveil : $($check.Key) ABSENT du manifest" -ForegroundColor Red
+        }
+    }
+    foreach ($forbidden in @('permission\.USE_EXACT_ALARM', 'USE_FULL_SCREEN_INTENT')) {
+        if ($ManifestContent -match $forbidden) {
+            Write-Host "    [ATTENTION] Reveil : $forbidden present dans le manifest (a retirer, risque de refus Google Play)" -ForegroundColor Red
+        }
+    }
 }
 
 # ===================================================================
@@ -703,6 +748,21 @@ $CastPluginJava = [System.IO.File]::ReadAllText((Join-Path (Get-Location).Path $
 $CastPluginJava = $CastPluginJava -replace '^package\s+[\w.]+;', "package $ActualPackage;"
 [System.IO.File]::WriteAllText((Join-Path $PackageDir "CastPlugin.java"), $CastPluginJava, $UTF8NoBOM)
 
+# --- Reveil radio Premium : 4 fichiers natifs (copie depuis android-auto/) ---
+Write-Host ">>> Copie des fichiers du reveil radio depuis android-auto/..." -ForegroundColor Yellow
+foreach ($AlarmFile in @("AlarmPlugin.java", "AlarmReceiver.java", "AlarmService.java", "AlarmBootReceiver.java")) {
+    $AlarmSrc = "android-auto/$AlarmFile"
+    if (!(Test-Path $AlarmSrc)) { Write-Host "    ERREUR: $AlarmSrc introuvable" -ForegroundColor Red; exit 1 }
+    $AlarmJava = [System.IO.File]::ReadAllText((Join-Path (Get-Location).Path $AlarmSrc))
+    $AlarmJava = $AlarmJava -replace '^package\s+[\w.]+;', "package $ActualPackage;"
+    [System.IO.File]::WriteAllText((Join-Path $PackageDir $AlarmFile), $AlarmJava, $UTF8NoBOM)
+    if (Test-Path (Join-Path $PackageDir $AlarmFile)) {
+        Write-Host "    [OK] Reveil : $AlarmFile copie" -ForegroundColor Green
+    } else {
+        Write-Host "    [ERREUR] Reveil : $AlarmFile non copie" -ForegroundColor Red
+    }
+}
+
 # --- CastOptionsProvider.java ---
 $CastOptionsProviderJava = @'
 package __PACKAGE__;
@@ -977,6 +1037,7 @@ if ($MainAct) {
     if ($Java -notmatch 'CastPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.CastPlugin;" }
     if ($Java -notmatch 'BillingPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.BillingPlugin;" }
     if ($Java -notmatch 'InAppReviewPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.InAppReviewPlugin;" }
+    if ($Java -notmatch 'AlarmPlugin') { $Java = $Java -replace '(import .+BridgeActivity;)', "`$1`nimport $ActualPackage.AlarmPlugin;" }
 
     $OnCreatePatch = @"
   @Override
@@ -985,6 +1046,7 @@ if ($MainAct) {
     registerPlugin(CastPlugin.class);
     registerPlugin(BillingPlugin.class);
     registerPlugin(InAppReviewPlugin.class);
+    registerPlugin(AlarmPlugin.class);
     super.onCreate(savedInstanceState);
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
@@ -1011,6 +1073,11 @@ if ($MainAct) {
     $Java = $Java -replace '(?s)\s*@Override\s*public void onResume\(\).*?}\s*}', ''
     $Java = $Java -replace '(public class MainActivity extends BridgeActivity \{)', "`$1`n$OnCreatePatch"
     [System.IO.File]::WriteAllText($MainAct.FullName, $Java, $UTF8NoBOM)
+    if ($Java -match 'registerPlugin\(AlarmPlugin\.class\)') {
+        Write-Host "    [OK] Reveil : AlarmPlugin enregistre dans MainActivity" -ForegroundColor Green
+    } else {
+        Write-Host "    [ERREUR] Reveil : AlarmPlugin NON enregistre dans MainActivity" -ForegroundColor Red
+    }
 } else {
     Write-Host "    ERREUR: MainActivity.java introuvable !" -ForegroundColor Red
 }
@@ -1071,6 +1138,18 @@ Write-Host "     android/app/build/outputs/mapping/release/mapping.txt" -Foregro
 Write-Host "     -> a envoyer dans la Play Console (Qualite > Plantages et ANR > Fichiers de desobscurcissement)."
 Write-Host "  3. TESTER l'AAB/APK release obfusque avant envoi :" -ForegroundColor Yellow
 Write-Host "     lecture audio, Chromecast, Android Auto, achats Premium, egaliseur."
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> REVEIL RADIO PREMIUM - TESTS A FAIRE SUR LE TELEPHONE" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "  1. Reglages > Reveil radio : activer -> Android demande 'Alarmes et rappels'."
+Write-Host "  2. Reveil dans 2 min, app FERMEE et ecran eteint : la radio demarre, le volume monte."
+Write-Host "  3. Notification : boutons Arreter et Repeter (snooze), aussi sur l'ecran verrouille."
+Write-Host "  4. Mode avion + reveil : la sonnerie du telephone prend le relais apres 20 s."
+Write-Host "  5. Redemarrer le telephone avec un reveil actif : il doit sonner quand meme"
+Write-Host "     (Xiaomi/Redmi : autoriser le demarrage automatique de l'app)."
+Write-Host "  6. Reveil repete (ex. lun-ven) : apres la sonnerie, le prochain jour est bien arme."
+Write-Host "  7. App ouverte pendant la sonnerie : bandeau Arreter / Repeter / Continuer l'ecoute."
 Write-Host ""
 $MappingPath = "android/app/build/outputs/mapping/release/mapping.txt"
 if (Test-Path $MappingPath) {

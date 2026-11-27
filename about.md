@@ -341,6 +341,7 @@ TypeScript (registerPlugin)  ←→  Java (@CapacitorPlugin)
 | `RadioAutoPlugin` | `src/plugins/RadioAutoPlugin.ts` | `android-auto/RadioAutoPlugin.java` | Sync favorites/recents to SharedPreferences for Android Auto |
 | `CastPlugin` | `src/hooks/useCast.ts` (inline) | `android-auto/CastPlugin.java` | Chromecast discovery, session management, media loading |
 | `BillingPlugin` | `src/plugins/BillingPlugin.ts` | (separate) | Google Play Billing for premium purchase |
+| `AlarmPlugin` | `src/plugins/AlarmPlugin.ts` | `android-auto/AlarmPlugin.java` (+ `AlarmReceiver`, `AlarmService`, `AlarmBootReceiver`) | Premium radio alarm: exact scheduling and native playback with the app closed |
 
 ### Plugin Registration Pattern
 
@@ -566,10 +567,34 @@ const [isPremium, setIsPremium] = useState(() => {
 On native, the real purchase status is determined by `BillingPlugin.queryPurchases()` on mount. If billing is unavailable (airplane mode, etc.), falls back to localStorage cache.
 
 ### Premium Features
+- **Radio Alarm**: wakes the user with a chosen station, even with the app closed (details below)
 - **Sleep Timer**: Configurable countdown (15/30/45/60/90/120 min), auto-pause
 - **TimeBack Machine**: 5-minute stream buffer + recording (up to 10 min)
 
 ---
+
+
+### Radio Alarm (Premium)
+
+**Files**: `src/lib/alarmSchedule.ts` (pure rule + tests), `src/contexts/AlarmContext.tsx`, `src/components/AlarmCard.tsx`, `src/components/AlarmRingingBanner.tsx`, `src/plugins/AlarmPlugin.ts`, `android-auto/Alarm*.java`.
+
+The web audio engine lives in the WebView, which is suspended when the app is closed, so the alarm is scheduled and played by Android itself:
+
+```text
+AlarmCard -> AlarmContext -> AlarmPlugin.schedule() -> AlarmManager.setAlarmClock()
+   (alarm time) -> AlarmReceiver -> AlarmService (foreground, mediaPlayback)
+        ExoPlayer on the ALARM stream, fade-in from 5 %
+        no sound after 20 s or error -> phone alarm ringtone
+        notification: Stop / Snooze     auto-stop after 60 min
+```
+
+- **One alarm**: time, repeat days (none = one-shot), station, fade-in (off / 1 / 3 min), snooze (5 / 9 min).
+- **Settings and translated notification labels** are written to SharedPreferences `RadioAlarmPrefs` at scheduling time; the receiver re-arms the next occurrence itself. `AlarmBootReceiver` re-arms after reboot, app update, time or time-zone change.
+- **Permissions**: `SCHEDULE_EXACT_ALARM` (user-granted "Alarms & reminders", no Play Console declaration) and `RECEIVE_BOOT_COMPLETED`. `USE_EXACT_ALARM` and `USE_FULL_SCREEN_INTENT` are deliberately not used (reserved by Google Play for clock/calling apps).
+- **Premium guard**: `enable()` refuses without Premium; losing Premium cancels the native alarm.
+- **Content filter**: the chosen station goes through `isStationSafe` before scheduling.
+- **Windows / Linux / web**: no native alarm; a timer in `AlarmContext` rings through the normal player while the app stays open (stated in the card).
+- **Announcement**: `PremiumNewsModal` (storage key `radiosphere_premium_news_v1_6_0_alarm_seen`) shows the alarm first, with a button that opens Settings on the alarm card (`OPEN_ALARM_SETTINGS_EVENT`).
 
 ## 11. TimeBack Machine (Stream Buffer)
 

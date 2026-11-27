@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { Sparkles, Timer, Star, FolderHeart, Palette, SlidersHorizontal } from "lucide-react";
+import { Sparkles, Timer, Star, FolderHeart, Palette, SlidersHorizontal, AlarmClock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
-const STORAGE_KEY = "radiosphere_premium_news_v1_5_3_theme_eq_seen";
-const UPDATE_DATE = "07/08/2026";
+// New key per announced feature so every Premium member sees the window once more.
+const STORAGE_KEY = "radiosphere_premium_news_v1_6_0_alarm_seen";
+const UPDATE_DATE = "27/11/2026";
 export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
+/** Asks Index to show the settings tab with the radio alarm card open */
+export const OPEN_ALARM_SETTINGS_EVENT = "open-alarm-settings";
 
 
 export function PremiumNewsModal() {
@@ -50,6 +53,11 @@ export function PremiumNewsModal() {
     setOpen(false);
   };
 
+  const handleSetAlarm = () => {
+    handleClose();
+    window.dispatchEvent(new Event(OPEN_ALARM_SETTINGS_EVENT));
+  };
+
   const handleRate = async () => {
     // Use Google Play In-App Review (with fallback to Play Store deep link)
     await triggerInAppReview();
@@ -84,6 +92,18 @@ export function PremiumNewsModal() {
 
 
         <div className="space-y-3 py-1">
+          {/* Radio alarm — newest first */}
+          <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 space-y-2">
+            <div className="flex items-start gap-3">
+              <AlarmClock className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+              <p className="text-sm leading-relaxed">{t("premiumNews.alarmMessage")}</p>
+            </div>
+            <Button size="sm" variant="secondary" onClick={handleSetAlarm} className="w-full gap-1.5">
+              <AlarmClock className="w-4 h-4" />
+              {t("premiumNews.alarmButton")}
+            </Button>
+          </div>
+
           {/* Recording message */}
           <div className="flex items-start gap-3 rounded-lg bg-accent/40 p-3">
             <Timer className="w-5 h-5 mt-0.5 shrink-0 text-primary" />

@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
@@ -14,7 +14,9 @@ import { SettingsPage } from "@/pages/SettingsPage";
 import { WelcomePage } from "@/pages/WelcomePage";
 import { ExitConfirmDialog } from "@/components/ExitConfirmDialog";
 import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
-import { PremiumNewsModal } from "@/components/PremiumNewsModal";
+import { PremiumNewsModal, OPEN_ALARM_SETTINGS_EVENT } from "@/components/PremiumNewsModal";
+import { AlarmProvider } from "@/contexts/AlarmContext";
+import { AlarmRingingBanner } from "@/components/AlarmRingingBanner";
 import { PremiumThemeSplash } from "@/components/PremiumThemeSplash";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { EqualizerProvider } from "@/contexts/EqualizerContext";
@@ -40,6 +42,17 @@ const Index = () => {
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();
+
+  const [alarmFocusSignal, setAlarmFocusSignal] = useState(0);
+  useEffect(() => {
+    const handler = () => {
+      setSelectedGenre(undefined);
+      setActiveTab("settings");
+      setAlarmFocusSignal(n => n + 1);
+    };
+    window.addEventListener(OPEN_ALARM_SETTINGS_EVENT, handler);
+    return () => window.removeEventListener(OPEN_ALARM_SETTINGS_EVENT, handler);
+  }, []);
 
   const handleTagClick = useCallback((tag: string) => {
     setSelectedGenre(tag);
@@ -96,13 +109,15 @@ const Index = () => {
       <ThemeProvider>
       <EqualizerProvider>
       <SleepTimerProvider>
+      <AlarmProvider>
         <SleepTimerIndicator />
+        <AlarmRingingBanner />
         <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
           <div className={`flex-1 flex flex-col overflow-hidden ${currentStation ? 'pb-36' : 'pb-16'}`}>
             {activeTab === "home" && <HomePage recent={recent} favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} onGenreClick={handleTagClick} />}
             {activeTab === "search" && <SearchPage isFavorite={isFavorite} onToggleFavorite={toggleFavorite} initialGenre={selectedGenre} />}
             {activeTab === "library" && <LibraryPage favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />}
-            {activeTab === "settings" && <SettingsPage onReopenWelcome={handleReopenWelcome} onResetApp={handleResetApp} />}
+            {activeTab === "settings" && <SettingsPage onReopenWelcome={handleReopenWelcome} onResetApp={handleResetApp} alarmFocusSignal={alarmFocusSignal} />}
           </div>
           <MiniPlayer />
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
@@ -111,6 +126,7 @@ const Index = () => {
           <PremiumNewsModal />
           <PremiumThemeSplash />
         </div>
+      </AlarmProvider>
       </SleepTimerProvider>
       </EqualizerProvider>
       </ThemeProvider>

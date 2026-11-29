@@ -1,0 +1,51 @@
+<en-US>
+New: the song being played now appears under the station name, in the player, the notification and on the lock screen (when the station sends it). Premium: song history — find the songs you heard, copy them or look them up on YouTube and Spotify. Premium: radio alarm — wake up to your favorite station, with gradual volume and a backup ringtone.
+</en-US>
+<en-GB>
+New: the song being played now appears under the station name, in the player, the notification and on the lock screen (when the station sends it). Premium: song history — find the songs you heard, copy them or look them up on YouTube and Spotify. Premium: radio alarm — wake up to your favourite station, with gradual volume and a backup ringtone.
+</en-GB>
+<fr-FR>
+Nouveau : la chanson en cours s'affiche sous le nom de la station, dans le lecteur, la notification et sur l'écran de verrouillage (quand la station la transmet). Premium : historique des chansons — retrouvez les titres entendus, copiez-les ou cherchez-les sur YouTube et Spotify. Premium : réveil radio — réveillez-vous avec votre station préférée, volume progressif et sonnerie de secours.
+</fr-FR>
+<de-DE>
+Neu: Der laufende Song erscheint unter dem Sendernamen – im Player, in der Benachrichtigung und auf dem Sperrbildschirm (wenn der Sender ihn überträgt). Premium: Song-Verlauf – gehörte Titel wiederfinden, kopieren oder auf YouTube und Spotify suchen. Premium: Radiowecker – mit dem Lieblingssender aufwachen, mit ansteigender Lautstärke und Ersatz-Klingelton.
+</de-DE>
+<es-ES>
+Novedad: la canción que suena aparece bajo el nombre de la emisora, en el reproductor, la notificación y la pantalla de bloqueo (cuando la emisora la transmite). Premium: historial de canciones: recupera las canciones escuchadas, cópialas o búscalas en YouTube y Spotify. Premium: despertador de radio: despiértate con tu emisora favorita, con volumen progresivo y tono de respaldo.
+</es-ES>
+<pt-BR>
+Novidade: a música que está tocando aparece abaixo do nome da estação, no player, na notificação e na tela de bloqueio (quando a estação a transmite). Premium: histórico de músicas — reencontre as músicas ouvidas, copie-as ou procure-as no YouTube e no Spotify. Premium: despertador de rádio — acorde com sua estação favorita, com volume progressivo e toque reserva.
+</pt-BR>
+<nl-NL>
+Nieuw: het nummer dat speelt verschijnt onder de zendernaam, in de speler, de melding en op het vergrendelscherm (als de zender het doorstuurt). Premium: songgeschiedenis — vind gehoorde nummers terug, kopieer ze of zoek ze op YouTube en Spotify. Premium: radiowekker — word wakker met je favoriete zender, met oplopend volume en een reservebeltoon.
+</nl-NL>
+<pl-PL>
+Nowość: odtwarzany utwór pojawia się pod nazwą stacji, w odtwarzaczu, powiadomieniu i na ekranie blokady (gdy stacja go przesyła). Premium: historia utworów — odnajdź usłyszane utwory, skopiuj je lub wyszukaj w YouTube i Spotify. Premium: budzik radiowy — budź się przy ulubionej stacji, ze stopniowo rosnącą głośnością i zapasowym dzwonkiem.
+</pl-PL>
+<sv-SE>
+Nyhet: låten som spelas visas under stationens namn, i spelaren, aviseringen och på låsskärmen (när stationen skickar den). Premium: låthistorik — hitta låtarna du hört, kopiera dem eller sök efter dem på YouTube och Spotify. Premium: radioväckarklocka — vakna till din favoritstation, med stigande volym och reservsignal.
+</sv-SE>
+<tr-TR>
+Yeni: çalan şarkı artık istasyon adının altında, oynatıcıda, bildirimde ve kilit ekranında görünür (istasyon gönderdiğinde). Premium: şarkı geçmişi — duyduğunuz şarkıları bulun, kopyalayın veya YouTube ve Spotify'da arayın. Premium: radyo alarmı — kademeli ses ve yedek zil sesiyle en sevdiğiniz istasyonla uyanın.
+</tr-TR>
+<ru-RU>
+Новинка: звучащая песня отображается под названием станции, в плеере, уведомлении и на экране блокировки (если станция её передаёт). Premium: история песен — находите услышанные песни, копируйте их или ищите на YouTube и Spotify. Premium: радиобудильник — просыпайтесь под любимую станцию с плавным нарастанием громкости и резервным сигналом.
+</ru-RU>
+<uk>
+Новинка: пісня, що звучить, відображається під назвою станції, у плеєрі, сповіщенні та на екрані блокування (якщо станція її передає). Premium: історія пісень — знаходьте почуті пісні, копіюйте їх або шукайте на YouTube і Spotify. Premium: радіобудильник — прокидайтеся під улюблену станцію з плавним наростанням гучності та резервним сигналом.
+</uk>
+<ja-JP>
+新機能：再生中の曲名が、局名の下、プレーヤー、通知、ロック画面に表示されます（放送局が送信している場合）。Premium：曲の履歴 — 聴いた曲を確認し、コピーしたり、YouTubeやSpotifyで検索できます。Premium：ラジオアラーム — お気に入りの局で目覚め。音量は徐々に上がり、予備のアラーム音も備えています。
+</ja-JP>
+<zh-CN>
+新功能：当前播放的歌曲会显示在电台名称下方、播放器、通知和锁屏上（电台发送歌曲信息时）。Premium：歌曲历史——找回听过的歌曲，复制或在 YouTube 和 Spotify 上搜索。Premium：电台闹钟——用喜爱的电台唤醒您，音量渐强，并带有备用铃声。
+</zh-CN>
+<zh-TW>
+新功能：目前播放的歌曲會顯示在電台名稱下方、播放器、通知和鎖定畫面上（電台傳送歌曲資訊時）。Premium：歌曲記錄——找回聽過的歌曲，複製或在 YouTube 和 Spotify 上搜尋。Premium：電台鬧鐘——用喜愛的電台喚醒您，音量漸強，並附備用鈴聲。
+</zh-TW>
+<hi-IN>
+नया: चल रहा गाना अब स्टेशन के नाम के नीचे, प्लेयर, नोटिफ़िकेशन और लॉक स्क्रीन पर दिखता है (जब स्टेशन उसे भेजता है)। Premium: गानों का इतिहास — सुने हुए गाने दोबारा पाएँ, उन्हें कॉपी करें या YouTube और Spotify पर खोजें। Premium: रेडियो अलार्म — धीरे-धीरे बढ़ती आवाज़ और बैकअप रिंगटोन के साथ अपने पसंदीदा स्टेशन से जागें।
+</hi-IN>
+<ar>
+جديد: الأغنية التي تُبث تظهر الآن تحت اسم المحطة، في المشغّل والإشعار وشاشة القفل (عندما ترسلها المحطة). Premium: سجل الأغاني — اعثر على الأغاني التي سمعتها، انسخها أو ابحث عنها في YouTube و Spotify. Premium: منبّه الراديو — استيقظ على محطتك المفضلة مع صوت متدرّج ونغمة احتياطية.
+</ar>

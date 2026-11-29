@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.5.6",
-  "releaseNotes": "RadioSphere devient Radio Sphere : nouveau nom dans les 17 langues, même appli. Détection de la langue améliorée au premier lancement (anglais par défaut). Thème Premium Obsidian Aurora, égaliseur 8 bandes, filtrage de contenu amélioré et obscurcissement du code (R8) pour de meilleures performances et une sécurité renforcée.",
+  "latestVersion": "1.6.0",
+  "releaseNotes": "Nouveau : la chanson en cours s'affiche sous le nom de la station, dans le lecteur, la notification et sur l'écran de verrouillage (quand la station la transmet). Premium : historique des chansons, avec recherche sur YouTube et Spotify, et réveil radio.",
   "forceUpdate": false
 }

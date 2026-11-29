@@ -2,18 +2,37 @@
 
 ---
 
-## v1.5.6 — Novembre 2026 — *Identité « Radio Sphere » + détection de langue + Réveil radio Premium*
+## v1.6.0 — Novembre 2026 — *Titre de la chanson en cours + historique des chansons Premium*
 
 **Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **31**
+**Script :** `radiosphere_v1_6_0.ps1`
+
+### Changements
+
+- 🎵 **Titre de la chanson en cours** (gratuit) : affiché sous le nom de la station dans le mini lecteur et le plein écran, et en première ligne de la notification, de l'écran de verrouillage et d'Android Auto (station en deuxième ligne). Lecture native du titre envoyé par la station (`IcyMetadataReader.java`), règle de nettoyage testée (`src/lib/songTitle.ts` ↔ `SongTitleCleaner.java`). Interrupteur « Afficher le titre en cours » dans les réglages. Masqué en différé (TimeBack Machine).
+- 🕘 **Historique des chansons Premium** : 200 derniers titres entendus, avec Copier / YouTube / Spotify / Relancer la station ; bouton dans le plein écran et entrée dans les réglages ; annoncé dans la fenêtre « Nouveauté pour vous ! », la page Premium et le guide.
+- 📝 **Script de build** : copie de `IcyMetadataReader.java` et `SongTitleCleaner.java`, lignes « [OK] Titre : … » et liste de tests du titre en fin de script.
+- Notes cumulatives de la v1.5.6 (réveil radio Premium, nom « Radio Sphere », détection de langue).
+
+### ⚠️ Rappel Play Store avant publication
+
+- **Titre en cours + historique des chansons** : à mentionner dans la description de la fiche (titre gratuit, historique Premium) et dans les notes de version ; tester sur téléphone (liste en fin de script).
+- Notes de version prêtes pour les 17 locales : `.lovable/release-notes-v1.6.0-playstore.txt`.
+- Fiches store à créer / mettre à jour en **ukrainien, suédois, turc et polonais** si ce n'est pas encore fait.
+- Récupérer `mapping.txt` après le build release.
+
+---
+
+## v1.5.6 — Novembre 2026 — *Identité « Radio Sphere » + détection de langue + Réveil radio Premium*
+
+**Statut :** Envoyée sur Google Play
 **Package :** `com.fhm.radiosphere` — VersionCode **30**
 **Script :** `radiosphere_v1_5_6.ps1`
 
 ### Changements
 
-- 🎵 **Titre de la chanson en cours** (gratuit, cumulé dans cette version non publiée) : affiché sous le nom de la station dans le mini lecteur et le plein écran, et en première ligne de la notification, de l'écran de verrouillage et d'Android Auto (station en deuxième ligne). Lecture native du titre envoyé par la station (`IcyMetadataReader.java`), règle de nettoyage testée (`src/lib/songTitle.ts` ↔ `SongTitleCleaner.java`). Interrupteur « Afficher le titre en cours » dans les réglages. Masqué en différé (TimeBack Machine).
-- 🕘 **Historique des chansons Premium** : 200 derniers titres entendus, avec Copier / YouTube / Spotify / Relancer la station ; bouton dans le plein écran et entrée dans les réglages ; annoncé dans la fenêtre « Nouveauté pour vous ! », la page Premium et le guide.
-- 📝 **Script de build** : copie de `IcyMetadataReader.java` et `SongTitleCleaner.java`, lignes « [OK] Titre : … » et liste de tests du titre en fin de script.
-- ⏰ **Réveil radio Premium** (cumulé dans cette version non publiée) : réveil par la station de son choix même app fermée et écran éteint (`AlarmManager.setAlarmClock` + service natif dédié), montée progressive du volume, répétition par jour, snooze 5/9 min, sonnerie du téléphone en secours si la radio ne répond pas en 20 s, réarmement après redémarrage. Nouvelle carte « Réveil radio » dans les réglages sous la minuterie de sommeil, bandeau de sonnerie dans l'app, annonce dans la fenêtre des nouveautés Premium avec bouton « Régler mon réveil », ajout aux listes d'avantages Premium et au guide, 16 langues. Nouvelles autorisations : `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (pas de déclaration Play Console). 11 tests unitaires sur la règle de calcul.
+- ⏰ **Réveil radio Premium** : réveil par la station de son choix même app fermée et écran éteint (`AlarmManager.setAlarmClock` + service natif dédié), montée progressive du volume, répétition par jour, snooze 5/9 min, sonnerie du téléphone en secours si la radio ne répond pas en 20 s, réarmement après redémarrage. Nouvelle carte « Réveil radio » dans les réglages sous la minuterie de sommeil, bandeau de sonnerie dans l'app, annonce dans la fenêtre des nouveautés Premium avec bouton « Régler mon réveil », ajout aux listes d'avantages Premium et au guide, 16 langues. Nouvelles autorisations : `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (pas de déclaration Play Console). 11 tests unitaires sur la règle de calcul.
 - 📝 **Script de build** : copie des 4 fichiers natifs du réveil, injection manifest + `MainActivity`, lignes de contrôle « [OK] Reveil : … » et liste de tests du réveil en fin de script.
 - 🏷️ **Nom de l'application harmonisé en « Radio Sphere »** dans les 17 langues : titre de l'écran d'accueil, nom sous l'icône du téléphone, page Premium, Android Auto, partage, permissions, guide utilisateur, enregistreur, notifications, Chromecast et titre de la page web. `radiosphere.be` ne subsiste que pour le site web et l'adresse `info@radiosphere.be`.
 - 🌐 **Détection de la langue de l'appareil centralisée** (`src/i18n/detectLanguage.ts`) : appliquée dès le premier lancement, gère les variantes régionales (`fr-CA`, `pt-PT`, `zh-HK`…) et retombe sur l'anglais si la langue n'est pas supportée. 7 tests unitaires dédiés.
@@ -24,7 +43,6 @@
 
 - Fiches store à créer / mettre à jour en **ukrainien, suédois, turc et polonais**.
 - **Nouveau nom « Radio Sphere »** à appliquer sur la fiche Play Store (titre, description courte, description longue) et dans les captures d'écran.
-- **Titre en cours + historique des chansons** : à mentionner dans la description de la fiche (titre gratuit, historique Premium) et dans les notes de version ; tester sur téléphone (liste en fin de script).
 - **Réveil radio** : à mentionner dans la description Premium de la fiche et dans les notes de version ; tester le réveil sur téléphone (liste affichée en fin de script) avant envoi.
 
 ---

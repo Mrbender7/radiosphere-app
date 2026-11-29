@@ -17,6 +17,8 @@ import { SleepTimerIndicator } from "@/components/SleepTimerIndicator";
 import { PremiumNewsModal, OPEN_ALARM_SETTINGS_EVENT } from "@/components/PremiumNewsModal";
 import { AlarmProvider } from "@/contexts/AlarmContext";
 import { AlarmRingingBanner } from "@/components/AlarmRingingBanner";
+import { NowPlayingProvider } from "@/contexts/NowPlayingContext";
+import { SongHistorySheet } from "@/components/SongHistorySheet";
 import { PremiumThemeSplash } from "@/components/PremiumThemeSplash";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { EqualizerProvider } from "@/contexts/EqualizerContext";
@@ -43,6 +45,8 @@ const Index = () => {
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();
 
+  const [showSongHistory, setShowSongHistory] = useState(false);
+  const openSongHistory = useCallback(() => setShowSongHistory(true), []);
   const [alarmFocusSignal, setAlarmFocusSignal] = useState(0);
   useEffect(() => {
     const handler = () => {
@@ -89,6 +93,10 @@ const Index = () => {
   useBackButton({
     onBack: () => {
       if (showWelcome) return;
+      if (showSongHistory) {
+        setShowSongHistory(false);
+        return;
+      }
       if (isFullScreen) {
         closeFullScreen();
       } else {
@@ -110,6 +118,7 @@ const Index = () => {
       <EqualizerProvider>
       <SleepTimerProvider>
       <AlarmProvider>
+      <NowPlayingProvider>
         <SleepTimerIndicator />
         <AlarmRingingBanner />
         <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
@@ -117,15 +126,17 @@ const Index = () => {
             {activeTab === "home" && <HomePage recent={recent} favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} onGenreClick={handleTagClick} />}
             {activeTab === "search" && <SearchPage isFavorite={isFavorite} onToggleFavorite={toggleFavorite} initialGenre={selectedGenre} />}
             {activeTab === "library" && <LibraryPage favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />}
-            {activeTab === "settings" && <SettingsPage onReopenWelcome={handleReopenWelcome} onResetApp={handleResetApp} alarmFocusSignal={alarmFocusSignal} />}
+            {activeTab === "settings" && <SettingsPage onReopenWelcome={handleReopenWelcome} onResetApp={handleResetApp} alarmFocusSignal={alarmFocusSignal} onOpenSongHistory={openSongHistory} />}
           </div>
           <MiniPlayer />
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
-          <FullScreenPlayer onTagClick={handleTagClick} />
+          <FullScreenPlayer onTagClick={handleTagClick} onOpenHistory={openSongHistory} />
+          <SongHistorySheet open={showSongHistory} onClose={() => setShowSongHistory(false)} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
           <PremiumNewsModal />
           <PremiumThemeSplash />
         </div>
+      </NowPlayingProvider>
       </AlarmProvider>
       </SleepTimerProvider>
       </EqualizerProvider>

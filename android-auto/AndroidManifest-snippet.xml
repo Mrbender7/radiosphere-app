@@ -89,6 +89,9 @@
     registerPlugin(CastPlugin.class);
     registerPlugin(AlarmPlugin.class);
 
+    Song title (no manifest entry, no plugin): IcyMetadataReader.java and SongTitleCleaner.java
+    are plain classes used by RadioBrowserService; they only need to be copied next to it.
+
   RADIO ALARM (Premium) — injected by the build script:
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

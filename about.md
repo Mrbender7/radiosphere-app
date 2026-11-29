@@ -338,7 +338,7 @@ TypeScript (registerPlugin)  ←→  Java (@CapacitorPlugin)
 
 | Plugin | File (TS) | File (Java) | Purpose |
 |---|---|---|---|
-| `RadioAutoPlugin` | `src/plugins/RadioAutoPlugin.ts` | `android-auto/RadioAutoPlugin.java` | Sync favorites/recents to SharedPreferences for Android Auto |
+| `RadioAutoPlugin` | `src/plugins/RadioAutoPlugin.ts` | `android-auto/RadioAutoPlugin.java` | Sync favorites/recents to SharedPreferences for Android Auto; `nowPlaying` event and `setNowPlayingEnabled` for the song title |
 | `CastPlugin` | `src/hooks/useCast.ts` (inline) | `android-auto/CastPlugin.java` | Chromecast discovery, session management, media loading |
 | `BillingPlugin` | `src/plugins/BillingPlugin.ts` | (separate) | Google Play Billing for premium purchase |
 | `AlarmPlugin` | `src/plugins/AlarmPlugin.ts` | `android-auto/AlarmPlugin.java` (+ `AlarmReceiver`, `AlarmService`, `AlarmBootReceiver`) | Premium radio alarm: exact scheduling and native playback with the app closed |
@@ -568,6 +568,7 @@ On native, the real purchase status is determined by `BillingPlugin.queryPurchas
 
 ### Premium Features
 - **Radio Alarm**: wakes the user with a chosen station, even with the app closed (details below)
+- **Song history**: the last 200 songs heard, with copy / YouTube / Spotify / play the station (the live song title itself is free; details below)
 - **Sleep Timer**: Configurable countdown (15/30/45/60/90/120 min), auto-pause
 - **TimeBack Machine**: 5-minute stream buffer + recording (up to 10 min)
 
@@ -594,7 +595,33 @@ AlarmCard -> AlarmContext -> AlarmPlugin.schedule() -> AlarmManager.setAlarmCloc
 - **Premium guard**: `enable()` refuses without Premium; losing Premium cancels the native alarm.
 - **Content filter**: the chosen station goes through `isStationSafe` before scheduling.
 - **Windows / Linux / web**: no native alarm; a timer in `AlarmContext` rings through the normal player while the app stays open (stated in the card).
-- **Announcement**: `PremiumNewsModal` (storage key `radiosphere_premium_news_v1_6_0_alarm_seen`) shows the alarm first, with a button that opens Settings on the alarm card (`OPEN_ALARM_SETTINGS_EVENT`).
+- **Announcement**: `PremiumNewsModal` (storage key `radiosphere_premium_news_song_history_seen`) shows the alarm first, with a button that opens Settings on the alarm card (`OPEN_ALARM_SETTINGS_EVENT`).
+
+### Song Title & Song History
+
+**Free**: the song being played, shown under the station name. **Premium**: the history of songs heard.
+
+**Files**: `src/lib/songTitle.ts` (cleaning rule + tests), `src/lib/songHistory.ts` (history rule + tests), `src/contexts/NowPlayingContext.tsx`, `src/components/SongHistorySheet.tsx`, `android-auto/IcyMetadataReader.java`, `android-auto/SongTitleCleaner.java`, plus additions in `RadioBrowserService.java` / `RadioAutoPlugin.java`.
+
+The WebView `<audio>` element cannot see the titles a station sends (ICY metadata) and `fetch` is blocked by CORS, so the title is read natively:
+
+```text
+WebView plays (mirror mode):
+  RadioBrowserService -> IcyMetadataReader: short side connection with "Icy-MetaData: 1",
+  reads the first metadata block, closes, retries every ~20 s while playing
+Android Auto (ExoPlayer plays): Player.Listener.onMediaMetadataChanged, no extra connection
+
+raw title -> SongTitleCleaner (Java) -> MediaSession title = song, artist = station -> notification / lock screen / Auto
+          -> "nowPlaying" event -> NowPlayingContext -> cleanSongTitle (TS) -> MiniPlayer, FullScreenPlayer, history
+```
+
+- **Cleaning rule**: drops empty text, the station name repeated, jingles / ads, web addresses; splits "Artist - Title". `SongTitleCleaner.java` mirrors `src/lib/songTitle.ts`; change both together.
+- **Display**: the station name stays the large line; the song takes the small line (replaces the genres in the mini player, one extra line in the full-screen player). No title known = unchanged screens.
+- **Hidden** while paused for more than 30 s, while listening in the past (TimeBack Machine) and when the user switches off "Show the current song" (`radiosphere_show_song_title`); the app tells the service through `setNowPlayingEnabled`.
+- **Stops by itself** for stations without `icy-metaint`, HLS streams and playlists, and after 3 failed reads. Old Shoutcast servers answering `ICY 200 OK` are read over a plain socket.
+- **History**: `localStorage` key `radiosphere_song_history`, newest first, 200 entries, same song in a row on the same station stored once. Recorded for everyone, viewable with Premium (history button in the full-screen player, entry in Settings).
+- **Not covered**: Chromecast receiver screen, Windows / Linux (no native reader), album artwork.
+- **Preview only**: `window.dispatchEvent(new CustomEvent("radiosphere:debug-now-playing", { detail: { raw: "Artist - Title" } }))` simulates a title in development builds.
 
 ## 11. TimeBack Machine (Stream Buffer)
 

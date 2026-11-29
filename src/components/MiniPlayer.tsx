@@ -3,7 +3,8 @@ import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
-import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal } from "lucide-react";
+import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal, Music2 } from "lucide-react";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import stationPlaceholder from "@/assets/station-placeholder.png";
@@ -15,6 +16,7 @@ export function MiniPlayer() {
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { isPremium } = usePremium();
   const { t } = useTranslation();
+  const { song } = useNowPlaying();
   const [showEqualizer, setShowEqualizer] = useState(false);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -85,7 +87,14 @@ export function MiniPlayer() {
               <span>•</span>
             </>
           )}
-          {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''}
+          {song ? (
+            <span key={song.display} data-testid="mini-player-song" className="flex items-center gap-1 min-w-0 text-foreground/80 animate-in fade-in duration-500">
+              <Music2 className="w-3 h-3 shrink-0 text-primary" />
+              <span className="truncate">{song.display}</span>
+            </span>
+          ) : (
+            currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''
+          )}
         </p>
       </div>
       <button

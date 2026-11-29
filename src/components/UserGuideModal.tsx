@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Rewind, Wifi, Database, Globe, ExternalLink, FolderHeart, AlarmClock } from "lucide-react";
+import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Rewind, Wifi, Database, Globe, ExternalLink, FolderHeart, AlarmClock, Music2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestAllPermissions } from "@/utils/permissions";
 import shibaRoyal from "@/assets/shiba-royal.png";
@@ -14,6 +14,7 @@ const SECTIONS = [
   { id: "permissions", icon: ShieldAlert, titleKey: "guide.permissions", contentKey: "guide.permissionsContent" },
   { id: "sleepTimer", icon: Moon, titleKey: "guide.sleepTimer", contentKey: "guide.sleepTimerContent", premium: true },
   { id: "alarm", icon: AlarmClock, titleKey: "alarm.title", contentKey: "guide.alarmContent", premium: true },
+  { id: "songs", icon: Music2, titleKey: "songs.section", contentKey: "guide.songsContent" },
   { id: "recorder", icon: Rewind, titleKey: "guide.recorder", contentKey: "guide.recorderContent", premium: true },
   { id: "collections", icon: FolderHeart, titleKey: "guide.collections", contentKey: "guide.collectionsContent", premium: true },
   { id: "androidAuto", icon: Car, titleKey: "guide.androidAuto", contentKey: "guide.androidAutoContent" },

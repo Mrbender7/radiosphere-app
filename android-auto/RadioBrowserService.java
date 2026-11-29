@@ -125,6 +125,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // Static instance for live favorites updates from Capacitor plugin
     private static RadioBrowserService activeInstance;
 
+    // --- Song title sent by the station (shown in the notification, lock screen, Android Auto) ---
+    // Cleaned "Artist - Title" of the station being played, or "" when unknown.
+    private volatile String currentSongDisplay = "";
+    // Off when the user switched the title off, or while listening in the past (TimeBack Machine).
+    private static volatile boolean nowPlayingEnabled = true;
+    // Reads the title on a short side connection while the WebView plays the audio (mirror mode).
+    private IcyMetadataReader icyReader;
+    private boolean lastMirrorPlaying = false;
+
     private static final String[] API_MIRRORS = {
         "https://de1.api.radio-browser.info",
         "https://fr1.api.radio-browser.info",
@@ -184,6 +193,17 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
      * Called by RadioAutoPlugin.syncFavorites() to notify the running service
      * that favorites have been updated. Triggers a browse tree refresh.
      */
+    /**
+     * Called by RadioAutoPlugin.setNowPlayingEnabled(): the app switches the reading of
+     * song titles on or off.
+     */
+    public static void setNowPlayingEnabled(boolean enabled) {
+        nowPlayingEnabled = enabled;
+        final RadioBrowserService service = activeInstance;
+        if (service == null) return;
+        service.handler.post(() -> service.onNowPlayingEnabledChanged());
+    }
+
     public static void updateFavorites(String json) {
         Log.d(TAG, "updateFavorites called, instance=" + (activeInstance != null));
         if (activeInstance != null) {
@@ -347,8 +367,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         String toggleLabel = isPlaying ? "Pause" : "Play";
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, AUTO_CHANNEL_ID)
-            .setContentTitle(stationName != null ? stationName : "Radio Sphere")
-            .setContentText("Radio Sphere")
+            .setContentTitle(sessionTitle(stationName))
+            .setContentText(sessionArtist(stationName))
             .setSubText("Live")
             .setSmallIcon(getApplicationInfo().icon)
             .setContentIntent(contentIntent)
@@ -407,6 +427,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .setHandleAudioBecomingNoisy(true)             // pause on BT/headset/vehicle disconnect
             .build();
         player.addListener(playerListener);
+        icyReader = new IcyMetadataReader((streamUrl, rawTitle) -> onRawSongTitle(streamUrl, rawTitle));
 
         mediaSession = new MediaSessionCompat(this, "RadioSphereSession");
         mediaSession.setFlags(
@@ -550,6 +571,20 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             if (country == null) country = "";
             if (tags == null) tags = "";
 
+            // Song title: it belongs to one station and to the moment it was read.
+            String previousStream = currentStation != null ? currentStation.streamUrl : "";
+            if (!isPlaying || !streamUrl.equals(previousStream)) {
+                currentSongDisplay = "";
+            }
+            lastMirrorPlaying = isPlaying;
+            if (icyReader != null) {
+                if (isPlaying && nowPlayingEnabled && !streamUrl.isEmpty()) {
+                    icyReader.start(streamUrl);
+                } else {
+                    icyReader.stop();
+                }
+            }
+
             // v1.3.4: Build a lightweight currentStation from the mirror payload so that
             // seedPlaybackQueueFromFavorites() can match against the saved Favorites list.
             if (!stationId.isEmpty()) {
@@ -581,10 +616,85 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         return START_NOT_STICKY;
     }
 
+    // --- Song title helpers ---
+
+    /** First line of the notification / lock screen: the song when known, else the station. */
+    private String sessionTitle(String stationName) {
+        String song = currentSongDisplay;
+        if (song != null && !song.isEmpty()) return song;
+        return stationName != null ? stationName : "Radio Sphere";
+    }
+
+    /** Second line: the station when a song is shown, else the app name (as before). */
+    private String sessionArtist(String stationName) {
+        String song = currentSongDisplay;
+        if (song != null && !song.isEmpty() && stationName != null) return stationName;
+        return "Radio Sphere";
+    }
+
+    /** A raw title arrived (side connection in mirror mode, ExoPlayer in native mode). */
+    private void onRawSongTitle(final String streamUrl, final String rawTitle) {
+        handler.post(() -> {
+            if (!nowPlayingEnabled || currentStation == null) return;
+            if (streamUrl == null || !streamUrl.equals(currentStation.streamUrl)) return;
+            notifyJsNowPlaying(rawTitle != null ? rawTitle : "");
+            String display = SongTitleCleaner.clean(rawTitle, currentStation.name);
+            if (!display.equals(currentSongDisplay)) {
+                currentSongDisplay = display;
+                refreshSongOnSession();
+            }
+        });
+    }
+
+    /** Re-publishes the metadata and the notification with the current song (or without it). */
+    private void refreshSongOnSession() {
+        if (currentStation == null || mediaSession == null) return;
+        try {
+            if (mirrorMode) {
+                updateMirrorSessionAndNotification(currentStation.name, lastMirrorPlaying, cachedMirrorArtwork);
+                return;
+            }
+            MediaMetadataCompat current = mediaSession.getController().getMetadata();
+            MediaMetadataCompat.Builder builder = current != null
+                ? new MediaMetadataCompat.Builder(current)
+                : new MediaMetadataCompat.Builder();
+            builder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, sessionTitle(currentStation.name));
+            builder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, sessionArtist(currentStation.name));
+            mediaSession.setMetadata(builder.build());
+            if (foregroundStarted) {
+                startAsForeground(currentStation.name, player != null && player.isPlaying());
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "refreshSongOnSession failed", e);
+        }
+    }
+
+    private void onNowPlayingEnabledChanged() {
+        if (!nowPlayingEnabled) {
+            if (icyReader != null) icyReader.stop();
+            if (currentSongDisplay != null && !currentSongDisplay.isEmpty()) {
+                currentSongDisplay = "";
+                refreshSongOnSession();
+            }
+        } else if (mirrorMode && lastMirrorPlaying && currentStation != null && icyReader != null) {
+            icyReader.start(currentStation.streamUrl);
+        }
+    }
+
+    private void notifyJsNowPlaying(String rawTitle) {
+        RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
+        if (plugin == null || currentStation == null) return;
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("raw", rawTitle);
+        data.put("stationId", currentStation.id != null ? currentStation.id : "");
+        data.put("streamUrl", currentStation.streamUrl != null ? currentStation.streamUrl : "");
+        plugin.notifyListenersExternal("nowPlaying", data);
+    }
+
     private void updateMirrorSessionAndNotification(String name, boolean isPlaying, Bitmap artwork) {
         MediaMetadataCompat.Builder metaBuilder = new MediaMetadataCompat.Builder()
-            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, name)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Radio Sphere")
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, sessionTitle(name))
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, sessionArtist(name))
             .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Live")
             .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1);
         if (artwork != null) {
@@ -804,6 +914,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             noisyReceiverRegistered = false;
         }
         cancelBufferingTimeout();
+        if (icyReader != null) icyReader.stop();
         playbackRequestSeq.incrementAndGet();
         streamResolverExecutor.shutdownNow();
         handler.removeCallbacksAndMessages(null);
@@ -1177,6 +1288,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         }
 
         @Override
+        public void onMediaMetadataChanged(com.google.android.exoplayer2.MediaMetadata mediaMetadata) {
+            // Native playback (Android Auto): the title comes with the stream ExoPlayer is reading.
+            if (mirrorMode || currentStation == null) return;
+            CharSequence title = mediaMetadata != null ? mediaMetadata.title : null;
+            onRawSongTitle(currentStation.streamUrl, title != null ? title.toString() : "");
+        }
+
+        @Override
         public void onIsPlayingChanged(boolean isPlaying) {
             updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
             if (currentStation != null) {
@@ -1522,6 +1641,9 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     private void playStation(StationData station) {
         Log.d(TAG, "playStation: " + station.name + " | URL: " + station.streamUrl);
+        // Native playback: ExoPlayer delivers the titles itself, no side connection needed.
+        currentSongDisplay = "";
+        if (icyReader != null) icyReader.stop();
         currentStation = station;
         saveLastStation(station);
         updatePlaybackQueueFor(station);

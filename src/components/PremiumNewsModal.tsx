@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, Timer, Star, FolderHeart, Palette, SlidersHorizontal, AlarmClock } from "lucide-react";
+import { Sparkles, Timer, Star, FolderHeart, Palette, SlidersHorizontal, AlarmClock, History } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -7,8 +7,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
 // New key per announced feature so every Premium member sees the window once more.
-const STORAGE_KEY = "radiosphere_premium_news_v1_6_0_alarm_seen";
-const UPDATE_DATE = "27/11/2026";
+const STORAGE_KEY = "radiosphere_premium_news_song_history_seen";
+const UPDATE_DATE = "29/11/2026";
 export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
 /** Asks Index to show the settings tab with the radio alarm card open */
 export const OPEN_ALARM_SETTINGS_EVENT = "open-alarm-settings";
@@ -102,6 +102,12 @@ export function PremiumNewsModal() {
               <AlarmClock className="w-4 h-4" />
               {t("premiumNews.alarmButton")}
             </Button>
+          </div>
+
+          {/* Song history */}
+          <div className="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/10 p-3">
+            <History className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+            <p className="text-sm leading-relaxed">{t("premiumNews.historyMessage")}</p>
           </div>
 
           {/* Recording message */}

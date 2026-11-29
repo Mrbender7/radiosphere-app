@@ -43,6 +43,9 @@ export interface RadioAutoPluginInterface {
     tags: string;
     country: string;
   }): Promise<void>;
+  /** Switches the reading of the song title sent by the station on or off */
+  setNowPlayingEnabled(options: { enabled: boolean }): Promise<void>;
+  addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
@@ -219,5 +222,18 @@ export async function playStationNative(station: RadioStation): Promise<void> {
     });
   } catch (e) {
     console.log('[RadioAuto] playStationNative not available', e);
+  }
+}
+
+/**
+ * Tell the native playback service whether it may read the song title of the station
+ * (off when the user disabled it, or while listening in the past with the TimeBack Machine).
+ */
+export async function setNativeNowPlayingEnabled(enabled: boolean): Promise<void> {
+  if (!isCapacitorAndroid()) return;
+  try {
+    await RadioAutoPlugin.setNowPlayingEnabled({ enabled });
+  } catch (e) {
+    console.log('[RadioAuto] setNowPlayingEnabled not available', e);
   }
 }

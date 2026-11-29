@@ -20,6 +20,15 @@
 #       * Volontairement PAS de USE_EXACT_ALARM ni USE_FULL_SCREEN_INTENT (reservees
 #         par Google Play aux apps horloge/appel -> risque de refus).
 #       * Controle en console : lignes "[OK] Reveil : ..." a chaque etape.
+#   - TITRE EN COURS + HISTORIQUE DES CHANSONS (cumule dans la v1.5.6 non publiee) :
+#       * 2 fichiers natifs copies depuis android-auto/ : IcyMetadataReader.java
+#         (lecture du titre envoye par la station) et SongTitleCleaner.java
+#         (regle de nettoyage, miroir de src/lib/songTitle.ts).
+#       * RadioBrowserService.java / RadioAutoPlugin.java mis a jour (deja copies) :
+#         titre de la chanson dans la notification, l'ecran de verrouillage et
+#         Android Auto ; evenement "nowPlaying" vers l'app.
+#       * Aucune permission, aucun service ni plugin supplementaire.
+#       * Controle en console : lignes "[OK] Titre : ..." .
 # Notes v1.5.5:
 #   - Correction du patch build.gradle : minifyEnabled / shrinkResources / proguardFiles
 #     sont desormais reellement injectes dans le bloc release existant de Capacitor
@@ -763,6 +772,21 @@ foreach ($AlarmFile in @("AlarmPlugin.java", "AlarmReceiver.java", "AlarmService
     }
 }
 
+# --- Titre en cours : 2 fichiers natifs (copie depuis android-auto/) ---
+Write-Host ">>> Copie des fichiers du titre en cours depuis android-auto/..." -ForegroundColor Yellow
+foreach ($SongFile in @("IcyMetadataReader.java", "SongTitleCleaner.java")) {
+    $SongSrc = "android-auto/$SongFile"
+    if (!(Test-Path $SongSrc)) { Write-Host "    ERREUR: $SongSrc introuvable" -ForegroundColor Red; exit 1 }
+    $SongJava = [System.IO.File]::ReadAllText((Join-Path (Get-Location).Path $SongSrc))
+    $SongJava = $SongJava -replace '^package\s+[\w.]+;', "package $ActualPackage;"
+    [System.IO.File]::WriteAllText((Join-Path $PackageDir $SongFile), $SongJava, $UTF8NoBOM)
+    if (Test-Path (Join-Path $PackageDir $SongFile)) {
+        Write-Host "    [OK] Titre : $SongFile copie" -ForegroundColor Green
+    } else {
+        Write-Host "    [ERREUR] Titre : $SongFile non copie" -ForegroundColor Red
+    }
+}
+
 # --- CastOptionsProvider.java ---
 $CastOptionsProviderJava = @'
 package __PACKAGE__;
@@ -1150,6 +1174,22 @@ Write-Host "  5. Redemarrer le telephone avec un reveil actif : il doit sonner q
 Write-Host "     (Xiaomi/Redmi : autoriser le demarrage automatique de l'app)."
 Write-Host "  6. Reveil repete (ex. lun-ven) : apres la sonnerie, le prochain jour est bien arme."
 Write-Host "  7. App ouverte pendant la sonnerie : bandeau Arreter / Repeter / Continuer l'ecoute."
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> TITRE EN COURS + HISTORIQUE - TESTS A FAIRE SUR LE TELEPHONE" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "  1. Lancer une radio musicale : la chanson apparait sous le nom de la station"
+Write-Host "     (mini lecteur + plein ecran) en moins de 30 s."
+Write-Host "  2. Notification et ecran verrouille : chanson en ligne 1, station en ligne 2."
+Write-Host "  3. App en arriere-plan, ecran eteint, attendre un changement de chanson :"
+Write-Host "     la notification suit."
+Write-Host "  4. Radio parlee / sans titre : affichage identique a avant (genres, nom de la station)."
+Write-Host "  5. Pause puis lecture, changement de station : pas d'ancien titre qui reste affiche."
+Write-Host "  6. TimeBack Machine en differe : le titre disparait ; retour au direct : il revient."
+Write-Host "  7. Reglages > Titre des chansons : couper l'interrupteur -> plus de titre nulle part."
+Write-Host "  8. Premium : bouton historique du plein ecran -> liste, Copier / YouTube / Spotify /"
+Write-Host "     Relancer la station. Non-Premium : cadenas -> fenetre Premium."
+Write-Host "  9. Android Auto : la chanson s'affiche sur l'ecran de la voiture."
 Write-Host ""
 $MappingPath = "android/app/build/outputs/mapping/release/mapping.txt"
 if (Test-Path $MappingPath) {

@@ -202,6 +202,17 @@ public class RadioAutoPlugin extends Plugin {
     }
 
     /**
+     * Switches the reading of the song title sent by the station on or off
+     * (user setting, or TimeBack Machine listening in the past).
+     */
+    @PluginMethod
+    public void setNowPlayingEnabled(PluginCall call) {
+        Boolean enabled = call.getBoolean("enabled", true);
+        RadioBrowserService.setNowPlayingEnabled(enabled == null || enabled);
+        call.resolve();
+    }
+
+    /**
      * v1.1.3: Stop the RadioBrowserService cleanly from JS
      */
     @PluginMethod

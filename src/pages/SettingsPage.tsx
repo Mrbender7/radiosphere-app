@@ -6,7 +6,9 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
-import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette, SlidersHorizontal, AlarmClock } from "lucide-react";
+import { Wifi, Crown, Moon, CheckCircle, ChevronDown, TimerOff, Lock, Unlock, Heart, Download, Upload, ExternalLink, ShieldCheck, Sparkles, Trash2, RefreshCw, Rewind, FolderHeart, Car, LayoutGrid, Palette, SlidersHorizontal, AlarmClock, Music2, History } from "lucide-react";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import { AlarmCard, AlarmBadge } from "@/components/AlarmCard";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
@@ -121,12 +123,16 @@ interface SettingsPageProps {
   onResetApp?: () => void;
   /** Increment to open the radio alarm card (from the Premium news window) */
   alarmFocusSignal?: number;
+  /** Opens the song history window (Premium) */
+  onOpenSongHistory?: () => void;
 }
 
-export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal }: SettingsPageProps) {
+export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, onOpenSongHistory }: SettingsPageProps) {
   const { language, setLanguage, t } = useTranslation();
   const { isPremium, lockPremium, restorePurchases, purchasePremium } = usePremium();
   const { premiumTheme, setPremiumTheme } = useTheme();
+  const { enabled: songTitleEnabled, setEnabled: setSongTitleEnabled } = useNowPlaying();
+  const [showHistoryPaywall, setShowHistoryPaywall] = useState(false);
   const { isActive, formattedTime, startTimer, cancelTimer } = useSleepTimer();
   const { favorites, importFavorites } = useFavoritesContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -170,6 +176,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal }: 
     { icon: FolderHeart, title: t("premium.collections"), desc: t("premium.collectionsDesc") },
     { icon: SlidersHorizontal, title: t("premium.equalizer"), desc: t("premium.equalizerDesc") },
     { icon: AlarmClock, title: t("premium.alarm"), desc: t("premium.alarmDesc") },
+    { icon: History, title: t("premium.songHistory"), desc: t("premium.songHistoryDesc") },
   ];
 
   return (
@@ -302,6 +309,33 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal }: 
       <CollapsibleSection icon={AlarmClock} title={t("alarm.title")} badge={<AlarmBadge />} openSignal={alarmFocusSignal}>
         <AlarmCard />
       </CollapsibleSection>
+
+      {/* Song title shown in the players + song history (Premium) */}
+      <CollapsibleSection icon={Music2} title={t("songs.section")}>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-secondary/50">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-foreground">{t("songs.showTitle")}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{t("songs.showTitleDesc")}</p>
+            </div>
+            <Switch
+              checked={songTitleEnabled}
+              onCheckedChange={setSongTitleEnabled}
+              aria-label={t("songs.showTitle")}
+            />
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full gap-1.5"
+            onClick={() => (isPremium ? onOpenSongHistory?.() : setShowHistoryPaywall(true))}
+          >
+            {isPremium ? <History className="w-4 h-4" /> : <Lock className="w-4 h-4 text-amber-400" />}
+            {t("history.title")}
+          </Button>
+        </div>
+      </CollapsibleSection>
+      <PremiumPaywallModal open={showHistoryPaywall} onOpenChange={setShowHistoryPaywall} />
 
       {/* Favorites management */}
       <CollapsibleSection icon={Heart} title={t("favorites.manage")}>

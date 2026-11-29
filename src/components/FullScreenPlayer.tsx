@@ -5,7 +5,9 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 // Premium context no longer needed here - TBM accessible to all
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal } from "lucide-react";
+import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import { CastButton } from "@/components/CastButton";
 import { ShibaPlayerAnimation } from "@/components/ShibaPlayerAnimation";
 import { TimebackMachine } from "@/components/TimebackMachine";
@@ -17,11 +19,13 @@ import tbmLogo from "@/assets/tbm-logo.png";
 
 const MARQUEE_SPEED = 40;
 
-export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) => void }) {
+export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (tag: string) => void; onOpenHistory?: () => void }) {
   const { currentStation, isPlaying, isBuffering, togglePlay, volume, setVolume, isFullScreen, closeFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
   const { isPremium } = usePremium();
+  const { song } = useNowPlaying();
+  const [showHistoryPaywall, setShowHistoryPaywall] = useState(false);
   
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
 
@@ -194,14 +198,28 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               <Share2 className="w-4 h-4" />
             </button>
           </div>
-          {currentStation.homepage && (
+          <div className="flex items-center gap-1">
+            {currentStation.homepage && (
+              <button
+                onClick={handleOpenWebsite}
+                className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
+              >
+                www
+              </button>
+            )}
             <button
-              onClick={handleOpenWebsite}
-              className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
+              onClick={() => (isPremium ? onOpenHistory?.() : setShowHistoryPaywall(true))}
+              aria-label={t("history.title")}
+              className="relative w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
             >
-              www
+              <History className="w-4 h-4" />
+              {!isPremium && (
+                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-background flex items-center justify-center">
+                  <Lock className="w-2.5 h-2.5 text-amber-400" />
+                </span>
+              )}
             </button>
-          )}
+          </div>
         </div>
       </div>
 
@@ -272,10 +290,22 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           </div>
         </div>
 
-        {/* Tags — full width centered */}
+        {/* Song sent by the station — one quiet line, only when known */}
+        {song && (
+          <p
+            key={song.display}
+            data-testid="full-player-song"
+            className="flex items-center justify-center gap-1.5 w-full min-w-0 h-5 text-sm text-foreground/85 animate-in fade-in duration-500"
+          >
+            <Music2 className="w-3.5 h-3.5 shrink-0 text-primary" />
+            <span className="truncate">{song.display}</span>
+          </p>
+        )}
+
+        {/* Tags — full width centered; kept on one line when a song is shown */}
         {currentStation.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 justify-center w-full">
-            {currentStation.tags.slice(0, 4).map((tag, i) => (
+          <div className={`flex gap-2 justify-center w-full ${song ? "flex-nowrap overflow-hidden" : "flex-wrap"}`}>
+            {currentStation.tags.slice(0, song ? 3 : 4).map((tag, i) => (
               <button
                 key={i}
                 onClick={() => {
@@ -284,7 +314,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                     onTagClick(tag);
                   }
                 }}
-                className="px-3 py-1 rounded-full bg-accent text-xs text-foreground font-medium hover:bg-primary/20 active:bg-primary/30 transition-colors"
+                className="px-3 py-1 rounded-full bg-accent text-xs text-foreground font-medium hover:bg-primary/20 active:bg-primary/30 transition-colors whitespace-nowrap min-w-0 truncate"
               >
                 {tag}
               </button>
@@ -362,6 +392,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
 
       {/* Equalizer modal */}
       <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />
+      <PremiumPaywallModal open={showHistoryPaywall} onOpenChange={setShowHistoryPaywall} />
 
       {/* Export Sheet */}
       {showSaveSheet && lastRecording && (

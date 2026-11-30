@@ -23,3 +23,11 @@
 - [x] Vérification dans l'aperçu
 - [ ] Test sur téléphone après build (titre, notification, écran verrouillé, Android Auto) — attend le build de Franck ; RadioBrowserService modifié non compilé ici
 - [x] Passage en 1.6.0 (31) : nouveau script, version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales
+
+## Google TV (plan du 30/11/2026, repère de retour : f611aa1 / 1.6.1 (32))
+- [ ] Phase 0 : titre court qui clignote dans le lecteur plein écran
+- [ ] Phase 1 : installable sur TV (manifest, bannière, détection native)
+- [ ] Phase 2 : navigation à la télécommande
+- [ ] Phase 3 : interface Salon
+- [ ] Phase 4 : fonctions masquées ou adaptées sur TV
+- [ ] Phase 5 : script de build, tests, documentation

@@ -76,6 +76,7 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
           </div>
           <button
             onClick={onClose}
+            data-tv-close
             className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             aria-label={t("common.close")}
           >

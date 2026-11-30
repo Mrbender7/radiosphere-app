@@ -4,7 +4,7 @@ import { Browser } from '@capacitor/browser';
 import shibaOk from '@/assets/shiba-ok.png';
 
 // VERSION ACTUELLE DE L'APP (À incrémenter manuellement ici avant chaque déploiement Play Store)
-const CURRENT_APP_VERSION = "1.6.1";
+const CURRENT_APP_VERSION = "1.7.0";
 
 interface VersionInfo {
   latestVersion: string;
@@ -104,6 +104,7 @@ export const UpdateModal = () => {
         {!updateData?.forceUpdate && (
           <button
             onClick={handleDismiss}
+            data-tv-close
             className="mt-4 text-sm text-foreground/50 hover:text-foreground transition-colors"
           >
             Plus tard

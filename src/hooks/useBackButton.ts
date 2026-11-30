@@ -5,6 +5,10 @@ interface UseBackButtonProps {
   onDoubleBackHome: () => void;
   isHome: boolean;
   isFullScreen: boolean;
+  /** Television: one press on the home screen asks to leave (no double press on a remote) */
+  exitOnSingleBack?: boolean;
+  /** Runs first; returns true when it consumed the press (television: closes the open window) */
+  onBackFirst?: () => boolean;
 }
 
 export function useBackButton({
@@ -12,6 +16,8 @@ export function useBackButton({
   onDoubleBackHome,
   isHome,
   isFullScreen,
+  exitOnSingleBack = false,
+  onBackFirst,
 }: UseBackButtonProps) {
   const lastBackPressRef = useRef<number>(0);
   const backPressTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -22,12 +28,18 @@ export function useBackButton({
   const onBackRef = useRef(onBack);
   const onDoubleBackHomeRef = useRef(onDoubleBackHome);
 
+  const exitOnSingleBackRef = useRef(exitOnSingleBack);
+  const onBackFirstRef = useRef(onBackFirst);
+  useEffect(() => { exitOnSingleBackRef.current = exitOnSingleBack; }, [exitOnSingleBack]);
+  useEffect(() => { onBackFirstRef.current = onBackFirst; }, [onBackFirst]);
   useEffect(() => { isHomeRef.current = isHome; }, [isHome]);
   useEffect(() => { isFullScreenRef.current = isFullScreen; }, [isFullScreen]);
   useEffect(() => { onBackRef.current = onBack; }, [onBack]);
   useEffect(() => { onDoubleBackHomeRef.current = onDoubleBackHome; }, [onDoubleBackHome]);
 
   const handleBackPress = useCallback(() => {
+    if (onBackFirstRef.current?.()) return;
+
     // Priority 1: close fullscreen player
     if (isFullScreenRef.current) {
       onBackRef.current();
@@ -37,6 +49,11 @@ export function useBackButton({
     // Priority 2: if not home, go home
     if (!isHomeRef.current) {
       onBackRef.current();
+      return;
+    }
+
+    if (exitOnSingleBackRef.current) {
+      onDoubleBackHomeRef.current();
       return;
     }
 

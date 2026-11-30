@@ -110,7 +110,7 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
             {/* Toggle Android Auto */}
             <div
               className={cn(
-                "flex items-start justify-between gap-3 p-3 rounded-lg border transition-colors",
+                "tv:hidden flex items-start justify-between gap-3 p-3 rounded-lg border transition-colors",
                 isAndroidAuto ? "border-primary/50 bg-primary/5" : "border-border bg-foreground/5"
               )}
             >

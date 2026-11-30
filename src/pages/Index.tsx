@@ -24,6 +24,9 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { EqualizerProvider } from "@/contexts/EqualizerContext";
 
 import { useBackButton } from "@/hooks/useBackButton";
+import { useTvMode } from "@/hooks/useTvMode";
+import { useTvNavigation, closeTopTvLayer } from "@/hooks/useTvNavigation";
+import { TvSideNav } from "@/components/TvSideNav";
 import type { Language } from "@/i18n/translations";
 import { clearNativeAppData } from "@/plugins/RadioAutoPlugin";
 
@@ -44,6 +47,8 @@ const Index = () => {
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();
+  const tv = useTvMode();
+  useTvNavigation(tv);
 
   const [showSongHistory, setShowSongHistory] = useState(false);
   const openSongHistory = useCallback(() => setShowSongHistory(true), []);
@@ -106,6 +111,8 @@ const Index = () => {
     onDoubleBackHome: () => setShowExitDialog(true),
     isHome: activeTab === "home",
     isFullScreen,
+    exitOnSingleBack: tv,
+    onBackFirst: tv ? closeTopTvLayer : undefined,
   });
 
   if (showWelcome) {
@@ -121,15 +128,15 @@ const Index = () => {
       <NowPlayingProvider>
         <SleepTimerIndicator />
         <AlarmRingingBanner />
-        <div className="flex flex-col h-full bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 24px)' }}>
-          <div className={`flex-1 flex flex-col overflow-hidden ${currentStation ? 'pb-36' : 'pb-16'}`}>
+        <div className="flex flex-col h-full bg-background tv:ps-[5.5rem]" style={{ paddingTop: tv ? 0 : 'env(safe-area-inset-top, 24px)' }}>
+          <div className={`flex-1 flex flex-col overflow-hidden ${currentStation ? 'pb-36 tv:pb-16' : 'pb-16 tv:pb-0'}`}>
             {activeTab === "home" && <HomePage recent={recent} favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} onGenreClick={handleTagClick} />}
             {activeTab === "search" && <SearchPage isFavorite={isFavorite} onToggleFavorite={toggleFavorite} initialGenre={selectedGenre} />}
             {activeTab === "library" && <LibraryPage favorites={favorites} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />}
             {activeTab === "settings" && <SettingsPage onReopenWelcome={handleReopenWelcome} onResetApp={handleResetApp} alarmFocusSignal={alarmFocusSignal} onOpenSongHistory={openSongHistory} />}
           </div>
           <MiniPlayer />
-          <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+          {tv ? <TvSideNav activeTab={activeTab} onTabChange={handleTabChange} /> : <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />}
           <FullScreenPlayer onTagClick={handleTagClick} onOpenHistory={openSongHistory} />
           <SongHistorySheet open={showSongHistory} onClose={() => setShowSongHistory(false)} />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />

@@ -133,15 +133,15 @@ export function SongHistorySheet({ open, onClose }: SongHistorySheetProps) {
                         </button>
                         {expanded && (
                           <div className="flex gap-2 pb-3 animate-in fade-in duration-200">
-                            <button type="button" className={actionClass} onClick={() => handleCopy(entry)}>
+                            <button type="button" className={`tv:hidden ${actionClass}`} onClick={() => handleCopy(entry)}>
                               <Copy className="w-4 h-4 text-primary" />
                               <span className="truncate max-w-full">{t("history.copy")}</span>
                             </button>
-                            <button type="button" className={actionClass} onClick={() => openExternal(youtubeSearchUrl(entry))}>
+                            <button type="button" className={`tv:hidden ${actionClass}`} onClick={() => openExternal(youtubeSearchUrl(entry))}>
                               <Search className="w-4 h-4 text-primary" />
                               <span className="truncate max-w-full">YouTube</span>
                             </button>
-                            <button type="button" className={actionClass} onClick={() => openExternal(spotifySearchUrl(entry))}>
+                            <button type="button" className={`tv:hidden ${actionClass}`} onClick={() => openExternal(spotifySearchUrl(entry))}>
                               <Search className="w-4 h-4 text-primary" />
                               <span className="truncate max-w-full">Spotify</span>
                             </button>

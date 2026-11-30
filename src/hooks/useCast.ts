@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { RadioStation } from "@/types/radio";
 import { registerPlugin } from "@capacitor/core";
+import { isTv } from "@/lib/tvMode";
 
 // Custom receiver App ID for Radio Sphere
 const CAST_APP_ID = "65257ADB";
@@ -69,6 +70,11 @@ export function useCast() {
   useEffect(() => {
     if (initDoneRef.current) return;
     initDoneRef.current = true;
+    // On a television the app already plays on the big screen: no casting, no nearby-device permission
+    if (isTv()) {
+      setCastInitState("unavailable");
+      return;
+    }
     setCastInitState("initializing");
 
     if (isNative) {

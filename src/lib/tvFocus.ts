@@ -1,0 +1,60 @@
+export type TvDirection = "up" | "down" | "left" | "right";
+
+export interface TvRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Sideways drift costs more than distance, so the remote follows rows and columns. */
+const CROSS_AXIS_WEIGHT = 3;
+const EDGE_TOLERANCE_PX = 2;
+
+/**
+ * Index of the element the remote should move to from `current` in `direction`,
+ * or -1 when nothing lies that way (the selection then stays where it is).
+ */
+export function pickNeighbor(current: TvRect, candidates: TvRect[], direction: TvDirection): number {
+  const horizontal = direction === "left" || direction === "right";
+  const cx = (current.left + current.right) / 2;
+  const cy = (current.top + current.bottom) / 2;
+  let best = -1;
+  let bestScore = Infinity;
+
+  candidates.forEach((rect, index) => {
+    const x = (rect.left + rect.right) / 2;
+    const y = (rect.top + rect.bottom) / 2;
+
+    // The candidate must lie beyond the current element in the pressed direction.
+    let main: number;
+    if (direction === "right") {
+      if (x <= cx || rect.left < current.left + EDGE_TOLERANCE_PX) return;
+      main = Math.max(0, rect.left - current.right);
+    } else if (direction === "left") {
+      if (x >= cx || rect.right > current.right - EDGE_TOLERANCE_PX) return;
+      main = Math.max(0, current.left - rect.right);
+    } else if (direction === "down") {
+      if (y <= cy || rect.top < current.top + EDGE_TOLERANCE_PX) return;
+      main = Math.max(0, rect.top - current.bottom);
+    } else {
+      if (y >= cy || rect.bottom > current.bottom - EDGE_TOLERANCE_PX) return;
+      main = Math.max(0, current.top - rect.bottom);
+    }
+
+    // Elements sharing the row (or column) count as perfectly aligned.
+    const overlap = horizontal
+      ? Math.min(current.bottom, rect.bottom) - Math.max(current.top, rect.top)
+      : Math.min(current.right, rect.right) - Math.max(current.left, rect.left);
+    const cross = overlap > 0 ? 0 : horizontal ? Math.abs(y - cy) : Math.abs(x - cx);
+    const tieBreak = (horizontal ? Math.abs(y - cy) : Math.abs(x - cx)) / 1000;
+
+    const score = main + cross * CROSS_AXIS_WEIGHT + tieBreak;
+    if (score < bestScore) {
+      bestScore = score;
+      best = index;
+    }
+  });
+
+  return best;
+}

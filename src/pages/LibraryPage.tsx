@@ -105,7 +105,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         <MoreVertical className="w-4 h-4" />
       </button>
       {s.isAndroidAuto && (
-        <Car className="w-3.5 h-3.5 text-primary absolute right-[4.5rem] top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Car className="tv:hidden w-3.5 h-3.5 text-primary absolute right-[4.5rem] top-1/2 -translate-y-1/2 pointer-events-none" />
       )}
     </div>
   );
@@ -190,7 +190,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
             <button
               onClick={() => setActiveCollection("android-auto")}
               className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0 flex items-center gap-1.5",
+                "tv:hidden px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap flex-shrink-0 flex items-center gap-1.5",
                 activeCollection === "android-auto"
                   ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-md"
                   : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
@@ -259,7 +259,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       <button
         onClick={scrollToTop}
         className={cn(
-          "fixed bottom-48 right-4 z-50 w-10 h-10 rounded-full bg-primary/70 backdrop-blur-sm text-primary-foreground shadow-lg flex items-center justify-center transition-all duration-300",
+          "tv:hidden fixed bottom-48 right-4 z-50 w-10 h-10 rounded-full bg-primary/70 backdrop-blur-sm text-primary-foreground shadow-lg flex items-center justify-center transition-all duration-300",
           showScrollTop ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"
         )}
         aria-label="Scroll to top"

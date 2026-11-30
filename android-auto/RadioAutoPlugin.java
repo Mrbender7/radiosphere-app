@@ -56,6 +56,27 @@ public class RadioAutoPlugin extends Plugin {
         notifyListeners(eventName, data);
     }
 
+    /** Tells the web side whether this device is a television (Google TV / Android TV). */
+    @PluginMethod
+    public void getDeviceInfo(PluginCall call) {
+        boolean tv = false;
+        try {
+            Context ctx = getContext();
+            android.app.UiModeManager ui = (android.app.UiModeManager) ctx.getSystemService(Context.UI_MODE_SERVICE);
+            if (ui != null && ui.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) {
+                tv = true;
+            }
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            if (pm.hasSystemFeature("android.software.leanback") || pm.hasSystemFeature("android.software.leanback_only")) {
+                tv = true;
+            }
+        } catch (Exception ignored) {
+        }
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        ret.put("isTv", tv);
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void syncFavorites(PluginCall call) {
         String stations = call.getString("stations", "[]");

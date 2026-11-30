@@ -3,6 +3,7 @@ import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, ExternalLink } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { requestAllPermissions } from "@/utils/permissions";
+import { isTv } from "@/lib/tvMode";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS, isRTL } from "@/i18n/translations";
 import translations from "@/i18n/translations";
@@ -37,7 +38,8 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
   }, [selectedLang, isRtl]);
 
   const handleContinue = async () => {
-    await requestAllPermissions();
+    // A television has no notification shade to ask about
+    if (!isTv()) await requestAllPermissions();
     onComplete(selectedLang);
   };
 
@@ -132,7 +134,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
       <SocialLinks className="mt-4" iconSize="w-4 h-4" />
 
-      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.6.1</p>
+      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.7.0</p>
     </div>
   );
 }

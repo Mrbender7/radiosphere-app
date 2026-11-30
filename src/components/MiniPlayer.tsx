@@ -7,6 +7,7 @@ import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal, Music2 } from "lu
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
 import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
+import { useTvMode } from "@/hooks/useTvMode";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import stationPlaceholder from "@/assets/station-placeholder.png";
 
@@ -18,6 +19,7 @@ export function MiniPlayer() {
   const { isPremium } = usePremium();
   const { t } = useTranslation();
   const { song } = useNowPlaying();
+  const tv = useTvMode();
   const [showEqualizer, setShowEqualizer] = useState(false);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -52,9 +54,10 @@ export function MiniPlayer() {
 
   return (
     <div
-      className="fixed left-0 right-0 z-30 flex items-center gap-3 px-4 py-2 bg-secondary/80 backdrop-blur-lg border-t border-border cursor-pointer"
-      style={{ bottom: 'calc(56px + max(env(safe-area-inset-bottom, 0px), 12px))' }}
+      className="fixed left-0 right-0 tv:start-[5.5rem] z-30 flex items-center gap-3 px-4 py-2 bg-secondary/80 backdrop-blur-lg border-t border-border cursor-pointer"
+      style={{ bottom: tv ? 0 : 'calc(56px + max(env(safe-area-inset-bottom, 0px), 12px))' }}
       onClick={openFullScreen}
+      {...(tv ? { tabIndex: 0, role: "button", "aria-label": t("player.nowPlaying") } : {})}
     >
       <div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center overflow-hidden flex-shrink-0" style={{ boxShadow: '0 4px 15px -3px hsla(250, 80%, 50%, 0.4), 0 2px 8px -2px hsla(220, 90%, 60%, 0.25)' }}>
         {currentStation.logo ? (

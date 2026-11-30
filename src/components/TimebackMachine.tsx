@@ -162,7 +162,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
     <div className="fixed inset-0 z-[55] bg-gradient-to-b from-[hsl(220,15%,6%)] via-[hsl(220,10%,8%)] to-[hsl(220,15%,4%)] flex flex-col animate-in slide-in-from-bottom duration-300 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
-        <button onClick={onClose} className="p-2 -ml-2">
+        <button onClick={onClose} data-tv-close className="p-2 -ml-2">
           <ChevronDown className="w-6 h-6 text-muted-foreground" />
         </button>
         <h1 className="text-lg font-bold tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-[hsl(35,80%,55%)] to-[hsl(25,70%,45%)]" style={{ fontFamily: "'Poppins', sans-serif" }}>
@@ -172,7 +172,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
       </div>
 
       {/* Cassette */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6">
+      <div data-tv-tbm-main className="flex-1 flex flex-col items-center justify-center gap-6 tv:gap-3 px-6">
         <CassetteAnimation
           duration={isRecording ? recordingDuration : Math.floor(bufferSeconds)}
           maxDuration={isRecording ? maxRecordingSeconds : maxSeekSeconds}
@@ -194,7 +194,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
         </div>
 
         {/* Debug info */}
-        <div className="w-full max-w-sm rounded-lg bg-accent/30 border border-border/50 px-3 py-2 space-y-1">
+        <div className="tv:hidden w-full max-w-sm rounded-lg bg-accent/30 border border-border/50 px-3 py-2 space-y-1">
           <p className="text-[10px] font-mono text-muted-foreground">
             <span className="text-foreground/60">Status:</span> {bufferAvailable ? '✅ Active' : '❌ Inactive'} | 
             <span className="text-foreground/60"> Live:</span> {isLive ? '🟢' : '🔴'} | 
@@ -221,6 +221,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
           {/* Play/Pause */}
           <button
             onClick={togglePlay}
+            data-tv-autofocus
             className="transport-btn w-14 h-14 rounded-lg bg-gradient-to-b from-[hsl(0,0%,25%)] to-[hsl(0,0%,15%)] border border-[hsl(0,0%,30%)] flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)] active:shadow-[inset_0_3px_6px_rgba(0,0,0,0.6)] active:translate-y-0.5 transition-all"
           >
             {isPlaying ? (
@@ -241,7 +242,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
           {/* Record */}
           <button
             onClick={handleRecToggle}
-            className={`transport-btn w-12 h-12 rounded-lg flex items-center justify-center border transition-all active:translate-y-0.5 ${
+            className={`tv:hidden transport-btn w-12 h-12 rounded-lg flex items-center justify-center border transition-all active:translate-y-0.5 ${
               isRecording
                 ? "bg-gradient-to-b from-red-600 to-red-800 border-red-500 shadow-[0_4px_12px_rgba(239,68,68,0.4),inset_0_1px_0_rgba(255,255,255,0.15)]"
                 : "bg-gradient-to-b from-[hsl(0,0%,22%)] to-[hsl(0,0%,14%)] border-[hsl(0,0%,28%)] shadow-[0_4px_8px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]"
@@ -368,7 +369,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
       </div>
 
       {/* Footer */}
-      <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+1rem)]">
+      <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+1rem)] tv:pb-4 tv:mx-auto tv:w-full tv:max-w-sm">
         <button
           onClick={() => {
             if (!isLive) returnToLive();

@@ -25,9 +25,12 @@
 - [x] Passage en 1.6.0 (31) : nouveau script, version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales
 
 ## Google TV (plan du 30/11/2026, repère de retour : f611aa1 / 1.6.1 (32))
-- [ ] Phase 0 : titre court qui clignote dans le lecteur plein écran
-- [ ] Phase 1 : installable sur TV (manifest, bannière, détection native)
-- [ ] Phase 2 : navigation à la télécommande
-- [ ] Phase 3 : interface Salon
-- [ ] Phase 4 : fonctions masquées ou adaptées sur TV
-- [ ] Phase 5 : script de build, tests, documentation
+- [x] Phase 0 : titre court qui clignote dans le lecteur plein écran
+- [x] Phase 1 : manifest (LEANBACK_LAUNCHER, bannière, matériel facultatif), détection native, bannière 320x180 + 1280x720
+- [x] Phase 2 : navigation à la télécommande (flèches, OK, Retour, listes déroulantes), tout atteignable sur chaque écran dans l'aperçu
+- [x] Phase 3 : interface Salon (menu latéral, lecteur paysage, TimeBack compacte)
+- [x] Phase 4 : fonctions masquées ou adaptées sur TV
+- [x] Phase 5 : script 1.7.0 (33), version.json, UpdateModal, notes Play Store 17 locales, tests, about.md, VERSIONS.md, AGENTS.md
+- [ ] Guide utilisateur : paragraphe Google TV dans les 16 langues — non fait, à décider avec Franck
+- [ ] Validation réelle — attend le build de Franck : téléphone inchangé, émulateur Google TV, vraie TV (son, titres, touches Lecture/Pause, achat Premium, fenêtres « Notez-nous » et mise à jour), code Android et PS1 non exécutés ici
+- [ ] Play Console — action de Franck : ajouter le facteur de forme Android TV, bannière 1280x720, capture 1920x1080

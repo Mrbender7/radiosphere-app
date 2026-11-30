@@ -38,7 +38,7 @@ export function ScrollableRow({ children }: { children: ReactNode }) {
         <button
           onClick={() => scroll(-1)}
           className={cn(
-            "absolute left-0 top-1/2 -translate-y-1/2 z-10",
+            "tv:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10",
             "w-8 h-14 rounded-r-lg bg-black/50 border border-border/30 backdrop-blur-md",
             "flex items-center justify-center text-foreground",
             "hover:bg-black/70 transition-all shadow-lg"
@@ -52,7 +52,7 @@ export function ScrollableRow({ children }: { children: ReactNode }) {
         <button
           onClick={() => scroll(1)}
           className={cn(
-            "absolute right-0 top-1/2 -translate-y-1/2 z-10",
+            "tv:hidden absolute right-0 top-1/2 -translate-y-1/2 z-10",
             "w-8 h-14 rounded-l-lg bg-black/50 border border-border/30 backdrop-blur-md",
             "flex items-center justify-center text-foreground",
             "hover:bg-black/70 transition-all shadow-lg"

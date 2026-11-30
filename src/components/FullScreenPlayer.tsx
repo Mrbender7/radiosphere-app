@@ -175,9 +175,9 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
+    <div data-tv-player className="fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
       {/* Header */}
-      <div className="relative flex items-start justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
+      <div data-tv-player-header className="relative flex items-start justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
         <button
           onClick={closeFullScreen}
           aria-label={t("player.nowPlaying")}
@@ -189,7 +189,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           {t("player.nowPlaying")}
         </span>
         <div className="flex flex-col items-end gap-1.5 -mr-2">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 tv:hidden">
             <CastButton />
             <button
               onClick={handleShare}
@@ -203,7 +203,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
             {currentStation.homepage && (
               <button
                 onClick={handleOpenWebsite}
-                className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
+                className="tv:hidden w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] flex items-center justify-center text-[10px] font-extrabold text-white shadow-md shadow-primary/30 hover:opacity-90 transition-opacity"
               >
                 www
               </button>
@@ -225,7 +225,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
       </div>
 
       {/* Artwork */}
-      <div className="flex items-center justify-center px-14 pt-2">
+      <div data-tv-player-art className="flex items-center justify-center px-14 pt-2">
         <div className="relative w-full max-w-[200px]">
           <div
             className="aspect-square rounded-2xl bg-accent shadow-2xl flex items-center justify-center overflow-hidden w-full"
@@ -256,7 +256,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
       )}
 
       {/* LIVE badge — centered */}
-      <div className="flex items-center justify-center py-1">
+      <div data-tv-player-live className="flex items-center justify-center py-1">
         <div className={`flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${
           isPlaying
             ? "text-green-400 live-pulse"
@@ -274,7 +274,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
       </div>
 
       {/* Info & Controls */}
-      <div className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+6rem)] space-y-3">
+      <div data-tv-player-info className="px-6 pb-[calc(max(env(safe-area-inset-bottom,16px),1rem)+6rem)] space-y-3">
         {/* Station name — full width centered */}
         <div className="flex items-center gap-2 w-full min-w-0">
           <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
@@ -324,11 +324,11 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
         )}
 
         {/* Shiba (centered full width) with volume slider absolutely on the right */}
-        <div className="relative w-full">
+        <div data-tv-player-shiba className="relative w-full">
           <ShibaPlayerAnimation />
 
           {/* Vertical volume slider — vertically centered on Shiba, on the right */}
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" style={{ height: '160px' }}>
+          <div className="tv:hidden absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" style={{ height: '160px' }}>
             <Volume2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             <Slider
               value={[volume * 100]}
@@ -375,6 +375,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
 
           <button
             onClick={togglePlay}
+            data-tv-autofocus
             className={`w-16 h-16 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
           >
             {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
@@ -411,6 +412,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
               </button>
               <button
                 onClick={() => { setShowSaveSheet(false); setLastRecording(null); }}
+                data-tv-close
                 className="w-full py-3 text-muted-foreground text-sm"
               >
                 {t("common.cancel")}

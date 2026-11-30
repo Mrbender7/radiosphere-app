@@ -308,9 +308,11 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
       </CollapsibleSection>
 
       {/* Radio alarm — evening timer and morning alarm sit together */}
+      <div className="tv:hidden">
       <CollapsibleSection icon={AlarmClock} title={t("alarm.title")} badge={<AlarmBadge />} openSignal={alarmFocusSignal}>
         <AlarmCard />
       </CollapsibleSection>
+      </div>
 
       {/* Song title shown in the players + song history (Premium) */}
       <CollapsibleSection icon={Music2} title={t("songs.section")}>
@@ -385,7 +387,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
             }}
             variant="outline"
             size="sm"
-            className="w-full rounded-lg text-xs gap-1.5"
+            className="tv:hidden w-full rounded-lg text-xs gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             {t("favorites.export")}
@@ -481,7 +483,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
             onClick={() => fileInputRef.current?.click()}
             variant="outline"
             size="sm"
-            className="w-full rounded-lg text-xs gap-1.5"
+            className="tv:hidden w-full rounded-lg text-xs gap-1.5"
           >
             <Upload className="w-3.5 h-3.5" />
             {t("favorites.import")}
@@ -652,6 +654,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
 
 
       {/* Android Auto Discoveries (v1.3.2) */}
+      <div className="tv:hidden">
       <CollapsibleSection icon={Car} title={t("settings.aaDiscoveriesTitle")}>
         <p className="text-xs text-muted-foreground mb-3">
           {t("settings.aaDiscoveriesHint")}
@@ -676,6 +679,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
           </SelectContent>
         </Select>
       </CollapsibleSection>
+      </div>
 
       {/* User Guide */}
       <UserGuideModal onReopenWelcome={onReopenWelcome} />
@@ -683,7 +687,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
       {/* Data usage / Local data / Radio source moved into UserGuideModal */}
 
       {/* Rate & Share */}
-      <ShareRateButtons />
+      <div className="tv:hidden"><ShareRateButtons /></div>
 
       {/* Privacy Policy */}
       <a
@@ -709,7 +713,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
         </a>
         <button
           onClick={() => setShowOtherApps(true)}
-          className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+          className="tv:hidden flex items-center gap-1.5 text-xs text-primary hover:underline"
         >
           <LayoutGrid className="w-3.5 h-3.5" />
           {t("common.otherApps")}
@@ -720,7 +724,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
 
 
       {/* Social links */}
-      <SocialLinks className="mb-4" />
+      <SocialLinks className="mb-4 tv:hidden" />
 
       {/* Reopen welcome page */}
       {onReopenWelcome && (

@@ -71,7 +71,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
         <div className="relative flex items-center">
           <img src={hiroLogo} alt="Radio Sphere" className="w-12 h-12 object-contain shrink-0" />
           <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap">Radio Sphere</h1>
-          <div className="ml-auto">
+          <div className="ml-auto tv:hidden">
             <CastButton />
           </div>
         </div>
@@ -159,7 +159,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
 
       <section className="mb-3">
         <h2 className="text-lg font-heading font-semibold mb-2 bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("home.exploreByGenre")}</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 tv:grid-cols-4 gap-3">
           {GENRES.map(genre => (
             <GenreCard key={genre} genre={genre} onClick={() => onGenreClick(genre)} t={t} />
           ))}
@@ -168,7 +168,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
       <button
         onClick={scrollToTop}
         className={cn(
-          "fixed bottom-48 right-4 z-50 w-10 h-10 rounded-full bg-primary/70 backdrop-blur-sm text-primary-foreground shadow-lg flex items-center justify-center transition-all duration-300",
+          "tv:hidden fixed bottom-48 right-4 z-50 w-10 h-10 rounded-full bg-primary/70 backdrop-blur-sm text-primary-foreground shadow-lg flex items-center justify-center transition-all duration-300",
           showScrollTop ? "opacity-100 scale-100" : "opacity-0 scale-75 pointer-events-none"
         )}
         aria-label="Scroll to top"

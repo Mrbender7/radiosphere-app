@@ -2,6 +2,24 @@
 
 ---
 
+## v1.7.0 — Novembre 2026 — *Google TV / Android TV*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **33**
+**Script :** `radiosphere_v1_7_0.ps1`
+**Retour arrière :** `radiosphere_v1_6_1.ps1` intact (repère git `f611aa1`).
+
+- 📺 **Google TV / Android TV** : le même AAB s'installe sur téléphone et sur télévision. Entrée `LEANBACK_LAUNCHER`, bannière `tv_banner.png`, matériel (tactile, GPS, Wi-Fi, Bluetooth, micro) déclaré facultatif. Aucune nouvelle permission.
+- 🎮 **Télécommande** : sélection déplacée aux flèches vers l'élément le plus proche (`src/lib/tvFocus.ts`), OK pour valider, Retour ferme la fenêtre du dessus puis suit l'ordre habituel ; sur l'accueil, un seul Retour propose de quitter.
+- 🛋️ **Interface Salon** (TV uniquement) : menu vertical à gauche, grilles élargies, lecteur plein écran en paysage, TimeBack Machine compacte, halo bleu-violet sur la sélection.
+- 🙈 **Masqué sur TV** : Chromecast, réveil radio, import/export des favoris, partage, autres apps, réseaux sociaux, options Android Auto, enregistrement, curseur de volume, copier / YouTube / Spotify de l'historique. Les liens web affichent leur adresse au lieu d'ouvrir un navigateur.
+- 🔒 **Un seul interrupteur** : `src/lib/tvMode.ts` (réponse native `RadioAutoPlugin.getDeviceInfo`, classe `tv` sur `<html>`, variante Tailwind `tv:`). Hors TV, aucun style ni comportement nouveau.
+- 🐛 **Correctif** : un titre de chanson court clignotait dans le lecteur plein écran (comparaison de largeurs arrondies dans une zone ajustée au texte) ; règle dans `src/lib/marqueeFit.ts`.
+- Notes Play Store : `.lovable/release-notes-v1.7.0-playstore.txt` (17 locales). Bannière Play Console 1280x720 fournie dans les fichiers.
+- À valider après build : non-régression téléphone, émulateur Google TV, vraie TV (son, titres, touches média, achat Premium, veille). Play Console : ajouter le facteur de forme Android TV, capture 1920x1080.
+
+---
+
 ## v1.6.1 — Novembre 2026 — *Titres défilants et réglages*
 
 **Statut :** En préparation

@@ -43,6 +43,8 @@ export interface RadioAutoPluginInterface {
     tags: string;
     country: string;
   }): Promise<void>;
+  /** Tells whether the app runs on a television (Google TV / Android TV) */
+  getDeviceInfo(): Promise<{ isTv: boolean }>;
   /** Switches the reading of the song title sent by the station on or off */
   setNowPlayingEnabled(options: { enabled: boolean }): Promise<void>;
   addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;

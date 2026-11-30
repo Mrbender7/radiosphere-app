@@ -365,6 +365,17 @@ function isCapacitorAndroid(): boolean {
 
 All native calls are guarded: if not on Android, they silently return (no crashes in browser).
 
+### Google TV / Android TV (v1.7.0)
+
+The same AAB targets phones and televisions.
+
+- **Single switch**: `src/lib/tvMode.ts` asks `RadioAutoPlugin.getDeviceInfo()` once (`UiModeManager` television type or leanback feature), stores the answer and sets the `tv` class on `<html>` before the first render (`src/main.tsx`). `useTvMode()`, `isTv()`, the Tailwind `tv:` variant and `html.tv` rules in `index.css` are the only entry points. `?tv=1` simulates a TV in the browser preview only.
+- **Remote navigation**: `src/hooks/useTvNavigation.ts` (active only in TV mode) moves focus with the pure geometric rule in `src/lib/tvFocus.ts`, scopes it to the top-most open layer (`role="dialog"`, `fixed inset-0`), restores focus when a layer closes, lets sliders, text fields and open drop-down lists keep their own arrows, and shows the address of external links instead of opening a browser. `closeTopTvLayer()` handles the Back key (`data-tv-close` button or Escape for Radix dialogs) before the usual back order; on the home screen one Back press opens the exit dialog.
+- **Layout**: `TvSideNav` replaces `BottomNav`; the full-screen player becomes a two-column grid (`data-tv-player-*` hooks); the TimeBack Machine is compacted to fit 540 CSS px (a 1080p TV WebView reports about 960x540).
+- **Hidden on TV** (`tv:hidden`): Chromecast, radio alarm, favorites import/export, share/rate, other apps, social links, Android Auto options, recording, volume slider, copy / YouTube / Spotify history actions. Cast is not initialised and no permission is requested at onboarding.
+- **Manifest** (injected by the `.ps1`): `LEANBACK_LAUNCHER` intent filter, `android:banner="@drawable/tv_banner"`, and `uses-feature` leanback / touchscreen / location / gps / network location / wifi / bluetooth / microphone all `required="false"`. No new permission.
+- **Not covered yet**: home-screen recommendation rows, global voice search, alarm on TV, favorites sync between phone and TV.
+
 ---
 
 ## 8. Android Auto

@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.6.1",
-  "releaseNotes": "Les titres longs des chansons défilent désormais dans les deux lecteurs. L'en-tête des réglages a été ajusté pour une meilleure lisibilité sur Android.",
+  "latestVersion": "1.7.0",
+  "releaseNotes": "Radio Sphere arrive sur Google TV et Android TV, entièrement pilotable à la télécommande. Correction : les titres de chansons courts ne clignotent plus dans le lecteur plein écran.",
   "forceUpdate": false
 }

@@ -1,3 +1,4 @@
+import plugin from "tailwindcss/plugin";
 import type { Config } from "tailwindcss";
 
 export default {
@@ -113,5 +114,9 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `tv:` styles apply on Google TV only (html.tv is set by src/lib/tvMode.ts)
+    plugin(({ addVariant }) => addVariant("tv", "html.tv &")),
+  ],
 } satisfies Config;

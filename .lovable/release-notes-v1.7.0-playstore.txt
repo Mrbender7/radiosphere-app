@@ -1,0 +1,51 @@
+<en-US>
+Radio Sphere is now available on Google TV and Android TV, fully controllable with your remote. Fixed: short song titles no longer flicker in the full-screen player.
+</en-US>
+<de-DE>
+Radio Sphere ist jetzt auf Google TV und Android TV verfügbar und vollständig mit der Fernbedienung steuerbar. Behoben: Kurze Songtitel flackern im Vollbild-Player nicht mehr.
+</de-DE>
+<en-GB>
+Radio Sphere is now available on Google TV and Android TV, fully controllable with your remote. Fixed: short song titles no longer flicker in the full-screen player.
+</en-GB>
+<ar>
+أصبح Radio Sphere متاحًا الآن على Google TV و Android TV مع تحكم كامل بجهاز التحكم عن بُعد. إصلاح: عناوين الأغاني القصيرة لم تعد تومض في مشغّل ملء الشاشة.
+</ar>
+<zh-CN>
+Radio Sphere 现已支持 Google TV 和 Android TV，可完全使用遥控器操作。修复：短歌曲标题在全屏播放器中不再闪烁。
+</zh-CN>
+<zh-TW>
+Radio Sphere 現已支援 Google TV 與 Android TV，可完全使用遙控器操作。修正：短歌曲標題在全螢幕播放器中不再閃爍。
+</zh-TW>
+<es-ES>
+Radio Sphere ya está disponible en Google TV y Android TV, totalmente controlable con el mando. Corregido: los títulos de canciones cortos ya no parpadean en el reproductor a pantalla completa.
+</es-ES>
+<fr-FR>
+Radio Sphere arrive sur Google TV et Android TV, entièrement pilotable à la télécommande. Corrigé : les titres de chansons courts ne clignotent plus dans le lecteur plein écran.
+</fr-FR>
+<hi-IN>
+Radio Sphere अब Google TV और Android TV पर उपलब्ध है और पूरी तरह रिमोट से चलाया जा सकता है। सुधार: छोटे गाने के शीर्षक अब फ़ुल-स्क्रीन प्लेयर में नहीं झिलमिलाते।
+</hi-IN>
+<ja-JP>
+Radio Sphere が Google TV と Android TV に対応し、リモコンだけで操作できるようになりました。修正：短い曲名がフルスクリーンプレーヤーでちらつく問題を解消しました。
+</ja-JP>
+<it-IT>
+Radio Sphere è ora disponibile su Google TV e Android TV, completamente controllabile con il telecomando. Corretto: i titoli brevi dei brani non lampeggiano più nel player a schermo intero.
+</it-IT>
+<pt-BR>
+O Radio Sphere agora está disponível no Google TV e no Android TV, totalmente controlável pelo controle remoto. Corrigido: títulos curtos de músicas não piscam mais no player em tela cheia.
+</pt-BR>
+<ru-RU>
+Radio Sphere теперь доступно на Google TV и Android TV с полным управлением с пульта. Исправлено: короткие названия песен больше не мерцают в полноэкранном плеере.
+</ru-RU>
+<sv-SE>
+Radio Sphere finns nu på Google TV och Android TV och styrs helt med fjärrkontrollen. Åtgärdat: korta låttitlar flimrar inte längre i helskärmsspelaren.
+</sv-SE>
+<tr-TR>
+Radio Sphere artık Google TV ve Android TV'de, tamamen kumandayla kontrol edilebilir. Düzeltildi: kısa şarkı adları tam ekran oynatıcıda artık titremiyor.
+</tr-TR>
+<pl-PL>
+Radio Sphere jest teraz dostępne na Google TV i Android TV, z pełną obsługą pilotem. Poprawiono: krótkie tytuły utworów nie migoczą już w odtwarzaczu pełnoekranowym.
+</pl-PL>
+<uk>
+Radio Sphere тепер доступний на Google TV та Android TV з повним керуванням пультом. Виправлено: короткі назви пісень більше не блимають у повноекранному плеєрі.
+</uk>

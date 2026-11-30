@@ -6,3 +6,5 @@
 - Native files are copied by the build script from `android-auto/`; a new native file needs its copy step, manifest entry and `registerPlugin` line in the current `.ps1` — why: the Android project is regenerated on every build.
 - The song title is read natively (`IcyMetadataReader` in mirror mode, ExoPlayer metadata in Android Auto) and reaches the UI through the `nowPlaying` event into `NowPlayingContext` — why: the WebView audio element and `fetch` cannot read ICY titles.
 - The title cleaning rule lives in `src/lib/songTitle.ts`, mirrored by `android-auto/SongTitleCleaner.java` — why: the app and the notification must show the same song; change them together and keep the test.
+- Song-line overflow is handled by shared `SongTitleMarquee` with measured text, font readiness and ResizeObserver; keep the icon fixed and defer car-screen animation to Android Auto — why: identical readable overflow behavior without faking native metadata updates.
+- Fit the settings brand title to its reserved grid column with `SettingsBrandTitle`, not viewport-based font sizing — why: Android text enlargement and narrow layouts must not clip or wrap the brand.

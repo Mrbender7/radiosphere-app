@@ -2,6 +2,21 @@
 
 ---
 
+## v1.6.1 — Novembre 2026 — *Titres défilants et réglages*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **32**
+**Script :** `radiosphere_v1_6_1.ps1`
+
+- Défilement discret des chansons longues dans le mini lecteur et le plein écran, à 40 px/s ; titres courts immobiles, icône fixe, adaptation aux changements de largeur et aux polices.
+- Réduction des animations : texte statique déplaçable manuellement et accessible intégralement aux lecteurs d'écran.
+- En-tête des réglages : « Radio Sphere » sur une ligne, « Réglages » aligné sur les cartes.
+- Android Auto : vérification de la transmission du titre nettoyé (limite existante de sécurité : 150 caractères), sans troncature supplémentaire dans MediaSession ; l'animation dépend du véhicule.
+- Notes Play Store : `.lovable/release-notes-v1.6.1-playstore.txt` (17 locales).
+- À valider après build : réglages Android, chansons longues et Android Auto. Récupérer `mapping.txt` et vérifier la synchronisation GitHub avant de lancer le script.
+
+---
+
 ## v1.6.0 — Novembre 2026 — *Titre de la chanson en cours + historique des chansons Premium*
 
 **Statut :** En préparation

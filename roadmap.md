@@ -1,5 +1,13 @@
 # Roadmap
 
+## Ajustements 1.6.1 (32)
+- [x] Défilement discret des chansons dans les deux lecteurs, réduction des animations et RTL
+- [x] En-tête des réglages : Radio Sphere sur une ligne, sous-titre aligné aux cartes
+- [x] Vérification statique de la transmission des titres Android Auto (animation gérée par le véhicule ; limite de nettoyage existante 150 caractères conservée)
+- [x] Version, nouveau PS1, notes Play Store 17 locales et documentation
+- [x] Vérification mobile dans l’aperçu : lecture audio locale, titres simulés, courts/longs, gratuit/Premium, RTL, texte agrandi ; tests existants réussis
+- [ ] Validation téléphone / Android Auto / AAB — nécessite le build Windows et un véhicule compatible
+
 ## Réveil radio Premium
 - [x] Règle de calcul, partie Android, carte des réglages, bandeau de sonnerie, annonce Premium, 16 langues, guide, script de build
 - [ ] Test sur téléphone après build (app fermée, écran éteint, mode avion, redémarrage, snooze, Redmi) — attend le build de Franck ; le code Android n'a pas pu être compilé ni exécuté ici

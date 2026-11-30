@@ -7,6 +7,7 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
 import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import { CastButton } from "@/components/CastButton";
 import { ShibaPlayerAnimation } from "@/components/ShibaPlayerAnimation";
@@ -295,10 +296,10 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           <p
             key={song.display}
             data-testid="full-player-song"
-            className="flex items-center justify-center gap-1.5 w-full min-w-0 h-5 text-sm text-foreground/85 animate-in fade-in duration-500"
+            className="flex items-center justify-center gap-1.5 w-full min-w-0 h-5 text-sm text-foreground/85"
           >
             <Music2 className="w-3.5 h-3.5 shrink-0 text-primary" />
-            <span className="truncate">{song.display}</span>
+            <SongTitleMarquee text={song.display} centered />
           </p>
         )}
 

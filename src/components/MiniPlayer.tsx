@@ -5,6 +5,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
 import { Play, Pause, Heart, Loader2, Cast, SlidersHorizontal, Music2 } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import stationPlaceholder from "@/assets/station-placeholder.png";
@@ -79,7 +80,7 @@ export function MiniPlayer() {
             }
           </p>
         </div>
-        <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
+        <div className="text-xs text-muted-foreground flex items-center gap-1 min-w-0 h-4 overflow-hidden">
           {isCasting && (
             <>
               <Cast className="w-3 h-3 text-primary" />
@@ -88,14 +89,14 @@ export function MiniPlayer() {
             </>
           )}
           {song ? (
-            <span key={song.display} data-testid="mini-player-song" className="flex items-center gap-1 min-w-0 text-foreground/80 animate-in fade-in duration-500">
+            <span key={song.display} data-testid="mini-player-song" className="flex flex-1 items-center gap-1 min-w-0 text-foreground/80">
               <Music2 className="w-3 h-3 shrink-0 text-primary" />
-              <span className="truncate">{song.display}</span>
+              <SongTitleMarquee text={song.display} />
             </span>
           ) : (
             currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''
           )}
-        </p>
+        </div>
       </div>
       <button
         onClick={e => { e.stopPropagation(); toggleFavorite(currentStation); }}

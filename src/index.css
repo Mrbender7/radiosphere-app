@@ -33,6 +33,8 @@
     --border: 0 0% 18%;
     --input: 0 0% 18%;
     --ring: 225 90% 58%;
+    --brand-heading-gradient: linear-gradient(to right, hsl(220 90% 60%), hsl(280 80% 60%));
+    --brand-heading-glow: 0 0 12px hsl(250 80% 60% / 0.4);
 
     --radius: 0.75rem;
 
@@ -172,6 +174,7 @@ html[dir="rtl"] .rtl-flip {
    Activated by adding .theme-premium on <html> (premium members only)
    ============================================================ */
 html.theme-premium {
+  --brand-heading-gradient: linear-gradient(100deg, hsl(240 25% 99%), hsl(268 80% 84%));
   --background: 232 32% 6%;
   --foreground: 240 20% 97%;
 
@@ -313,4 +316,28 @@ html.theme-premium [data-premium-fade] {
 }
 html.theme-premium .animate-card-glow {
   animation: premium-ring 2.6s ease-in-out infinite;
+}
+
+.settings-brand-title,
+.settings-section-title {
+  background-image: var(--brand-heading-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  letter-spacing: 0;
+}
+.settings-brand-title { filter: drop-shadow(var(--brand-heading-glow)); }
+
+@keyframes song-title-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--song-scroll-distance))); }
+}
+.song-title-scrolling {
+  animation: song-title-scroll var(--song-scroll-duration) linear infinite;
+}
+html[dir="rtl"] .song-title-window { direction: ltr; }
+@media (prefers-reduced-motion: reduce) {
+  .song-title-window { overflow-x: auto; }
+  .song-title-scrolling { animation: none; transform: none; }
+  .song-title-repeat { display: none; }
 }

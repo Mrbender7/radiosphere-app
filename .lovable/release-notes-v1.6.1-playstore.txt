@@ -1,0 +1,51 @@
+<en-US>
+Long song titles now scroll in the mini player and full-screen player. The Settings header has been adjusted for better readability on Android.
+</en-US>
+<de-DE>
+Lange Songtitel laufen jetzt im Mini-Player und im Vollbild-Player durch. Die Überschrift der Einstellungen wurde für bessere Lesbarkeit unter Android angepasst.
+</de-DE>
+<en-GB>
+Long song titles now scroll in the mini player and full-screen player. The Settings header has been adjusted for better readability on Android.
+</en-GB>
+<ar>
+تظهر عناوين الأغاني الطويلة الآن بنص متحرك في المشغّل المصغّر ومشغّل ملء الشاشة. تم تعديل عنوان الإعدادات لتحسين وضوحه على Android.
+</ar>
+<zh-CN>
+较长的歌曲标题现在可在迷你播放器和全屏播放器中滚动显示。调整了设置页面的标题，提升 Android 上的可读性。
+</zh-CN>
+<zh-TW>
+較長的歌曲標題現在可在迷你播放器與全螢幕播放器中捲動顯示。調整了設定頁面的標題，提升 Android 上的可讀性。
+</zh-TW>
+<es-ES>
+Los títulos largos de las canciones ahora se desplazan en el minirreproductor y en el reproductor a pantalla completa. Hemos ajustado el encabezado de Ajustes para mejorar su legibilidad en Android.
+</es-ES>
+<fr-FR>
+Les titres longs des chansons défilent désormais dans le mini lecteur et le lecteur plein écran. L’en-tête des réglages a été ajusté pour une meilleure lisibilité sur Android.
+</fr-FR>
+<hi-IN>
+गानों के लंबे शीर्षक अब मिनी प्लेयर और फ़ुल-स्क्रीन प्लेयर में स्क्रॉल होते हैं। Android पर बेहतर पठनीयता के लिए सेटिंग्स का शीर्षक सुधारा गया है।
+</hi-IN>
+<ja-JP>
+長い曲名がミニプレーヤーと全画面プレーヤーでスクロール表示されるようになりました。Androidで読みやすくなるよう、設定画面の見出しを調整しました。
+</ja-JP>
+<it-IT>
+I titoli lunghi dei brani ora scorrono nel mini player e nel player a schermo intero. L’intestazione delle impostazioni è stata adattata per una migliore leggibilità su Android.
+</it-IT>
+<pt-BR>
+Os títulos longos das músicas agora rolam no miniplayer e no player em tela cheia. O cabeçalho das configurações foi ajustado para melhorar a leitura no Android.
+</pt-BR>
+<ru-RU>
+Длинные названия песен теперь прокручиваются в мини-плеере и полноэкранном плеере. Заголовок настроек изменён для лучшей читаемости на Android.
+</ru-RU>
+<sv-SE>
+Långa låttitlar rullar nu i minispelaren och helskärmsspelaren. Rubriken i inställningarna har justerats för bättre läsbarhet på Android.
+</sv-SE>
+<tr-TR>
+Uzun şarkı adları artık mini oynatıcıda ve tam ekran oynatıcıda kaydırılarak gösteriliyor. Ayarlar başlığı Android’de daha kolay okunacak şekilde düzenlendi.
+</tr-TR>
+<pl-PL>
+Długie tytuły utworów przewijają się teraz w miniodtwarzaczu i odtwarzaczu pełnoekranowym. Nagłówek ustawień został dostosowany, aby poprawić czytelność na Androidzie.
+</pl-PL>
+<uk>
+Довгі назви пісень тепер прокручуються в мініплеєрі та повноекранному плеєрі. Заголовок налаштувань змінено для кращої читабельності на Android.
+</uk>

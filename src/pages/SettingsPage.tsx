@@ -12,6 +12,7 @@ import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import { AlarmCard, AlarmBadge } from "@/components/AlarmCard";
 import { SocialLinks } from "@/components/SocialLinks";
 import { ShareRateButtons } from "@/components/ShareRateButtons";
+import { SettingsBrandTitle } from "@/components/SettingsBrandTitle";
 import { OtherAppsModal } from "@/components/OtherAppsModal";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import { Switch } from "@/components/ui/switch";
@@ -195,13 +196,14 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
         }}
       />
       <div className="relative z-10 flex-1 overflow-y-auto px-4 pb-24">
-      <div className="relative flex items-center mt-6 mb-6">
+      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 mt-6 mb-6">
         <img src={hiroLogo} alt="Radio Sphere" className="w-10 h-10 object-contain shrink-0" />
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-2xl font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent drop-shadow-[0_0_12px_hsla(250,80%,60%,0.4)]">Radio Sphere</h1>
+        <SettingsBrandTitle />
+        <span aria-hidden="true" />
       </div>
 
 
-      <h2 className="text-xl font-heading font-bold mb-4 text-center bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">{t("settings.title")}</h2>
+      <h2 className="settings-section-title text-xl font-heading font-bold mb-4 text-start">{t("settings.title")}</h2>
 
 
       {/* Language */}

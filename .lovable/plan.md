@@ -27,6 +27,15 @@ Interface actuelle       Interface Salon
 
 Tout ce qui est propre à la TV (mise en page, navigation, éléments masqués) dépend de cet interrupteur. Quand il est éteint, aucun style ni comportement nouveau ne s'applique. Windows et Linux restent inchangés également.
 
+## Phase 0 — Correction du titre court qui clignote (téléphone, avant tout travail TV)
+
+- Constat signalé : dans le lecteur plein écran, un titre assez court pour tenir sur la ligne clignote comme s'il hésitait à défiler.
+- Cause lue dans le code : dans le lecteur plein écran, la zone du titre épouse la largeur du texte. La mesure compare une largeur avec décimales à une largeur arrondie, donc un titre qui tient peut être jugé « trop long » d'une fraction de pixel. Le défilement s'active, la zone s'élargit, la mesure repasse à « ça tient », et la boucle recommence. Le mini-lecteur n'a pas ce défaut car sa zone occupe toute la place disponible.
+- Première étape : reproduire le clignotement dans l'aperçu avec un titre court, pour confirmer cette cause avant de corriger.
+- Correction : mesurer la place réellement disponible sur la ligne (et non la zone ajustée au texte), comparer avec les mêmes arrondis et une petite tolérance, et ne changer d'état que si le résultat change vraiment.
+- Contrôles : titre court immobile et centré, titre long qui défile, titre à la limite exacte, changement de chanson, texte Android agrandi, arabe (droite à gauche), mini-lecteur inchangé ; test automatique de la règle « tient / ne tient pas ».
+- Livraison : correction indépendante de la TV, à joindre à la version 1.6.1 si elle n'est pas encore publiée, sinon à la suivante (selon votre choix au moment du build).
+
 ## Phase 1 — Installable sur TV (natif, aucun effet visuel sur téléphone)
 
 - Déclarer l'app compatible TV : entrée dans l'écran d'accueil Google TV et bannière 320x180 aux couleurs de la marque (dégradé bleu-violet, logo, « Radio Sphere »).
@@ -89,6 +98,7 @@ Tout ce qui est propre à la TV (mise en page, navigation, éléments masqués) 
 - Manifest, injecté par le script et documenté dans `AndroidManifest-snippet.xml` : `uses-feature` `android.software.leanback`, `android.hardware.touchscreen`, `android.hardware.location`, `android.hardware.location.gps`, `android.hardware.wifi`, `android.hardware.bluetooth`, `android.hardware.microphone` en `required="false"` ; catégorie `LEANBACK_LAUNCHER` sur l'activité principale ; `android:banner="@drawable/tv_banner"` (fichier dans `android-auto/res/drawable-xhdpi/`, avec son étape de copie).
 - Aucune nouvelle autorisation ; `USE_EXACT_ALARM` et `USE_FULL_SCREEN_INTENT` restent interdits.
 - Navigation : `src/lib/tvFocus.ts` (choix géométrique du voisin, fonction pure testée) et `src/hooks/useTvNavigation.ts` (écoute des flèches, actif seulement en mode TV). Les `div` cliquables de `FullScreenPlayer`, `SongHistorySheet` et des cartes deviennent focalisables.
+- Titre défilant : `SongTitleMarquee.tsx` mesure la largeur du parent de la fenêtre en mode centré, tolérance de 1 px, `setDistance` seulement si la valeur change ; règle extraite en fonction pure testée.
 - Mise en page : nouveau `TvSideNav.tsx` rendu à la place de `BottomNav` dans `Index.tsx` ; styles TV regroupés sous `html.tv` dans `src/index.css` ; composants existants non dupliqués.
 - Masquages : un seul helper `isTv()` consulté par `CastButton`, `AlarmCard`, `ShareRateButtons`, import/export des favoris, `WelcomePage`.
 - Règle à ajouter dans `AGENTS.md` : tout comportement TV passe par `tvMode`, jamais par la taille d'écran.

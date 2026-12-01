@@ -36,8 +36,8 @@ Cause constatée dans le code : pendant la lecture, l'app demande à l'appareil 
 
 ## 6. Version et script
 
-- Version : selon votre réponse à la question posée (le VersionCode 33 étant déjà envoyé sur Google Play, un nouvel envoi demande au minimum le code 34).
-- Nouveau script de build correspondant, notes de version courtes pour le test interne, historique des versions mis à jour.
+- Passage en 1.7.1 (VersionCode 34), comme vous l'avez choisi.
+- Nouveau script de build `radiosphere_v1_7_1.ps1` (le script 1.7.0 reste intact), notes de version courtes pour le test interne, historique des versions mis à jour.
 
 ## 7. Vérifications
 

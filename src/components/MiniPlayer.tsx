@@ -57,7 +57,7 @@ export function MiniPlayer() {
       className="fixed left-0 right-0 tv:start-[5.5rem] z-30 flex items-center gap-3 px-4 py-2 bg-secondary/80 backdrop-blur-lg border-t border-border cursor-pointer"
       style={{ bottom: tv ? 0 : 'calc(56px + max(env(safe-area-inset-bottom, 0px), 12px))' }}
       onClick={openFullScreen}
-      {...(tv ? { tabIndex: 0, role: "button", "aria-label": t("player.nowPlaying") } : {})}
+      {...(tv ? { tabIndex: 0, role: "button", "data-tv-miniplayer": "", "aria-label": t("player.nowPlaying") } : {})}
     >
       <div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center overflow-hidden flex-shrink-0" style={{ boxShadow: '0 4px 15px -3px hsla(250, 80%, 50%, 0.4), 0 2px 8px -2px hsla(220, 90%, 60%, 0.25)' }}>
         {currentStation.logo ? (
@@ -101,27 +101,32 @@ export function MiniPlayer() {
           )}
         </div>
       </div>
-      <button
-        onClick={e => { e.stopPropagation(); toggleFavorite(currentStation); }}
-        className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
-      >
-        <Heart className={`w-4 h-4 ${fav ? "fill-[hsl(280,80%,60%)] text-[hsl(280,80%,60%)]" : ""}`} />
-      </button>
-      {isPremium && (
+      {/* On TV the bar only opens the full-screen player, which holds every control */}
+      {!tv && (
+        <>
         <button
-          onClick={e => { e.stopPropagation(); setShowEqualizer(true); }}
+          onClick={e => { e.stopPropagation(); toggleFavorite(currentStation); }}
           className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
-          aria-label={t("equalizer.title")}
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <Heart className={`w-4 h-4 ${fav ? "fill-[hsl(280,80%,60%)] text-[hsl(280,80%,60%)]" : ""}`} />
         </button>
+        {isPremium && (
+          <button
+            onClick={e => { e.stopPropagation(); setShowEqualizer(true); }}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
+            aria-label={t("equalizer.title")}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+          </button>
+        )}
+        <button
+          onClick={e => { e.stopPropagation(); togglePlay(); }}
+          className={`w-11 h-11 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all flex-shrink-0 ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+        >
+          {isBuffering ? <Loader2 className="w-5 h-5 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+        </button>
+        </>
       )}
-      <button
-        onClick={e => { e.stopPropagation(); togglePlay(); }}
-        className={`w-11 h-11 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all flex-shrink-0 ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
-      >
-        {isBuffering ? <Loader2 className="w-5 h-5 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-      </button>
 
       <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />
     </div>

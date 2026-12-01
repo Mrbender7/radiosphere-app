@@ -357,6 +357,14 @@ html.tv [role="combobox"]:focus {
   outline-offset: 2px;
   box-shadow: 0 0 0 5px hsl(250 80% 60% / 0.3), 0 0 18px 4px hsl(220 90% 60% / 0.45), 0 0 30px 8px hsl(280 80% 60% / 0.25);
 }
+/* Room around the selected element when the page scrolls to it, so its frame is never cut */
+html.tv button, html.tv a, html.tv input, html.tv textarea, html.tv [tabindex], html.tv [role="button"],
+html.tv [role="slider"], html.tv [role="switch"], html.tv [role="combobox"] { scroll-margin: 16px; }
+/* The mini player touches the screen edges: its frame is drawn inside the bar */
+html.tv [data-tv-miniplayer]:focus {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px hsl(250 80% 60% / 0.3), inset 0 0 18px 4px hsl(220 90% 60% / 0.35);
+}
 html.tv .tv-side-nav { width: 5.5rem; }
 html.tv .tv-side-nav button:focus { outline-offset: -3px; }
 /* Blur is costly on TV chips */

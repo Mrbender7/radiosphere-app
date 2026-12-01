@@ -34,3 +34,8 @@
 - [ ] Guide utilisateur : paragraphe Google TV dans les 16 langues — non fait, à décider avec Franck
 - [ ] Validation réelle — attend le build de Franck : téléphone inchangé, émulateur Google TV, vraie TV (son, titres, touches Lecture/Pause, achat Premium, fenêtres « Notez-nous » et mise à jour), code Android et PS1 non exécutés ici
 - [ ] Play Console — action de Franck : ajouter le facteur de forme Android TV, bannière 1280x720, capture 1920x1080
+
+## Google TV : finitions 1.7.1 (34)
+- [x] Clavier fermé tant que OK n'est pas pressé, mini-lecteur sans boutons, surbrillance entière, contenu de la page avant le mini-lecteur, écran libre pour l'économiseur de la TV
+- [x] Script 1.7.1 (34), version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales, tests
+- [ ] Validation sur le téléviseur — attend le build de Franck : clavier Google TV sur OK, économiseur d'écran pendant la lecture (le son doit continuer)

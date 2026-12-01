@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_7_0.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_7_1.ps1", "utf8");
 
-  it("uses the requested version name 1.7.0 in the build and update metadata", () => {
+  it("uses the requested version name 1.7.1 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.7.0");
-    expect(metadata.latestVersion).toBe("1.7.0");
+    expect(versionName).toBe("1.7.1");
+    expect(metadata.latestVersion).toBe("1.7.1");
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
@@ -25,8 +25,8 @@ describe("approved Play Store release", () => {
     expect(script).not.toMatch(/"android\.permission\.USE_EXACT_ALARM"|"android\.permission\.USE_FULL_SCREEN_INTENT"/);
   });
 
-  it("uses the requested Google Play version code 33", () => {
+  it("uses the requested Google Play version code 34", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(33);
+    expect(Number(code)).toBe(34);
   });
 });

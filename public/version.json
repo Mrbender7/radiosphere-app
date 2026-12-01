@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.0",
-  "releaseNotes": "Radio Sphere arrive sur Google TV et Android TV, entièrement pilotable à la télécommande. Correction : les titres de chansons courts ne clignotent plus dans le lecteur plein écran.",
+  "latestVersion": "1.7.1",
+  "releaseNotes": "Google TV : le clavier ne s'ouvre plus tout seul, mini-lecteur simplifié, sélection toujours visible à l'écran et économiseur d'écran du téléviseur respecté.",
   "forceUpdate": false
 }

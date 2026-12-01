@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { pickNeighbor, type TvRect } from "@/lib/tvFocus";
-import { previewTvOverride } from "@/lib/tvMode";
+import { pickNeighbor, pickNeighborInAreaFirst, type TvRect } from "@/lib/tvFocus";
+import { previewTvOverride, shouldKeepScreenOn } from "@/lib/tvMode";
 
 const box = (left: number, top: number, w = 100, h = 100): TvRect => ({ left, top, right: left + w, bottom: top + h });
 
@@ -42,5 +42,33 @@ describe("TV mode switch", () => {
     expect(previewTvOverride("?tv=1", false)).toBe(true);
     expect(previewTvOverride("?tv=0", false)).toBe(false);
     expect(previewTvOverride("", false)).toBeNull();
+  });
+});
+
+describe("remote control: page content before the mini player", () => {
+  // Last result flush against the mini player, "more results" button further down the page
+  const lastResult = box(100, 400, 800, 60);
+  const moreButton = box(100, 468, 800, 44);
+  const miniPlayer = box(88, 460, 900, 56);
+
+  it("goes down to the 'more results' button before the mini player", () => {
+    expect(pickNeighborInAreaFirst(lastResult, [miniPlayer, moreButton], [false, true], "down")).toBe(1);
+  });
+  it("reaches the mini player once nothing is left below in the page", () => {
+    // the page has scrolled: the button now sits just above the mini player
+    const scrolledButton = box(100, 408, 800, 44);
+    const scrolledResult = box(100, 340, 800, 60);
+    expect(pickNeighborInAreaFirst(scrolledButton, [miniPlayer, scrolledResult], [false, true], "down")).toBe(0);
+  });
+  it("still leaves the page sideways towards the side menu", () => {
+    const menu = box(0, 380, 80, 60);
+    expect(pickNeighborInAreaFirst(lastResult, [menu, moreButton], [false, true], "left")).toBe(0);
+  });
+});
+
+describe("screen kept awake during playback", () => {
+  it("on phones and computers, never on a television so its screensaver can start", () => {
+    expect(shouldKeepScreenOn(false)).toBe(true);
+    expect(shouldKeepScreenOn(true)).toBe(false);
   });
 });

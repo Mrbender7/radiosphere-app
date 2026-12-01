@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
+import { isTv, shouldKeepScreenOn } from "@/lib/tvMode";
 import { RadioStation } from "@/types/radio";
 import { toast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
@@ -151,6 +152,8 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
 
 
   const requestWakeLock = useCallback(async () => {
+    // On a television the screen must be free to start its screensaver (OLED protection)
+    if (!shouldKeepScreenOn(isTv())) return;
     if ('wakeLock' in navigator) {
       try {
         wakeLockRef.current = await navigator.wakeLock.request('screen');

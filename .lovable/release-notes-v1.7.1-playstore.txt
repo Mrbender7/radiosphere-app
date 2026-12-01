@@ -1,0 +1,51 @@
+<en-US>
+Google TV: the keyboard now opens only when you press OK on a text field, simpler mini player, selection always fully visible, and the TV screensaver can start during playback.
+</en-US>
+<de-DE>
+Google TV: Die Tastatur öffnet sich nur noch nach OK auf einem Textfeld, einfacherer Mini-Player, Auswahl immer vollständig sichtbar, und der Bildschirmschoner des Fernsehers kann während der Wiedergabe starten.
+</de-DE>
+<en-GB>
+Google TV: the keyboard now opens only when you press OK on a text field, simpler mini player, selection always fully visible, and the TV screensaver can start during playback.
+</en-GB>
+<ar>
+Google TV: لوحة المفاتيح تُفتح الآن فقط عند الضغط على OK في حقل النص، مشغّل مصغّر أبسط، التحديد ظاهر دائمًا بالكامل، ويمكن لشاشة التوقف في التلفزيون أن تعمل أثناء التشغيل.
+</ar>
+<zh-CN>
+Google TV：仅在文本框上按“确定”时才会打开键盘，迷你播放器更简洁，选中项始终完整显示，播放时电视屏保可正常启动。
+</zh-CN>
+<zh-TW>
+Google TV：僅在文字欄位上按「確定」時才會開啟鍵盤，迷你播放器更簡潔，選取項目始終完整顯示，播放時電視螢幕保護程式可正常啟動。
+</zh-TW>
+<es-ES>
+Google TV: el teclado solo se abre al pulsar OK en un campo de texto, minirreproductor más sencillo, selección siempre visible por completo y el salvapantallas del televisor puede iniciarse durante la reproducción.
+</es-ES>
+<fr-FR>
+Google TV : le clavier ne s'ouvre plus que sur OK dans une zone de texte, mini-lecteur simplifié, sélection toujours entièrement visible, et l'économiseur d'écran du téléviseur peut démarrer pendant la lecture.
+</fr-FR>
+<hi-IN>
+Google TV: कीबोर्ड अब केवल टेक्स्ट फ़ील्ड पर OK दबाने पर खुलता है, मिनी प्लेयर सरल हुआ, चयन हमेशा पूरा दिखता है, और प्लेबैक के दौरान टीवी का स्क्रीनसेवर शुरू हो सकता है।
+</hi-IN>
+<ja-JP>
+Google TV：テキスト欄でOKを押したときだけキーボードが開くようになりました。ミニプレーヤーを簡素化し、選択枠が常に全体表示され、再生中もテレビのスクリーンセーバーが起動できます。
+</ja-JP>
+<nl-NL>
+Google TV: het toetsenbord opent alleen nog na OK op een tekstveld, eenvoudigere minispeler, selectie altijd volledig zichtbaar en de schermbeveiliging van de tv kan starten tijdens het afspelen.
+</nl-NL>
+<pl-PL>
+Google TV: klawiatura otwiera się dopiero po naciśnięciu OK w polu tekstowym, prostszy miniodtwarzacz, zaznaczenie zawsze w pełni widoczne, a wygaszacz ekranu telewizora może się włączyć podczas odtwarzania.
+</pl-PL>
+<pt-BR>
+Google TV: o teclado só abre ao pressionar OK em um campo de texto, miniplayer mais simples, seleção sempre totalmente visível e o protetor de tela da TV pode iniciar durante a reprodução.
+</pt-BR>
+<ru-RU>
+Google TV: клавиатура открывается только после нажатия OK в текстовом поле, мини-плеер стал проще, выделение всегда видно целиком, а заставка телевизора может включаться во время воспроизведения.
+</ru-RU>
+<sv-SE>
+Google TV: tangentbordet öppnas bara när du trycker OK i ett textfält, enklare minispelare, markeringen syns alltid helt och tv:ns skärmsläckare kan starta under uppspelning.
+</sv-SE>
+<tr-TR>
+Google TV: klavye artık yalnızca bir metin alanında OK'a basıldığında açılır, mini oynatıcı sadeleşti, seçim her zaman tümüyle görünür ve oynatma sırasında TV ekran koruyucusu başlayabilir.
+</tr-TR>
+<uk>
+Google TV: клавіатура відкривається лише після натискання OK у текстовому полі, мініплеєр став простішим, виділення завжди видно повністю, а заставка телевізора може вмикатися під час відтворення.
+</uk>

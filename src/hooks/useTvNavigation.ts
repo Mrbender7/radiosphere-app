@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { pickNeighbor, type TvDirection, type TvRect } from "@/lib/tvFocus";
+import { pickNeighborInAreaFirst, type TvDirection, type TvRect } from "@/lib/tvFocus";
 
 const FOCUSABLE =
   'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="slider"], [role="switch"], [role="combobox"], [role="tab"]';
@@ -62,7 +62,44 @@ function rectOf(el: HTMLElement): TvRect {
   return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
 }
 
+const TEXT_TYPES = ["text", "search", "email", "url", "number", "password", "tel"];
+const SAVED_INPUTMODE = "data-tv-inputmode";
+/** The text field whose on-screen keyboard was opened with OK, if any. */
+let editingField: HTMLElement | null = null;
+
+function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
+  if (el instanceof HTMLTextAreaElement) return true;
+  return el instanceof HTMLInputElement && TEXT_TYPES.includes(el.type);
+}
+
+/** Selecting a text field must not open the keyboard: it stays closed until OK is pressed. */
+function closeKeyboardFor(el: HTMLElement) {
+  if (el === editingField || el.hasAttribute(SAVED_INPUTMODE)) return;
+  el.setAttribute(SAVED_INPUTMODE, el.getAttribute("inputmode") ?? "");
+  el.setAttribute("inputmode", "none");
+}
+
+function restoreKeyboardFor(el: HTMLElement) {
+  if (!el.hasAttribute(SAVED_INPUTMODE)) return;
+  const saved = el.getAttribute(SAVED_INPUTMODE);
+  if (saved) el.setAttribute("inputmode", saved);
+  else el.removeAttribute("inputmode");
+  el.removeAttribute(SAVED_INPUTMODE);
+}
+
+/** The page (or list) that scrolls around an element; null when it sits in a fixed bar. */
+function scrollAreaOf(el: HTMLElement): HTMLElement | null {
+  let node = el.parentElement;
+  while (node && node !== document.body) {
+    const overflow = getComputedStyle(node).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && node.scrollHeight > node.clientHeight + 1) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
 function focusElement(el: HTMLElement) {
+  if (isTextField(el)) closeKeyboardFor(el);
   el.focus({ preventScroll: true });
   el.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -82,11 +119,12 @@ function keepsArrow(el: HTMLElement, direction: TvDirection): boolean {
   }
   if (el instanceof HTMLInputElement) {
     if (el.type === "range") return horizontal;
-    if (["text", "search", "email", "url", "number", "password", "tel"].includes(el.type)) {
-      return horizontal && el.value.length > 0;
+    if (TEXT_TYPES.includes(el.type)) {
+      // Arrows move the caret only while the keyboard is open
+      return el === editingField && horizontal && el.value.length > 0;
     }
   }
-  return el instanceof HTMLTextAreaElement;
+  return el instanceof HTMLTextAreaElement && el === editingField;
 }
 
 /**
@@ -124,6 +162,17 @@ export function useTvNavigation(enabled: boolean) {
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
       if (!direction) {
+        // OK on a selected text field opens its keyboard
+        if (event.key === "Enter" && isTextField(active) && active !== editingField) {
+          event.preventDefault();
+          event.stopPropagation();
+          editingField = active;
+          restoreKeyboardFor(active);
+          // The keyboard only appears on a fresh focus
+          active.blur();
+          active.focus({ preventScroll: true });
+          return;
+        }
         // OK on an element that is not a native button
         if (event.key === "Enter" && active && !["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA"].includes(active.tagName)
           && !active.closest('[role="listbox"], [role="menu"]')
@@ -146,7 +195,9 @@ export function useTvNavigation(enabled: boolean) {
         return;
       }
       const candidates = tvFocusables(area).filter(el => el !== active);
-      const index = pickNeighbor(rectOf(active), candidates.map(rectOf), direction);
+      const page = scrollAreaOf(active);
+      const sameArea = candidates.map(el => !!page && page.contains(el));
+      const index = pickNeighborInAreaFirst(rectOf(active), candidates.map(rectOf), sameArea, direction);
       if (index >= 0) focusElement(candidates[index]);
     };
 
@@ -180,9 +231,30 @@ export function useTvNavigation(enabled: boolean) {
       }
       if (!active || active === document.body || !active.isConnected || !scope.contains(active)) focusDefault(scope);
     };
+    const closeAllKeyboards = () => {
+      document.querySelectorAll<HTMLElement>("input, textarea").forEach(el => {
+        if (isTextField(el)) closeKeyboardFor(el);
+      });
+    };
     const observer = new MutationObserver(() => {
+      closeAllKeyboards();
       if (!frame) frame = requestAnimationFrame(syncScope);
     });
+    // A field that takes the selection by itself (search box of a list) keeps its keyboard closed too.
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (isTextField(target)) closeKeyboardFor(target);
+    };
+    // Leaving a field closes it again for the next visit.
+    const onFocusOut = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || target !== editingField) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement === target) return; // our own refocus that opens the keyboard
+        editingField = null;
+        closeKeyboardFor(target);
+      });
+    };
     observer.observe(document.body, { childList: true, subtree: true });
 
     // Most televisions have no web browser: show the address instead of opening it.
@@ -196,10 +268,17 @@ export function useTvNavigation(enabled: boolean) {
 
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("click", onClick, true);
+    document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("focusout", onFocusOut, true);
+    closeAllKeyboards();
     syncScope();
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("click", onClick, true);
+      document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("focusout", onFocusOut, true);
+      editingField = null;
+      document.querySelectorAll<HTMLElement>(`[${SAVED_INPUTMODE}]`).forEach(restoreKeyboardFor);
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };

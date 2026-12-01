@@ -2,6 +2,23 @@
 
 ---
 
+## v1.7.1 — Décembre 2026 — *Google TV : finitions*
+
+**Statut :** En préparation (test interne)
+**Package :** `com.fhm.radiosphere` — VersionCode **34**
+**Script :** `radiosphere_v1_7_1.ps1` (`radiosphere_v1_7_0.ps1` intact)
+
+Uniquement sur TV, téléphone inchangé :
+- ⌨️ **Clavier** : une zone de texte sélectionnée reste clavier fermé ; OK l'ouvre (`useTvNavigation`, `inputmode="none"` jusqu'à OK).
+- 🎚️ **Mini-lecteur** : boutons lecture, favori et égaliseur retirés ; OK ouvre le lecteur plein écran.
+- 🔆 **Surbrillance** : cadre du mini-lecteur dessiné vers l'intérieur, marge de défilement autour de l'élément sélectionné.
+- 🎮 **Télécommande** : le contenu de la page est parcouru avant le mini-lecteur (`pickNeighborInAreaFirst`), le bouton « Plus de stations » redevient accessible.
+- 🌙 **Économiseur d'écran** : l'app ne garde plus l'écran allumé pendant la lecture sur TV (`shouldKeepScreenOn`).
+- Notes Play Store : `.lovable/release-notes-v1.7.1-playstore.txt` (17 locales).
+- À valider sur le téléviseur : ouverture réelle du clavier sur OK, démarrage de l'économiseur d'écran avec le son qui continue.
+
+---
+
 ## v1.7.0 — Novembre 2026 — *Google TV / Android TV*
 
 **Statut :** En préparation

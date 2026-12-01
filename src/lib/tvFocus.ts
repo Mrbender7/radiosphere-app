@@ -58,3 +58,20 @@ export function pickNeighbor(current: TvRect, candidates: TvRect[], direction: T
 
   return best;
 }
+
+/**
+ * Same as `pickNeighbor`, but the elements flagged in `sameArea` (those sharing the scrolling
+ * page of the current element) are tried first. A bar pinned over the page, such as the mini
+ * player, is reached only once nothing is left that way in the page itself.
+ */
+export function pickNeighborInAreaFirst(
+  current: TvRect,
+  candidates: TvRect[],
+  sameArea: boolean[],
+  direction: TvDirection,
+): number {
+  const inside = candidates.map((_, index) => index).filter(index => sameArea[index]);
+  const local = pickNeighbor(current, inside.map(index => candidates[index]), direction);
+  if (local >= 0) return inside[local];
+  return pickNeighbor(current, candidates, direction);
+}

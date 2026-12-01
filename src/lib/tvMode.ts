@@ -82,3 +82,8 @@ export async function initTvMode(timeoutMs = 400): Promise<boolean> {
   }
   return tv;
 }
+
+/** Playback keeps the screen awake on phones and computers, never on a television (OLED burn-in). */
+export function shouldKeepScreenOn(onTv: boolean): boolean {
+  return !onTv;
+}

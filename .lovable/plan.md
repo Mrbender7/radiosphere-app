@@ -1,4 +1,4 @@
-# Google TV : clavier sur OK, cœur et mini-lecteur accessibles à la télécommande
+# Google TV : clavier sur OK, cœur, mini-lecteur et catégories accessibles à la télécommande
 
 Tout ce qui suit ne concerne que le mode TV. Le téléphone reste strictement inchangé.
 
@@ -29,15 +29,26 @@ Aujourd'hui le cœur est volontairement sauté (un seul arrêt par station). Nou
 - OK sur le mini-lecteur : ouvre le lecteur plein écran (inchangé).
 - La descente jusqu'en bas de liste vers le mini-lecteur reste possible, comme aujourd'hui.
 
-## 4. Version 1.7.2 (VersionCode 35)
+## 4. Catégories de l'accueil
+
+Constat vérifié dans le code : les catégories (« Explorer par genre ») sont bien présentes en bas de l'accueil, mais la télécommande les ignore. Ce sont les seules cases de l'accueil qui ne sont pas déclarées comme des boutons, donc la sélection ne peut pas s'y poser ni faire défiler la page jusqu'à elles.
+
+Correction :
+- Chaque catégorie devient sélectionnable en mode TV (4 par ligne), avec le contour lumineux habituel.
+- OK ouvre la recherche filtrée sur ce genre, comme un appui sur téléphone.
+- Flèche bas depuis la dernière rangée de stations : la page descend jusqu'aux catégories.
+- Passage en revue des autres zones cliquables de l'app qui auraient le même défaut (cases non déclarées comme boutons), corrigées de la même façon.
+
+## 5. Version 1.7.2 (VersionCode 35)
 
 - Nouveau script `radiosphere_v1_7_2.ps1` ; le script 1.7.1 reste intact.
 - Fichiers de version, fenêtre de mise à jour, historique des versions.
 - Notes Play Store dans les 17 locales, avec balises prêtes à coller.
 
-## 5. Vérifications
+## 6. Vérifications
 
 - Aperçu en mode TV simulé : parcours station → cœur → (trois points) → mini-lecteur → retour, en recherche et en favoris ; haut / bas depuis le cœur ; OK sur le cœur.
+- Aperçu en mode TV simulé : descente jusqu'aux catégories de l'accueil, sélection et ouverture d'un genre.
 - Aperçu téléphone : aucun changement visuel ni de comportement.
 - À tester sur votre téléviseur (impossible ici) : ouverture réelle du clavier sur OK.
 
@@ -47,6 +58,7 @@ Aujourd'hui le cœur est volontairement sauté (un seul arrêt par station). Nou
 - `src/hooks/useTvNavigation.ts` : sur OK dans un champ, restaurer `inputmode`, refocus, puis appel natif `showKeyboard` ; repli actuel conservé hors Android.
 - `src/lib/tvFocus.ts` : règle pure pour les contrôles imbriqués (droite = entrer dans la carte, gauche = revenir, haut / bas calculés depuis la carte parente) et pour le saut vers la barre épinglée quand rien ne se trouve à droite dans la page ; mémorisation de l'élément d'origine pour le retour depuis `[data-tv-miniplayer]`.
 - `tvFocusables` : les contrôles imbriqués ne sont plus exclus, mais ne sont candidats que depuis leur carte.
+- `src/pages/HomePage.tsx` : `GenreCard` est un `div` avec `onClick`, absent du sélecteur `FOCUSABLE` ; lui donner `role="button"` et `tabIndex={0}` en mode TV uniquement (`useTvMode`), l'activation par OK étant déjà gérée pour `role="button"`. Même traitement pour les autres `div`/`span` cliquables trouvés à l'audit.
 - `src/index.css` : contour de sélection pour le cœur sous `html.tv`.
 - Tests : nouveaux cas dans `src/test/tvFocus.test.ts` (carte → cœur → mini-lecteur → retour, haut / bas depuis le cœur) ; `src/test/releaseVersion.test.ts` mis à jour pour la 1.7.2.
 - `AGENTS.md` : mise à jour des règles « un seul arrêt par carte » et « clavier TV ».

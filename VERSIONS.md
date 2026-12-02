@@ -2,6 +2,21 @@
 
 ---
 
+## v1.7.3 — Décembre 2026 — *Google TV : saisie de texte*
+
+**Statut :** En préparation (test interne)
+**Package :** `com.fhm.radiosphere` — VersionCode **36**
+**Script :** `radiosphere_v1_7_3.ps1` (`radiosphere_v1_7_2.ps1` intact)
+
+Uniquement sur TV, téléphone inchangé :
+- ⌨️ **Saisie de texte** : OK sur une zone de texte ouvre une fenêtre de saisie Android avec le clavier du téléviseur (`RadioAutoPlugin.promptText`) ; valider recopie le texte dans le champ, Retour ou Annuler ne change rien. Règle dans `src/lib/tvTextEntry.ts`, testée.
+- Cause : sur le Peaq PGS4000, la demande de clavier pour la page web (`showKeyboard`, 1.7.2) restait sans effet dans tous les champs ; elle est retirée, la page web n'ouvre plus jamais son propre clavier sur TV.
+- Conséquence : sur TV, les résultats se mettent à jour à la validation et non lettre par lettre.
+- Notes Play Store : `.lovable/release-notes-v1.7.3-playstore.txt` (17 locales).
+- À valider sur le téléviseur : ouverture de la fenêtre et du clavier dans la recherche, les filtres genre et pays, la minuterie et le nom d'une collection.
+
+---
+
 ## v1.7.2 — Décembre 2026 — *Google TV : télécommande*
 
 **Statut :** En préparation (test interne)

@@ -1,0 +1,51 @@
+<en-US>
+Google TV: pressing OK on a text field now opens a text entry window with the TV keyboard. Confirm to send your text to the search box or filter; Back closes it without changing anything.
+</en-US>
+<de-DE>
+Google TV: OK auf einem Textfeld öffnet jetzt ein Eingabefenster mit der TV-Tastatur. Bestätigen übernimmt den Text in die Suche oder den Filter; Zurück schließt das Fenster ohne Änderung.
+</de-DE>
+<en-GB>
+Google TV: pressing OK on a text field now opens a text entry window with the TV keyboard. Confirm to send your text to the search box or filter; Back closes it without changing anything.
+</en-GB>
+<ar>
+Google TV: الضغط على OK في حقل نصي يفتح الآن نافذة إدخال مع لوحة مفاتيح التلفزيون. أكِّد لإرسال النص إلى البحث أو الفلتر؛ زر الرجوع يغلق النافذة دون أي تغيير.
+</ar>
+<zh-CN>
+Google TV：在文本框上按 OK 现在会打开带电视键盘的输入窗口。确认后文字会填入搜索框或筛选条件；按返回键关闭窗口，不作任何更改。
+</zh-CN>
+<zh-TW>
+Google TV：在文字欄位上按 OK 現在會開啟附電視鍵盤的輸入視窗。確認後文字會填入搜尋框或篩選條件；按返回鍵關閉視窗，不做任何變更。
+</zh-TW>
+<es-ES>
+Google TV: pulsar OK en un campo de texto abre ahora una ventana de escritura con el teclado del televisor. Confirma para enviar el texto a la búsqueda o al filtro; Atrás la cierra sin cambiar nada.
+</es-ES>
+<fr-FR>
+Google TV : appuyer sur OK dans une zone de texte ouvre désormais une fenêtre de saisie avec le clavier du téléviseur. Validez pour envoyer le texte à la recherche ou au filtre ; Retour ferme la fenêtre sans rien changer.
+</fr-FR>
+<hi-IN>
+Google TV: टेक्स्ट फ़ील्ड पर OK दबाने से अब टीवी कीबोर्ड वाली एक इनपुट विंडो खुलती है। पुष्टि करने पर टेक्स्ट खोज या फ़िल्टर में चला जाता है; Back बिना कुछ बदले विंडो बंद कर देता है।
+</hi-IN>
+<ja-JP>
+Google TV：テキスト欄で OK を押すと、テレビのキーボード付きの入力ウィンドウが開くようになりました。確定すると検索やフィルターに文字が入り、戻るボタンでは何も変更せずに閉じます。
+</ja-JP>
+<nl-NL>
+Google TV: op OK drukken in een tekstveld opent nu een invoervenster met het toetsenbord van de tv. Bevestig om de tekst naar de zoekbalk of het filter te sturen; Terug sluit het venster zonder iets te wijzigen.
+</nl-NL>
+<pl-PL>
+Google TV: naciśnięcie OK w polu tekstowym otwiera teraz okno wpisywania z klawiaturą telewizora. Zatwierdź, aby przenieść tekst do wyszukiwania lub filtra; Wstecz zamyka okno bez zmian.
+</pl-PL>
+<pt-BR>
+Google TV: pressionar OK em um campo de texto agora abre uma janela de digitação com o teclado da TV. Confirme para enviar o texto à busca ou ao filtro; Voltar fecha a janela sem alterar nada.
+</pt-BR>
+<ru-RU>
+Google TV: нажатие OK в текстовом поле теперь открывает окно ввода с клавиатурой телевизора. Подтвердите, чтобы передать текст в поиск или фильтр; кнопка «Назад» закрывает окно без изменений.
+</ru-RU>
+<sv-SE>
+Google TV: när du trycker OK i ett textfält öppnas nu ett inmatningsfönster med tv:ns tangentbord. Bekräfta för att skicka texten till sökningen eller filtret; Tillbaka stänger fönstret utan att ändra något.
+</sv-SE>
+<tr-TR>
+Google TV: bir metin alanında OK'e basmak artık TV klavyesiyle bir giriş penceresi açıyor. Onayladığınızda metin aramaya veya filtreye aktarılır; Geri tuşu hiçbir şeyi değiştirmeden pencereyi kapatır.
+</tr-TR>
+<uk>
+Google TV: натискання OK у текстовому полі тепер відкриває вікно введення з клавіатурою телевізора. Підтвердьте, щоб передати текст у пошук або фільтр; кнопка «Назад» закриває вікно без змін.
+</uk>

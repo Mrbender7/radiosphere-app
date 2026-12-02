@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
+import { textEntryRequest, textEntryResult, type TextEntryAnswer, type TextEntryRequest } from "@/lib/tvTextEntry";
 import { isClippedAway, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
 import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
@@ -124,25 +125,65 @@ function rectOf(el: HTMLElement): TvRect {
 
 const TEXT_TYPES = ["text", "search", "email", "url", "number", "password", "tel"];
 const SAVED_INPUTMODE = "data-tv-inputmode";
-/** The text field whose on-screen keyboard was opened with OK, if any. */
-let editingField: HTMLElement | null = null;
+/** True while the Android entry window is open. */
+let entryOpen = false;
 
 function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
   if (el instanceof HTMLTextAreaElement) return true;
   return el instanceof HTMLInputElement && TEXT_TYPES.includes(el.type);
 }
 
-/** The television only shows its keyboard when Android itself is asked to. */
-function askNativeKeyboard() {
-  if (!Capacitor.isNativePlatform()) return;
-  window.setTimeout(() => {
-    RadioAutoPlugin.showKeyboard().catch(() => {});
-  }, 60);
+/**
+ * The television's own text entry window. The WebView keyboard is unreliable on TV, so Android
+ * shows a real text field; the browser preview (`?tv=1`) stands in with the browser's prompt.
+ */
+async function askText(request: TextEntryRequest): Promise<TextEntryAnswer> {
+  if (Capacitor.isNativePlatform()) return RadioAutoPlugin.promptText(request);
+  const typed = window.prompt(request.hint, request.value);
+  return typed === null ? { cancelled: true } : { value: typed, cancelled: false };
 }
 
-/** Selecting a text field must not open the keyboard: it stays closed until OK is pressed. */
+/** Writes the text so that React-controlled fields take it into account. */
+function writeText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+  if (setter) setter.call(el, text);
+  else el.value = text;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement): string {
+  return el.getAttribute("aria-label") || el.labels?.[0]?.textContent || "";
+}
+
+function openTextEntry(el: HTMLInputElement | HTMLTextAreaElement) {
+  if (entryOpen) return;
+  const request = textEntryRequest({
+    value: el.value,
+    type: el.getAttribute("type") ?? "text",
+    placeholder: el.getAttribute("placeholder"),
+    label: fieldLabel(el),
+    readOnly: el.readOnly,
+    disabled: el.disabled,
+  });
+  if (!request) return;
+  entryOpen = true;
+  askText(request)
+    .then(answer => {
+      if (!el.isConnected) return;
+      const next = textEntryResult(el.value, answer, el.maxLength);
+      if (next !== null) writeText(el, next);
+    })
+    .catch(() => {})
+    .finally(() => {
+      entryOpen = false;
+      if (el.isConnected) el.focus({ preventScroll: true });
+    });
+}
+
+/** On TV the WebView never opens its own keyboard: text is typed in the Android entry window. */
 function closeKeyboardFor(el: HTMLElement) {
-  if (el === editingField || el.hasAttribute(SAVED_INPUTMODE)) return;
+  if (el.hasAttribute(SAVED_INPUTMODE)) return;
   el.setAttribute(SAVED_INPUTMODE, el.getAttribute("inputmode") ?? "");
   el.setAttribute("inputmode", "none");
 }
@@ -187,12 +228,9 @@ function keepsArrow(el: HTMLElement, direction: TvDirection): boolean {
   }
   if (el instanceof HTMLInputElement) {
     if (el.type === "range") return horizontal;
-    if (TEXT_TYPES.includes(el.type)) {
-      // Arrows move the caret only while the keyboard is open
-      return el === editingField && horizontal && el.value.length > 0;
-    }
   }
-  return el instanceof HTMLTextAreaElement && el === editingField;
+  // Text is typed in the Android entry window, so the arrows always move the selection
+  return false;
 }
 
 /**
@@ -232,20 +270,13 @@ export function useTvNavigation(enabled: boolean) {
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
       if (!direction) {
-        // OK on a selected text field opens its keyboard
-        if (event.key === "Enter" && isTextField(active) && active !== editingField) {
+        // OK on a selected text field opens the Android entry window
+        if (event.key === "Enter" && isTextField(active)) {
           event.preventDefault();
           event.stopPropagation();
-          editingField = active;
-          restoreKeyboardFor(active);
-          // The keyboard only appears on a fresh focus
-          active.blur();
-          active.focus({ preventScroll: true });
-          askNativeKeyboard();
+          openTextEntry(active);
           return;
         }
-        // OK again on the field being edited: bring the keyboard back if Back closed it
-        if (event.key === "Enter" && active && active === editingField) askNativeKeyboard();
         // OK on an element that is not a native button
         if (event.key === "Enter" && active && !["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA"].includes(active.tagName)
           && !active.closest('[role="listbox"], [role="menu"]')
@@ -364,16 +395,6 @@ export function useTvNavigation(enabled: boolean) {
       const target = event.target as HTMLElement | null;
       if (isTextField(target)) closeKeyboardFor(target);
     };
-    // Leaving a field closes it again for the next visit.
-    const onFocusOut = (event: FocusEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target || target !== editingField) return;
-      requestAnimationFrame(() => {
-        if (document.activeElement === target) return; // our own refocus that opens the keyboard
-        editingField = null;
-        closeKeyboardFor(target);
-      });
-    };
     observer.observe(document.body, { childList: true, subtree: true });
 
     // Most televisions have no web browser: show the address instead of opening it.
@@ -388,15 +409,12 @@ export function useTvNavigation(enabled: boolean) {
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("click", onClick, true);
     document.addEventListener("focusin", onFocusIn, true);
-    document.addEventListener("focusout", onFocusOut, true);
     closeAllKeyboards();
     syncScope();
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("click", onClick, true);
       document.removeEventListener("focusin", onFocusIn, true);
-      document.removeEventListener("focusout", onFocusOut, true);
-      editingField = null;
       document.querySelectorAll<HTMLElement>(`[${SAVED_INPUTMODE}]`).forEach(restoreKeyboardFor);
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);

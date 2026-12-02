@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.2",
-  "releaseNotes": "Google TV : le clavier s'ouvre sur OK, le cœur et le mini-lecteur sont accessibles avec la flèche droite, et les catégories de l'accueil sont sélectionnables.",
+  "latestVersion": "1.7.3",
+  "releaseNotes": "Google TV : OK sur une zone de texte ouvre une fenêtre de saisie avec le clavier du téléviseur.",
   "forceUpdate": false
 }

@@ -43,7 +43,7 @@
 ## Google TV : télécommande 1.7.2 (35)
 - [x] Clavier demandé à Android sur OK, cœur et trois points à la flèche droite, mini-lecteur en bout de ligne, catégories de l'accueil sélectionnables
 - [x] Script 1.7.2 (35), version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales, tests
-- [ ] Validation sur le téléviseur — attend le build de Franck : ouverture réelle du clavier Google TV sur OK
+- [x] Test sur le Peaq PGS4000 : le clavier ne s'ouvre dans aucun champ → remplacé en 1.7.3
 
 ## Finitions 1.7.2 (35) : égaliseur, réglages TV, images
 - [x] Égaliseur : attend la première station, ne se bloque plus, messages en 16 langues, test
@@ -53,3 +53,8 @@
 - [ ] Validation sur le téléviseur — attend le build de Franck : égaliseur au lancement, rapidité des images
 - [ ] Station sans autorisation de traitement du son quand l'égaliseur tourne déjà : comportement à confirmer sur appareil (risque : la station ne démarre pas) — une correction demanderait un second lecteur audio, à décider avec Franck
 - [x] Page de bienvenue TV : encarts retirés, « Commencer » sélectionné d'emblée, navigation vérifiée dans l'aperçu
+
+## Google TV : saisie de texte 1.7.3 (36)
+- [x] Fenêtre de saisie Android sur OK (`promptText`), texte recopié dans le champ, règle testée
+- [x] Script 1.7.3 (36), version.json, UpdateModal, WelcomePage, VERSIONS.md, about.md, notes Play Store 17 locales
+- [ ] Validation sur le téléviseur — attend le build de Franck : fenêtre et clavier dans la recherche, les filtres, la minuterie et le nom d'une collection

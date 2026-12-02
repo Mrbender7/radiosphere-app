@@ -57,28 +57,119 @@ public class RadioAutoPlugin extends Plugin {
     }
 
     /**
-     * Shows the on-screen keyboard for the text field focused in the WebView.
-     * On Google TV the WebView does not open it by itself when the remote presses OK.
+     * Google TV text entry: opens an Android window holding a real text field, so the
+     * television keyboard always appears (the WebView keyboard is unreliable on TV).
+     * Resolves with { value, cancelled }.
      */
     @PluginMethod
-    public void showKeyboard(final PluginCall call) {
-        try {
-            getActivity().runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        android.view.View web = getBridge().getWebView();
-                        web.requestFocus();
-                        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
-                                getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-                        if (imm != null) imm.showSoftInput(web, 0);
-                    } catch (Exception ignored) {
+    public void promptText(final PluginCall call) {
+        final String value = call.getString("value", "");
+        final String hint = call.getString("hint", "");
+        final boolean password = Boolean.TRUE.equals(call.getBoolean("password", false));
+        final boolean numeric = Boolean.TRUE.equals(call.getBoolean("numeric", false));
+        final android.app.Activity activity = getActivity();
+        if (activity == null) {
+            resolveTextEntry(call, null, true);
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final boolean[] answered = { false };
+                    final android.widget.EditText input = new android.widget.EditText(activity);
+                    int type = numeric ? android.text.InputType.TYPE_CLASS_NUMBER : android.text.InputType.TYPE_CLASS_TEXT;
+                    if (password) {
+                        type |= numeric ? android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                                : android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;
                     }
-                    call.resolve();
+                    input.setInputType(type);
+                    input.setSingleLine(true);
+                    input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                            | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+                    input.setText(value == null ? "" : value);
+                    input.setSelection(input.getText().length());
+
+                    int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
+                    android.widget.FrameLayout box = new android.widget.FrameLayout(activity);
+                    box.setPadding(pad, pad / 2, pad, 0);
+                    box.addView(input, new android.widget.FrameLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+
+                    android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(
+                            activity, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+                    if (hint != null && hint.length() > 0) builder.setTitle(hint);
+                    builder.setView(box);
+                    builder.setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            if (answered[0]) return;
+                            answered[0] = true;
+                            resolveTextEntry(call, input.getText().toString(), false);
+                        }
+                    });
+                    builder.setNegativeButton(android.R.string.cancel, null);
+                    final android.app.AlertDialog dialog = builder.create();
+
+                    // Back, Cancel or a tap outside: nothing changes
+                    dialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                        @Override
+                        public void onDismiss(android.content.DialogInterface d) {
+                            if (answered[0]) return;
+                            answered[0] = true;
+                            resolveTextEntry(call, null, true);
+                        }
+                    });
+                    // The keyboard's own validation key
+                    input.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
+                        @Override
+                        public boolean onEditorAction(android.widget.TextView v, int actionId, android.view.KeyEvent event) {
+                            boolean enterKey = event != null
+                                    && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER
+                                    && event.getAction() == android.view.KeyEvent.ACTION_DOWN;
+                            if (actionId != android.view.inputmethod.EditorInfo.IME_ACTION_DONE && !enterKey) return false;
+                            if (!answered[0]) {
+                                answered[0] = true;
+                                resolveTextEntry(call, input.getText().toString(), false);
+                            }
+                            dialog.dismiss();
+                            return true;
+                        }
+                    });
+
+                    android.view.Window window = dialog.getWindow();
+                    if (window != null) {
+                        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                                | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                    }
+                    dialog.show();
+                    input.requestFocus();
+                    input.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                                        activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                                if (imm != null) imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    });
+                } catch (Exception e) {
+                    resolveTextEntry(call, null, true);
                 }
-            });
-        } catch (Exception e) {
-            call.resolve();
+            }
+        });
+    }
+
+    private void resolveTextEntry(PluginCall call, String value, boolean cancelled) {
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        if (value != null) ret.put("value", value);
+        ret.put("cancelled", cancelled);
+        try {
+            call.resolve(ret);
+        } catch (Exception ignored) {
         }
     }
 

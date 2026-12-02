@@ -14,7 +14,7 @@ Uniquement sur TV, téléphone inchangé :
 - 🎚️ **Mini-lecteur** : flèche droite en bout de ligne = mini-lecteur ; haut ou gauche = retour à l'élément d'origine.
 - 🎼 **Catégories** : les cases « Explorer par genre » de l'accueil sont sélectionnables (elles n'étaient pas déclarées comme boutons).
 - 📂 **Réglages** : la télécommande ignore les options d'un menu replié (`isClippedAway`) ; OK sur le titre déroule le menu.
-
+- 👋 **Page de bienvenue** : sur TV, les quatre encarts et les réseaux sociaux sont retirés et « Commencer » est sélectionné d'emblée (`data-tv-autofocus`).
 Téléphone et TV :
 - 🎛️ **Égaliseur** : activé et mémorisé, il attend la première station au lancement au lieu d'afficher une erreur et de se bloquer (`equalizerStep`) ; l'interrupteur n'est plus grisé, chaque nouvelle station est réessayée, messages traduits en 16 langues.
 - 🖼️ **Images** : bouton TimeBack (2,3 Mo → 13 Ko) et image de remplacement (1,4 Mo → 53 Ko) allégés en WebP ; logos des favoris et des récents chargés en avance.

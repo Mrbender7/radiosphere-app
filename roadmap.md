@@ -52,3 +52,4 @@
 - [x] VERSIONS.md, notes Play Store 1.7.2, about.md
 - [ ] Validation sur le téléviseur — attend le build de Franck : égaliseur au lancement, rapidité des images
 - [ ] Station sans autorisation de traitement du son quand l'égaliseur tourne déjà : comportement à confirmer sur appareil (risque : la station ne démarre pas) — une correction demanderait un second lecteur audio, à décider avec Franck
+- [x] Page de bienvenue TV : encarts retirés, « Commencer » sélectionné d'emblée, navigation vérifiée dans l'aperçu

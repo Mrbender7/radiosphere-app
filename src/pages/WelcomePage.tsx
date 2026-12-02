@@ -4,6 +4,7 @@ import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, External
 import { SocialLinks } from "@/components/SocialLinks";
 import { requestAllPermissions } from "@/utils/permissions";
 import { isTv } from "@/lib/tvMode";
+import { useTvMode } from "@/hooks/useTvMode";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS, isRTL } from "@/i18n/translations";
 import translations from "@/i18n/translations";
@@ -27,6 +28,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
   const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLanguage);
   const t = (key: string) => translations[selectedLang][key] ?? key;
   const isRtl = isRTL(selectedLang);
+  const tv = useTvMode();
 
   // Live RTL preview while user picks a language on the welcome screen
   useEffect(() => {
@@ -64,7 +66,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
       </p>
 
       {/* Features grid */}
-      <div className="grid grid-cols-2 gap-3 w-full max-w-xs mb-10">
+      <div className="tv:hidden grid grid-cols-2 gap-3 w-full max-w-xs mb-10">
         {FEATURE_KEYS.map((key, i) => {
           const Icon = FEATURE_ICONS[i];
           return (
@@ -106,6 +108,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
       {/* Continue button */}
       <button
         onClick={handleContinue}
+        {...(tv ? { "data-tv-autofocus": "" } : {})}
         className="w-full max-w-xs py-3.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-[hsl(220,90%,56%)] to-[hsl(280,80%,56%)] text-white shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 transition-all duration-200 flex items-center justify-center gap-2"
       >
         {t("welcome.start")}
@@ -132,7 +135,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
         {t("common.website")}
       </a>
 
-      <SocialLinks className="mt-4" iconSize="w-4 h-4" />
+      <SocialLinks className="mt-4 tv:hidden" iconSize="w-4 h-4" />
 
       <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.7.2</p>
     </div>

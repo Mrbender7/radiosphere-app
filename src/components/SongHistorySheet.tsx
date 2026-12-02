@@ -7,7 +7,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { spotifySearchUrl, youtubeSearchUrl, SongHistoryEntry } from "@/lib/songHistory";
 import { cn } from "@/lib/utils";
-import stationPlaceholder from "@/assets/station-placeholder.png";
+import stationPlaceholder from "@/assets/station-placeholder.webp";
 
 interface SongHistorySheetProps {
   open: boolean;

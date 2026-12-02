@@ -110,3 +110,14 @@ export function rowExit(control: TvRect, row: TvRect, direction: TvDirection): "
   if (towardsRow) return "row";
   return direction === "right" ? "bar" : "page";
 }
+
+/**
+ * True when `rect` cannot be seen through `clip`, the box of an ancestor that hides what
+ * overflows it (a folded settings section squeezed to zero height): the remote skips it.
+ */
+export function isClippedAway(rect: TvRect, clip: TvRect): boolean {
+  if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return true;
+  const x = (rect.left + rect.right) / 2;
+  const y = (rect.top + rect.bottom) / 2;
+  return x < clip.left || x > clip.right || y < clip.top || y > clip.bottom;
+}

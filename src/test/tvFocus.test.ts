@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickNeighbor, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvRect } from "@/lib/tvFocus";
+import { pickNeighbor, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvRect, isClippedAway } from "@/lib/tvFocus";
 import { previewTvOverride, shouldKeepScreenOn } from "@/lib/tvMode";
 
 const box = (left: number, top: number, w = 100, h = 100): TvRect => ({ left, top, right: left + w, bottom: top + h });
@@ -106,5 +106,21 @@ describe("remote control: heart and menu of a station in a list", () => {
     const below = box(100, 280, 800, 72);
     const menuBelow = box(830, 302, 28, 28);
     expect(pickNeighbor(station, [menuBelow, below], "down")).toBe(1);
+  });
+});
+
+describe("isClippedAway", () => {
+  const option = { left: 20, top: 120, right: 300, bottom: 160 };
+
+  it("skips an option inside a folded section (zero height)", () => {
+    expect(isClippedAway(option, { left: 0, top: 100, right: 320, bottom: 100 })).toBe(true);
+  });
+
+  it("skips an option below the visible part of a section", () => {
+    expect(isClippedAway(option, { left: 0, top: 40, right: 320, bottom: 100 })).toBe(true);
+  });
+
+  it("keeps an option of an unfolded section", () => {
+    expect(isClippedAway(option, { left: 0, top: 100, right: 320, bottom: 400 })).toBe(false);
   });
 });

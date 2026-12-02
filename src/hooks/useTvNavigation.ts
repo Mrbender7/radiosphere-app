@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
-import { pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
+import { isClippedAway, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
 import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
 const FOCUSABLE =
@@ -23,7 +23,28 @@ function isUsable(el: HTMLElement): boolean {
   const rect = el.getBoundingClientRect();
   if (rect.width < 1 || rect.height < 1) return false;
   const style = getComputedStyle(el);
-  return style.visibility !== "hidden" && style.pointerEvents !== "none";
+  if (style.visibility === "hidden" || style.pointerEvents === "none") return false;
+  return !isHiddenByFold(el, rect);
+}
+
+const CLIPPING = ["hidden", "clip"];
+const SCROLLING = ["auto", "scroll"];
+
+/**
+ * Inside a folded section (settings menus squeezed to zero height) the options still exist
+ * behind the fold. The walk stops at the first scrolling ancestor: what a page scrolls out
+ * of view stays reachable.
+ */
+function isHiddenByFold(el: HTMLElement, rect: DOMRect): boolean {
+  let node = el.parentElement;
+  while (node && node !== document.body) {
+    const { overflowX, overflowY } = getComputedStyle(node);
+    if (SCROLLING.includes(overflowX) || SCROLLING.includes(overflowY)) return false;
+    if ((CLIPPING.includes(overflowX) || CLIPPING.includes(overflowY))
+      && isClippedAway(rect, node.getBoundingClientRect())) return true;
+    node = node.parentElement;
+  }
+  return false;
 }
 
 /** A list row whose own controls (heart, menu) are reached with left and right. */

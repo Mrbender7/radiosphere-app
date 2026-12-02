@@ -2,6 +2,8 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef, ty
 import { usePremium } from "@/contexts/PremiumContext";
 import { globalAudio } from "@/contexts/PlayerContext";
 import { toast } from "@/hooks/use-toast";
+import { useTranslation } from "@/contexts/LanguageContext";
+import { equalizerStep } from "@/lib/equalizerActivation";
 
 const STORAGE_KEY = "radiosphere_equalizer";
 const BANDS = [60, 170, 310, 600, 1000, 3000, 6000, 12000] as const;
@@ -176,27 +178,51 @@ async function detectSignal(timeoutMs = 4000): Promise<boolean> {
   return false;
 }
 
+/** The stream the audio element is playing, or "" when no station has started. */
+function playingStream(): string {
+  if (globalAudio.paused) return "";
+  const src = globalAudio.currentSrc || globalAudio.src;
+  // A replayed recording (blob) cannot be probed: keep waiting for the live stream.
+  if (!src || src === window.location.href || src.startsWith("blob:") || src.startsWith("data:")) return "";
+  return src;
+}
+
 export function EqualizerProvider({ children }: { children: ReactNode }) {
   const { isPremium } = usePremium();
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [settings, setSettings] = useState<EqualizerSettings>(readStored);
   const [isAvailable, setIsAvailable] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const activatingRef = useRef(false);
+  const [streamSrc, setStreamSrc] = useState(playingStream);
 
-  const disableAfterFailure = useCallback((description: string) => {
+  // The equalizer follows the station: each new stream gets a fresh try.
+  useEffect(() => {
+    const onPlaying = () => {
+      const src = playingStream();
+      if (src) setStreamSrc(src);
+    };
+    globalAudio.addEventListener("playing", onPlaying);
+    return () => globalAudio.removeEventListener("playing", onPlaying);
+  }, []);
+
+  const notify = useCallback((key: string) => {
+    const description = tRef.current(key);
+    setIsAvailable(false);
+    setError(description);
+    toast({ title: tRef.current("equalizer.toastTitle"), description, variant: "destructive" });
+  }, []);
+
+  /** The device itself cannot run the equalizer: switch it off for good. */
+  const disableAfterFailure = useCallback((key: string) => {
     setSettings((prev) => {
       const next = { ...prev, enabled: false };
       writeStored(next);
       return next;
     });
-    setIsAvailable(false);
-    setError(description);
-    toast({
-      title: "Égaliseur indisponible",
-      description,
-      variant: "destructive",
-    });
-  }, []);
+    notify(key);
+  }, [notify]);
 
   // Apply gains to filters whenever settings change
   useEffect(() => {
@@ -212,64 +238,64 @@ export function EqualizerProvider({ children }: { children: ReactNode }) {
     });
   }, [settings]);
 
-  // Activate the audio chain only when the current stream is CORS-capable
+  // Activate the audio chain once a station plays and its stream is CORS-capable
   useEffect(() => {
-    if (!isPremium || !settings.enabled) return;
-    if (audioContext) {
+    const step = equalizerStep({
+      premium: isPremium,
+      enabled: settings.enabled,
+      hasStream: !!streamSrc,
+      chainReady: !!audioContext,
+    });
+    if (step === "idle" || step === "wait") return;
+
+    // A new station (or the switch moved back on): forget the previous station's refusal.
+    setIsAvailable(true);
+    setError(null);
+
+    if (step === "resume") {
       resumeAudioContext();
       return;
     }
-    if (activatingRef.current) return;
-    activatingRef.current = true;
 
     let cancelled = false;
 
     (async () => {
-      try {
-        const src = globalAudio.currentSrc || globalAudio.src;
-        if (!src) {
-          disableAfterFailure("Lance d'abord une station avant d'activer l'égaliseur.");
-          return;
-        }
+      const corsOk = await streamSupportsCors(streamSrc);
+      if (cancelled) return;
+      if (!corsOk) {
+        // This station only: the choice stays saved and the next station tries again.
+        notify("equalizer.errStation");
+        return;
+      }
 
-        const corsOk = await streamSupportsCors(src);
-        if (cancelled) return;
-        if (!corsOk) {
-          disableAfterFailure("Cette station ne permet pas le traitement audio (CORS). La lecture continue normalement.");
-          return;
-        }
+      // The element must be CORS-clean BEFORE the source node is created,
+      // otherwise the Web Audio graph outputs silence.
+      globalAudio.crossOrigin = "anonymous";
+      reloadCurrentStream();
 
-        // The element must be CORS-clean BEFORE the source node is created,
-        // otherwise the Web Audio graph outputs silence.
-        globalAudio.crossOrigin = "anonymous";
-        reloadCurrentStream();
-
-        const result = initAudioChain();
-        if (!result.success) {
-          globalAudio.crossOrigin = null;
-          reloadCurrentStream();
-          disableAfterFailure("Le moteur audio n'a pas pu démarrer sur cet appareil.");
-          return;
-        }
-
-        await resumeAudioContext();
-
-        // Safety net: if the graph turns out silent anyway, restore playback.
-        const hasSignal = await detectSignal();
-        if (cancelled || hasSignal) return;
-
+      const result = initAudioChain();
+      if (!result.success) {
         globalAudio.crossOrigin = null;
         reloadCurrentStream();
-        disableAfterFailure("Le son était coupé par le traitement audio, l'égaliseur a été désactivé.");
-      } finally {
-        activatingRef.current = false;
+        disableAfterFailure("equalizer.errEngine");
+        return;
       }
+
+      await resumeAudioContext();
+
+      // Safety net: if the graph turns out silent anyway, restore playback.
+      const hasSignal = await detectSignal();
+      if (cancelled || hasSignal) return;
+
+      globalAudio.crossOrigin = null;
+      reloadCurrentStream();
+      disableAfterFailure("equalizer.errSilent");
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [isPremium, settings.enabled, disableAfterFailure]);
+  }, [isPremium, settings.enabled, streamSrc, notify, disableAfterFailure]);
 
   // Resume context on user interaction (mobile browsers often suspend it)
   useEffect(() => {

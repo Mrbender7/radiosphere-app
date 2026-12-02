@@ -18,3 +18,5 @@
 - Never hold the screen wake lock on TV (`shouldKeepScreenOn` in `src/lib/tvMode.ts`) — why: the television's screensaver protects OLED panels.
 - A release test reads the current `.ps1`; a version bump creates a new script and updates `src/test/releaseVersion.test.ts` with it — why: script, `version.json` and `UpdateModal` must agree.
 - Every `npm install` of a Capacitor package in the current `.ps1` is pinned to `$CapacitorMajor`, the major of `@capacitor/core` in `package.json`, and the script stops if `android/app/build.gradle` is missing — why: an unpinned install takes a new Capacitor major and leaves a folder Android Studio cannot import.
+- The remote skips anything clipped by a non-scrolling `overflow: hidden` ancestor (`isClippedAway` in `src/lib/tvFocus.ts`, applied in `isUsable`) — why: folded sections keep their controls in the DOM at zero height.
+- The equalizer activates only per `equalizerStep` in `src/lib/equalizerActivation.ts`: with no station playing it waits silently, and a station refusing CORS never turns the saved switch off — why: a saved "on" used to fail at launch and lock the switch until restart.

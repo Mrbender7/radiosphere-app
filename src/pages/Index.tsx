@@ -1,4 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
+import { preloadImages } from "@/lib/preloadImages";
+import tbmLogo from "@/assets/tbm-logo.webp";
+import stationPlaceholder from "@/assets/station-placeholder.webp";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
@@ -49,6 +52,11 @@ const Index = () => {
   const { setLanguage } = useTranslation();
   const tv = useTvMode();
   useTvNavigation(tv);
+
+  // Artwork is fetched ahead so tiles and the player do not pop in.
+  useEffect(() => {
+    preloadImages([tbmLogo, stationPlaceholder, ...recent.map(s => s.logo), ...favorites.map(s => s.logo)]);
+  }, [recent, favorites]);
 
   const [showSongHistory, setShowSongHistory] = useState(false);
   const openSongHistory = useCallback(() => setShowSongHistory(true), []);

@@ -13,8 +13,14 @@ Uniquement sur TV, téléphone inchangé :
 - ❤️ **Cœur** : dans les listes (recherche, favoris), flèche droite = cœur puis trois points, flèche gauche = retour sur la station, haut / bas = station voisine (`pickRowControl`, `rowExit`, `data-tv-row`).
 - 🎚️ **Mini-lecteur** : flèche droite en bout de ligne = mini-lecteur ; haut ou gauche = retour à l'élément d'origine.
 - 🎼 **Catégories** : les cases « Explorer par genre » de l'accueil sont sélectionnables (elles n'étaient pas déclarées comme boutons).
+- 📂 **Réglages** : la télécommande ignore les options d'un menu replié (`isClippedAway`) ; OK sur le titre déroule le menu.
+
+Téléphone et TV :
+- 🎛️ **Égaliseur** : activé et mémorisé, il attend la première station au lancement au lieu d'afficher une erreur et de se bloquer (`equalizerStep`) ; l'interrupteur n'est plus grisé, chaque nouvelle station est réessayée, messages traduits en 16 langues.
+- 🖼️ **Images** : bouton TimeBack (2,3 Mo → 13 Ko) et image de remplacement (1,4 Mo → 53 Ko) allégés en WebP ; logos des favoris et des récents chargés en avance.
 - Notes Play Store : `.lovable/release-notes-v1.7.2-playstore.txt` (17 locales).
-- À valider sur le téléviseur : ouverture réelle du clavier sur OK.
+- À valider sur le téléviseur : ouverture réelle du clavier sur OK, égaliseur au lancement.
+- Limite connue : une fois l'égaliseur en marche, une station qui interdit le traitement du son (CORS) peut ne pas démarrer ; à confirmer sur appareil.
 
 ---
 

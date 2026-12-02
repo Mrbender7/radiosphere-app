@@ -44,3 +44,11 @@
 - [x] Clavier demandé à Android sur OK, cœur et trois points à la flèche droite, mini-lecteur en bout de ligne, catégories de l'accueil sélectionnables
 - [x] Script 1.7.2 (35), version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales, tests
 - [ ] Validation sur le téléviseur — attend le build de Franck : ouverture réelle du clavier Google TV sur OK
+
+## Finitions 1.7.2 (35) : égaliseur, réglages TV, images
+- [x] Égaliseur : attend la première station, ne se bloque plus, messages en 16 langues, test
+- [x] Réglages TV : options des menus repliés ignorées par la télécommande, test
+- [x] Images allégées et préchargées (bouton TimeBack, image de remplacement, logos favoris et récents)
+- [x] VERSIONS.md, notes Play Store 1.7.2, about.md
+- [ ] Validation sur le téléviseur — attend le build de Franck : égaliseur au lancement, rapidité des images
+- [ ] Station sans autorisation de traitement du son quand l'égaliseur tourne déjà : comportement à confirmer sur appareil (risque : la station ne démarre pas) — une correction demanderait un second lecteur audio, à décider avec Franck

@@ -1017,7 +1017,7 @@ docs/                        # Privacy policy, Cast receiver HTML
 | Composant | Rôle | Détails techniques |
 |-----------|------|--------------------|
 | **`StationCard.tsx`** | Carte de station | Deux modes : **normal** (carte carrée avec artwork, nom, pays, bouton favori) et **compact** (ligne horizontale avec artwork miniature). La carte active a un border `primary` et affiche l'`AudioVisualizer` au lieu du bouton play. |
-| **`SmartArtwork.tsx`** | Image de station | Composant image avec fallback automatique vers `station-placeholder.png` si l'URL de logo est invalide ou en erreur. Gère le `onError` de l'`<img>`. |
+| **`SmartArtwork.tsx`** | Image de station | Composant image avec fallback automatique vers `station-placeholder.webp` si l'URL de logo est invalide ou en erreur. Gère le `onError` de l'`<img>`. |
 | **`GenreAnimations.tsx`** | Map des images de genres | Export d'un objet `genreImageMap` associant chaque genre (rock, jazz, electronic, etc.) à son image importée depuis `src/assets/genres/`. 24 genres couverts. |
 
 #### Modales & Dialogues
@@ -1095,8 +1095,8 @@ assets/
 │   └── 60s.png, 70s.png, 80s.png, 90s.png
 ├── new-radio-logo.png           # Logo principal de l'app
 ├── radio-sphere-logo.png        # Logo alternatif
-├── station-placeholder.png      # Placeholder pour stations sans artwork
-└── tbm-logo.png                 # Logo TimeBack Machine
+├── station-placeholder.webp      # Placeholder pour stations sans artwork
+└── tbm-logo.webp                 # Logo TimeBack Machine
 ```
 
 ---

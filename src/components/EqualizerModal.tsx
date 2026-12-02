@@ -103,7 +103,7 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
           <Switch
             checked={isEnabled}
             onCheckedChange={setEnabled}
-            disabled={!isPremium || !isAvailable}
+            disabled={!isPremium}
             aria-label={t("equalizer.enable")}
           />
         </div>

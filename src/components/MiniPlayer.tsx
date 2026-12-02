@@ -9,7 +9,7 @@ import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { useTvMode } from "@/hooks/useTvMode";
 import { EqualizerModal } from "@/components/EqualizerModal";
-import stationPlaceholder from "@/assets/station-placeholder.png";
+import stationPlaceholder from "@/assets/station-placeholder.webp";
 
 const MARQUEE_SPEED = 40; // pixels per second — constant speed
 
@@ -61,7 +61,7 @@ export function MiniPlayer() {
     >
       <div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center overflow-hidden flex-shrink-0" style={{ boxShadow: '0 4px 15px -3px hsla(250, 80%, 50%, 0.4), 0 2px 8px -2px hsla(220, 90%, 60%, 0.25)' }}>
         {currentStation.logo ? (
-          <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
+          <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
         ) : (
           <img src={stationPlaceholder} alt={currentStation.name} className="w-full h-full object-cover" />
         )}

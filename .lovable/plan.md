@@ -31,7 +31,8 @@
 - Limite : une radio dont le site interdit la conservation de son logo le rechargera toujours.
 
 ### 4. Version et script
-- Selon votre réponse : cumul dans la version actuelle ou nouvelle version, avec script, numéros et notes Play Store en 17 locales alignés.
+- On reste en 1.7.2 (35) : les corrections s'ajoutent à cette version, sans changer les numéros.
+- Le script `radiosphere_v1_7_2.ps1` est relu et ajusté si nécessaire ; l'historique des versions et les notes Play Store 1.7.2 (17 locales) sont complétés.
 
 ## Vérifications
 - Tests automatiques : règle « menu replié ignoré » et règle d'attente de l'égaliseur.

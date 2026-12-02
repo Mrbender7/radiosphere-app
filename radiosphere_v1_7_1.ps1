@@ -117,6 +117,7 @@
 
 $VersionCode = 34
 $VersionName = "1.7.1"
+$CapacitorMajor = 8   # version majeure de Capacitor du projet (package.json)
 $RepoUrl = "https://github.com/Mrbender7/radiosphere-app"
 $ProjectFolder = "radiosphere-1.7.1 (version 34) - RadioSphere"
 $UTF8NoBOM = New-Object System.Text.UTF8Encoding($False)
@@ -193,11 +194,23 @@ export default InAppReviewPlugin;
 [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "src/plugins/InAppReviewPlugin.ts"), $InAppReviewTs, $UTF8NoBOM)
 
 Write-Host ">>> Installation des dependances et build..." -ForegroundColor Yellow
+# Capacitor reste sur la version majeure du projet : sans numero, npm prend la derniere
+# (Capacitor 9 depuis le 30/11/2026), incompatible avec @capacitor/core 8 -> pas de projet Gradle.
+$Cap = "^$CapacitorMajor.0.0"
 npm install --legacy-peer-deps
-npm install @capacitor/core @capacitor/cli @capawesome-team/capacitor-android-foreground-service @capacitor/app @capacitor/browser @capacitor/local-notifications @capacitor/filesystem @capacitor/share
+if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: npm install a echoue. Build arrete." -ForegroundColor Red; exit 1 }
+npm install "@capacitor/core@$Cap" "@capacitor/cli@$Cap" "@capawesome-team/capacitor-android-foreground-service@$Cap" "@capacitor/app@$Cap" "@capacitor/browser@$Cap" "@capacitor/local-notifications@$Cap" "@capacitor/filesystem@$Cap" "@capacitor/share@$Cap" --legacy-peer-deps
+if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: installation des modules Capacitor echouee. Build arrete." -ForegroundColor Red; exit 1 }
 npm run build
-npm install @capacitor/android
+if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: npm run build a echoue. Build arrete." -ForegroundColor Red; exit 1 }
+npm install "@capacitor/android@$Cap" --legacy-peer-deps
+if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: installation de @capacitor/android echouee. Build arrete." -ForegroundColor Red; exit 1 }
 npx cap add android
+if (!(Test-Path "android/app/build.gradle") -or !(Test-Path "android/gradlew")) {
+    Write-Host "ERREUR: le projet Android n'a pas ete cree (android/app/build.gradle absent)." -ForegroundColor Red
+    Write-Host "        Android Studio ne reconnaitrait pas le dossier. Build arrete." -ForegroundColor Red
+    exit 1
+}
 
 # ===================================================================
 # 3. Generation des icones de notification

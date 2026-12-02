@@ -16,3 +16,4 @@
 - The remote exhausts the scrolling page before a pinned bar (`pickNeighborInAreaFirst` in `src/lib/tvFocus.ts`), and the TV mini player has no inner buttons — why: a bar glued to the list otherwise steals the selection from content below.
 - Never hold the screen wake lock on TV (`shouldKeepScreenOn` in `src/lib/tvMode.ts`) — why: the television's screensaver protects OLED panels.
 - A release test reads the current `.ps1`; a version bump creates a new script and updates `src/test/releaseVersion.test.ts` with it — why: script, `version.json` and `UpdateModal` must agree.
+- Every `npm install` of a Capacitor package in the current `.ps1` is pinned to `$CapacitorMajor`, the major of `@capacitor/core` in `package.json`, and the script stops if `android/app/build.gradle` is missing — why: an unpinned install takes a new Capacitor major and leaves a folder Android Studio cannot import.

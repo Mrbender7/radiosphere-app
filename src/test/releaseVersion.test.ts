@@ -29,4 +29,17 @@ describe("approved Play Store release", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
     expect(Number(code)).toBe(34);
   });
+
+  it("installs Capacitor on the project's major version, never the latest", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    const projectMajor = /(\d+)/.exec(pkg.dependencies["@capacitor/core"])?.[1];
+    const scriptMajor = /^\$CapacitorMajor = (\d+)/m.exec(script)?.[1];
+    expect(scriptMajor).toBe(projectMajor);
+    const installs = script.split("\n").filter((l) => /^npm install .*@capacitor\//.test(l));
+    expect(installs.length).toBeGreaterThan(0);
+    for (const line of installs) {
+      const unpinned = line.match(/@(?:capacitor|capawesome-team)\/[\w-]+(?!@\$Cap)\b(?![\w-])/g) ?? [];
+      expect(unpinned).toEqual([]);
+    }
+  });
 });

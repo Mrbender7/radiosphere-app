@@ -29,10 +29,11 @@ Aujourd'hui le cœur est volontairement sauté (un seul arrêt par station). Nou
 - OK sur le mini-lecteur : ouvre le lecteur plein écran (inchangé).
 - La descente jusqu'en bas de liste vers le mini-lecteur reste possible, comme aujourd'hui.
 
-## 4. Version et script
+## 4. Version 1.7.2 (VersionCode 35)
 
-- Version selon votre réponse à la question posée (rester en 1.7.1 / 34 ou passer en 1.7.2 / 35).
-- En cas de passage en 1.7.2 : nouveau script, fichiers de version, historique, notes Play Store (17 locales). Le script 1.7.1 reste intact.
+- Nouveau script `radiosphere_v1_7_2.ps1` ; le script 1.7.1 reste intact.
+- Fichiers de version, fenêtre de mise à jour, historique des versions.
+- Notes Play Store dans les 17 locales, avec balises prêtes à coller.
 
 ## 5. Vérifications
 
@@ -47,5 +48,5 @@ Aujourd'hui le cœur est volontairement sauté (un seul arrêt par station). Nou
 - `src/lib/tvFocus.ts` : règle pure pour les contrôles imbriqués (droite = entrer dans la carte, gauche = revenir, haut / bas calculés depuis la carte parente) et pour le saut vers la barre épinglée quand rien ne se trouve à droite dans la page ; mémorisation de l'élément d'origine pour le retour depuis `[data-tv-miniplayer]`.
 - `tvFocusables` : les contrôles imbriqués ne sont plus exclus, mais ne sont candidats que depuis leur carte.
 - `src/index.css` : contour de sélection pour le cœur sous `html.tv`.
-- Tests : nouveaux cas dans `src/test/tvFocus.test.ts` (carte → cœur → mini-lecteur → retour, haut / bas depuis le cœur) ; `src/test/releaseVersion.test.ts` si la version change.
+- Tests : nouveaux cas dans `src/test/tvFocus.test.ts` (carte → cœur → mini-lecteur → retour, haut / bas depuis le cœur) ; `src/test/releaseVersion.test.ts` mis à jour pour la 1.7.2.
 - `AGENTS.md` : mise à jour des règles « un seul arrêt par carte » et « clavier TV ».

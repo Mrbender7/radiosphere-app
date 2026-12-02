@@ -5,6 +5,7 @@ import { ScrollableRow } from "@/components/ScrollableRow";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
+import { useTvMode } from "@/hooks/useTvMode";
 import { useWeeklyDiscoveries } from "@/hooks/useWeeklyDiscoveries";
 import { Heart, Sparkles, RefreshCw, ChevronRight, ArrowUp } from "lucide-react";
 import { GenreAnimation } from "@/components/GenreAnimations";
@@ -243,6 +244,7 @@ const GLOW_POSITIONS = [
 
 function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; t: (key: string) => string }) {
   const { premiumTheme } = useTheme();
+  const tv = useTvMode();
   const glow = GENRE_GLOW[genre] || { color: "bg-gray-500", accent: "bg-gray-400" };
   const positionIndex = GENRES.indexOf(genre) % GLOW_POSITIONS.length;
   const positionClass = GLOW_POSITIONS[positionIndex];
@@ -261,6 +263,7 @@ function GenreCard({ genre, onClick, t }: { genre: string; onClick: () => void; 
         ]
       )}
       onClick={onClick}
+      {...(tv ? { role: "button", tabIndex: 0 } : {})}
     >
       {premiumTheme && (
         <>

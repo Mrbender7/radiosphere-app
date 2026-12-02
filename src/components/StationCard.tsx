@@ -4,6 +4,7 @@ import { Heart, Play } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { SmartArtwork } from "@/components/SmartArtwork";
 import { cn } from "@/lib/utils";
+import { useTvMode } from "@/hooks/useTvMode";
 
 interface StationCardProps {
   station: RadioStation;
@@ -15,11 +16,13 @@ interface StationCardProps {
 export function StationCard({ station, isFavorite, onToggleFavorite, compact }: StationCardProps) {
   const { play, currentStation, isPlaying } = usePlayer();
   const isActive = currentStation?.id === station.id;
+  const tv = useTvMode();
 
   if (compact) {
     return (
       <button
         onClick={() => play(station)}
+        {...(tv ? { "data-tv-row": "" } : {})}
         className={cn(
           "flex items-center gap-3 w-full p-3 rounded-lg transition-colors",
           isActive ? "bg-primary/10 border-l-2 border-primary" : "hover:bg-accent"

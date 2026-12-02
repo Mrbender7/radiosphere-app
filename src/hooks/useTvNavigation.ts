@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { pickNeighborInAreaFirst, type TvDirection, type TvRect } from "@/lib/tvFocus";
+import { Capacitor } from "@capacitor/core";
+import { pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
+import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
 const FOCUSABLE =
   'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="slider"], [role="switch"], [role="combobox"], [role="tab"]';
@@ -24,11 +26,48 @@ function isUsable(el: HTMLElement): boolean {
   return style.visibility !== "hidden" && style.pointerEvents !== "none";
 }
 
-/** A control nested in another one (the heart on a station card) is skipped: one stop per card. */
+/** A list row whose own controls (heart, menu) are reached with left and right. */
+const ROW = "[data-tv-row]";
+/** The bar pinned under the page, reached by going right past the end of a line. */
+const PINNED_BAR = "[data-tv-miniplayer]";
+
+/**
+ * A control nested in another one (the heart on a station tile) is skipped: one stop per card.
+ * Only list rows (`data-tv-row`) open their controls, through `rowControls`.
+ */
 export function tvFocusables(scope: ParentNode): HTMLElement[] {
   return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
     el => isUsable(el) && !el.parentElement?.closest(FOCUSABLE),
   );
+}
+
+function containsCentre(outer: DOMRect, inner: DOMRect): boolean {
+  const x = (inner.left + inner.right) / 2;
+  const y = (inner.top + inner.bottom) / 2;
+  return x >= outer.left && x <= outer.right && y >= outer.top && y <= outer.bottom;
+}
+
+/** The controls of a list row: those nested in it and those laid over it (favourite menu). */
+function rowControls(row: HTMLElement, scope: ParentNode): HTMLElement[] {
+  const rect = row.getBoundingClientRect();
+  const nested = Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(isUsable);
+  const laidOver = tvFocusables(scope).filter(
+    el => el !== row && !el.matches(`${ROW}, ${PINNED_BAR}`) && !el.contains(row)
+      && scrollAreaOf(el) === scrollAreaOf(row) && containsCentre(rect, el.getBoundingClientRect()),
+  );
+  return [...nested, ...laidOver];
+}
+
+/** The list row a control belongs to, if any. */
+function rowOf(el: HTMLElement, scope: ParentNode): HTMLElement | null {
+  if (el.matches(ROW)) return null;
+  const parent = el.parentElement?.closest<HTMLElement>(ROW);
+  if (parent) return parent;
+  if (el.matches(PINNED_BAR)) return null;
+  const rect = el.getBoundingClientRect();
+  return Array.from(scope.querySelectorAll<HTMLElement>(ROW)).find(
+    row => isUsable(row) && scrollAreaOf(row) === scrollAreaOf(el) && containsCentre(row.getBoundingClientRect(), rect),
+  ) ?? null;
 }
 
 function zIndexOf(el: HTMLElement): number {
@@ -70,6 +109,14 @@ let editingField: HTMLElement | null = null;
 function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
   if (el instanceof HTMLTextAreaElement) return true;
   return el instanceof HTMLInputElement && TEXT_TYPES.includes(el.type);
+}
+
+/** The television only shows its keyboard when Android itself is asked to. */
+function askNativeKeyboard() {
+  if (!Capacitor.isNativePlatform()) return;
+  window.setTimeout(() => {
+    RadioAutoPlugin.showKeyboard().catch(() => {});
+  }, 60);
 }
 
 /** Selecting a text field must not open the keyboard: it stays closed until OK is pressed. */
@@ -156,6 +203,8 @@ export function useTvNavigation(enabled: boolean) {
 
     let scope = currentTvScope();
     const returnFocus = new WeakMap<HTMLElement, HTMLElement>();
+    /** The element the selection left to reach the mini player. */
+    let barOrigin: HTMLElement | null = null;
 
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = KEY_TO_DIRECTION[event.key];
@@ -171,8 +220,11 @@ export function useTvNavigation(enabled: boolean) {
           // The keyboard only appears on a fresh focus
           active.blur();
           active.focus({ preventScroll: true });
+          askNativeKeyboard();
           return;
         }
+        // OK again on the field being edited: bring the keyboard back if Back closed it
+        if (event.key === "Enter" && active && active === editingField) askNativeKeyboard();
         // OK on an element that is not a native button
         if (event.key === "Enter" && active && !["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA"].includes(active.tagName)
           && !active.closest('[role="listbox"], [role="menu"]')
@@ -194,11 +246,57 @@ export function useTvNavigation(enabled: boolean) {
         focusDefault(area);
         return;
       }
-      const candidates = tvFocusables(area).filter(el => el !== active);
-      const page = scrollAreaOf(active);
+      const bar = area.querySelector<HTMLElement>(PINNED_BAR);
+      const toBar = (from: HTMLElement) => {
+        if (!bar || !isUsable(bar)) return false;
+        barOrigin = from;
+        focusElement(bar);
+        return true;
+      };
+
+      // From the mini player, up or left goes back to where the selection came from
+      if (active.matches(PINNED_BAR) && (direction === "up" || direction === "left")
+        && barOrigin && barOrigin.isConnected && area.contains(barOrigin) && isUsable(barOrigin)) {
+        focusElement(barOrigin);
+        return;
+      }
+
+      // Inside a list row: left and right walk the station, its heart and its menu
+      const row = active.matches(ROW) ? active : rowOf(active, area);
+      let from = active;
+      if (row) {
+        const controls = rowControls(row, area).filter(el => el !== active);
+        const next = pickRowControl(rectOf(active), controls.map(rectOf), direction);
+        if (next >= 0) {
+          focusElement(controls[next]);
+          return;
+        }
+        if (active !== row) {
+          const exit = rowExit(rectOf(active), rectOf(row), direction);
+          if (exit === "row") {
+            focusElement(row);
+            return;
+          }
+          if (exit === "bar") {
+            toBar(active);
+            return;
+          }
+          // Up, down and outwards: as if the station itself were selected
+          from = row;
+        }
+      }
+
+      const candidates = tvFocusables(area).filter(el => el !== from && el !== active);
+      const page = scrollAreaOf(from);
       const sameArea = candidates.map(el => !!page && page.contains(el));
-      const index = pickNeighborInAreaFirst(rectOf(active), candidates.map(rectOf), sameArea, direction);
-      if (index >= 0) focusElement(candidates[index]);
+      const index = pickNeighborInAreaFirst(rectOf(from), candidates.map(rectOf), sameArea, direction);
+      if (index >= 0) {
+        if (candidates[index].matches(PINNED_BAR)) barOrigin = active;
+        focusElement(candidates[index]);
+        return;
+      }
+      // Nothing left on the right of the page: jump to the mini player
+      if (direction === "right" && page && !active.matches(PINNED_BAR)) toBar(active);
     };
 
     // A layer opened or closed: move the selection into it, or back where it came from.

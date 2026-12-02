@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.1",
-  "releaseNotes": "Google TV : le clavier ne s'ouvre plus tout seul, mini-lecteur simplifié, sélection toujours visible à l'écran et économiseur d'écran du téléviseur respecté.",
+  "latestVersion": "1.7.2",
+  "releaseNotes": "Google TV : le clavier s'ouvre sur OK, le cœur et le mini-lecteur sont accessibles avec la flèche droite, et les catégories de l'accueil sont sélectionnables.",
   "forceUpdate": false
 }

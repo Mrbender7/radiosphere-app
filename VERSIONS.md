@@ -2,6 +2,22 @@
 
 ---
 
+## v1.7.2 — Décembre 2026 — *Google TV : télécommande*
+
+**Statut :** En préparation (test interne)
+**Package :** `com.fhm.radiosphere` — VersionCode **35**
+**Script :** `radiosphere_v1_7_2.ps1` (`radiosphere_v1_7_1.ps1` intact)
+
+Uniquement sur TV, téléphone inchangé :
+- ⌨️ **Clavier** : OK sur une zone de texte demande le clavier à Android (`RadioAutoPlugin.showKeyboard`) ; la WebView ne l'ouvrait pas seule sur le téléviseur.
+- ❤️ **Cœur** : dans les listes (recherche, favoris), flèche droite = cœur puis trois points, flèche gauche = retour sur la station, haut / bas = station voisine (`pickRowControl`, `rowExit`, `data-tv-row`).
+- 🎚️ **Mini-lecteur** : flèche droite en bout de ligne = mini-lecteur ; haut ou gauche = retour à l'élément d'origine.
+- 🎼 **Catégories** : les cases « Explorer par genre » de l'accueil sont sélectionnables (elles n'étaient pas déclarées comme boutons).
+- Notes Play Store : `.lovable/release-notes-v1.7.2-playstore.txt` (17 locales).
+- À valider sur le téléviseur : ouverture réelle du clavier sur OK.
+
+---
+
 ## v1.7.1 — Décembre 2026 — *Google TV : finitions*
 
 **Statut :** En préparation (test interne)

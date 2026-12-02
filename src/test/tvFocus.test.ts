@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickNeighbor, pickNeighborInAreaFirst, type TvRect } from "@/lib/tvFocus";
+import { pickNeighbor, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvRect } from "@/lib/tvFocus";
 import { previewTvOverride, shouldKeepScreenOn } from "@/lib/tvMode";
 
 const box = (left: number, top: number, w = 100, h = 100): TvRect => ({ left, top, right: left + w, bottom: top + h });
@@ -70,5 +70,41 @@ describe("screen kept awake during playback", () => {
   it("on phones and computers, never on a television so its screensaver can start", () => {
     expect(shouldKeepScreenOn(false)).toBe(true);
     expect(shouldKeepScreenOn(true)).toBe(false);
+  });
+});
+
+describe("remote control: heart and menu of a station in a list", () => {
+  // A full-width station row with its menu (three dots) and its heart on the right
+  const station = box(100, 200, 800, 72);
+  const menu = box(830, 222, 28, 28);
+  const heart = box(866, 222, 28, 28);
+
+  it("goes right from the station to its heart in search results", () => {
+    expect(pickRowControl(station, [heart], "right")).toBe(0);
+  });
+  it("goes right through the menu then the heart in favourites, and back left", () => {
+    expect(pickRowControl(station, [heart, menu], "right")).toBe(1);
+    expect(pickRowControl(menu, [heart], "right")).toBe(0);
+    expect(pickRowControl(heart, [menu], "left")).toBe(0);
+  });
+  it("does not enter the heart with left, up or down", () => {
+    expect(pickRowControl(station, [heart, menu], "left")).toBe(-1);
+    expect(pickRowControl(station, [heart, menu], "down")).toBe(-1);
+    expect(pickRowControl(heart, [menu], "up")).toBe(-1);
+  });
+  it("returns to the station with left from its first control", () => {
+    expect(pickRowControl(heart, [], "left")).toBe(-1);
+    expect(rowExit(heart, station, "left")).toBe("row");
+  });
+  it("jumps to the mini player with right after the last control", () => {
+    expect(pickRowControl(heart, [menu], "right")).toBe(-1);
+    expect(rowExit(heart, station, "right")).toBe("bar");
+  });
+  it("moves to the station above or below from the heart, like from the station", () => {
+    expect(rowExit(heart, station, "up")).toBe("page");
+    expect(rowExit(heart, station, "down")).toBe("page");
+    const below = box(100, 280, 800, 72);
+    const menuBelow = box(830, 302, 28, 28);
+    expect(pickNeighbor(station, [menuBelow, below], "down")).toBe(1);
   });
 });

@@ -134,7 +134,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
       <SocialLinks className="mt-4" iconSize="w-4 h-4" />
 
-      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.7.1</p>
+      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.7.2</p>
     </div>
   );
 }

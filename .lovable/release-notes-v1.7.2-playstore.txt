@@ -1,0 +1,51 @@
+<en-US>
+Google TV: press OK on a text field to open the keyboard, reach the heart of a station and the mini player with the right arrow, and browse the genre categories on the home screen with the remote.
+</en-US>
+<de-DE>
+Google TV: OK auf einem Textfeld öffnet die Tastatur, das Herz eines Senders und der Mini-Player sind mit der Pfeiltaste nach rechts erreichbar, und die Genre-Kategorien der Startseite lassen sich mit der Fernbedienung auswählen.
+</de-DE>
+<en-GB>
+Google TV: press OK on a text field to open the keyboard, reach the heart of a station and the mini player with the right arrow, and browse the genre categories on the home screen with the remote.
+</en-GB>
+<ar>
+Google TV: اضغط OK على حقل النص لفتح لوحة المفاتيح، وانتقل إلى قلب المحطة والمشغّل المصغّر بالسهم الأيمن، وتصفّح فئات الأنواع في الشاشة الرئيسية بجهاز التحكم.
+</ar>
+<zh-CN>
+Google TV：在文本框上按 OK 即可打开键盘，按右方向键可选中电台的收藏心形和迷你播放器，首页的音乐类型分类现在可用遥控器选择。
+</zh-CN>
+<zh-TW>
+Google TV：在文字欄位上按 OK 即可開啟鍵盤，按右方向鍵可選取電台的收藏愛心和迷你播放器，首頁的音樂類型分類現在可用遙控器選擇。
+</zh-TW>
+<es-ES>
+Google TV: pulsa OK en un campo de texto para abrir el teclado, llega al corazón de una emisora y al minirreproductor con la flecha derecha, y recorre las categorías de géneros del inicio con el mando.
+</es-ES>
+<fr-FR>
+Google TV : appuyez sur OK dans une zone de texte pour ouvrir le clavier, atteignez le cœur d'une station et le mini-lecteur avec la flèche droite, et parcourez les catégories de genres de l'accueil à la télécommande.
+</fr-FR>
+<hi-IN>
+Google TV: कीबोर्ड खोलने के लिए टेक्स्ट फ़ील्ड पर OK दबाएँ, दाएँ तीर से स्टेशन के दिल और मिनी प्लेयर तक पहुँचें, और होम स्क्रीन की शैली श्रेणियाँ रिमोट से चुनें।
+</hi-IN>
+<ja-JP>
+Google TV：テキスト欄で OK を押すとキーボードが開きます。右矢印でステーションのハートとミニプレーヤーに移動でき、ホームのジャンルカテゴリもリモコンで選べるようになりました。
+</ja-JP>
+<nl-NL>
+Google TV: druk op OK in een tekstveld om het toetsenbord te openen, bereik het hartje van een zender en de minispeler met de pijl naar rechts, en blader met de afstandsbediening door de genrecategorieën op het startscherm.
+</nl-NL>
+<pl-PL>
+Google TV: naciśnij OK w polu tekstowym, aby otworzyć klawiaturę, przejdź do serca stacji i miniodtwarzacza strzałką w prawo oraz przeglądaj pilotem kategorie gatunków na ekranie głównym.
+</pl-PL>
+<pt-BR>
+Google TV: pressione OK em um campo de texto para abrir o teclado, alcance o coração de uma estação e o miniplayer com a seta para a direita e navegue pelas categorias de gêneros da tela inicial com o controle remoto.
+</pt-BR>
+<ru-RU>
+Google TV: нажмите OK в текстовом поле, чтобы открыть клавиатуру; стрелкой вправо можно перейти к сердечку станции и мини-плееру, а категории жанров на главном экране теперь выбираются пультом.
+</ru-RU>
+<sv-SE>
+Google TV: tryck OK i ett textfält för att öppna tangentbordet, nå stationens hjärta och minispelaren med högerpilen och bläddra bland genrekategorierna på startskärmen med fjärrkontrollen.
+</sv-SE>
+<tr-TR>
+Google TV: klavyeyi açmak için metin alanında OK'e basın, sağ okla istasyonun kalbine ve mini oynatıcıya ulaşın, ana ekrandaki tür kategorilerinde kumandayla gezinin.
+</tr-TR>
+<uk>
+Google TV: натисніть OK у текстовому полі, щоб відкрити клавіатуру; стрілкою праворуч можна перейти до сердечка станції та мініплеєра, а категорії жанрів на головному екрані тепер вибираються пультом.
+</uk>

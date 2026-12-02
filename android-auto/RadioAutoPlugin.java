@@ -56,6 +56,32 @@ public class RadioAutoPlugin extends Plugin {
         notifyListeners(eventName, data);
     }
 
+    /**
+     * Shows the on-screen keyboard for the text field focused in the WebView.
+     * On Google TV the WebView does not open it by itself when the remote presses OK.
+     */
+    @PluginMethod
+    public void showKeyboard(final PluginCall call) {
+        try {
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        android.view.View web = getBridge().getWebView();
+                        web.requestFocus();
+                        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                                getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+                        if (imm != null) imm.showSoftInput(web, 0);
+                    } catch (Exception ignored) {
+                    }
+                    call.resolve();
+                }
+            });
+        } catch (Exception e) {
+            call.resolve();
+        }
+    }
+
     /** Tells the web side whether this device is a television (Google TV / Android TV). */
     @PluginMethod
     public void getDeviceInfo(PluginCall call) {

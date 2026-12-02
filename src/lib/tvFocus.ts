@@ -75,3 +75,38 @@ export function pickNeighborInAreaFirst(
   if (local >= 0) return inside[local];
   return pickNeighbor(current, candidates, direction);
 }
+
+/**
+ * Inside a list row (a station with its heart and menu): the next control sideways,
+ * by order of centres. `current` is the row itself or one of its controls.
+ * Returns -1 when no control lies that way, or for up and down.
+ */
+export function pickRowControl(current: TvRect, controls: TvRect[], direction: TvDirection): number {
+  if (direction !== "left" && direction !== "right") return -1;
+  const cx = (current.left + current.right) / 2;
+  let best = -1;
+  let bestGap = Infinity;
+  controls.forEach((rect, index) => {
+    const x = (rect.left + rect.right) / 2;
+    const gap = direction === "right" ? x - cx : cx - x;
+    if (gap > EDGE_TOLERANCE_PX && gap < bestGap) {
+      bestGap = gap;
+      best = index;
+    }
+  });
+  return best;
+}
+
+/**
+ * Where the selection goes from a row control when no other control lies that way:
+ * back to the row when it points towards it, to the pinned bar (mini player) when it
+ * points right past the last control, otherwise wherever the page rule sends it.
+ */
+export function rowExit(control: TvRect, row: TvRect, direction: TvDirection): "row" | "bar" | "page" {
+  if (direction !== "left" && direction !== "right") return "page";
+  const cx = (control.left + control.right) / 2;
+  const rowX = (row.left + row.right) / 2;
+  const towardsRow = direction === "left" ? rowX < cx : rowX > cx;
+  if (towardsRow) return "row";
+  return direction === "right" ? "bar" : "page";
+}

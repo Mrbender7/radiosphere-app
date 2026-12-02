@@ -39,3 +39,8 @@
 - [x] Clavier fermé tant que OK n'est pas pressé, mini-lecteur sans boutons, surbrillance entière, contenu de la page avant le mini-lecteur, écran libre pour l'économiseur de la TV
 - [x] Script 1.7.1 (34), version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales, tests
 - [ ] Validation sur le téléviseur — attend le build de Franck : clavier Google TV sur OK, économiseur d'écran pendant la lecture (le son doit continuer)
+
+## Google TV : télécommande 1.7.2 (35)
+- [x] Clavier demandé à Android sur OK, cœur et trois points à la flèche droite, mini-lecteur en bout de ligne, catégories de l'accueil sélectionnables
+- [x] Script 1.7.2 (35), version.json, UpdateModal, VERSIONS.md, notes Play Store 17 locales, tests
+- [ ] Validation sur le téléviseur — attend le build de Franck : ouverture réelle du clavier Google TV sur OK

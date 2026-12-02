@@ -25,7 +25,7 @@ Sur Google TV uniquement, OK sur une zone de texte ouvre une petite fenêtre de 
 3. Isoler la règle « comment le texte saisi est appliqué au champ » dans une fonction pure avec son test.
 4. Vérifier dans l'aperçu en mode TV simulé (fenêtre remplacée par une réponse factice) : recherche, filtres, nom de favori ; vérifier que le téléphone est inchangé.
 5. Mettre à jour le script de build, `about.md`, `VERSIONS.md`, la règle clavier dans `AGENTS.md` et les notes Play Store dans les 17 locales.
-6. Version : selon votre réponse (voir question).
+6. Passer en 1.7.3 (VersionCode 36) : nouveau script `radiosphere_v1_7_3.ps1` (le 1.7.2 reste intact), `public/version.json`, `UpdateModal.tsx`, `WelcomePage.tsx`, `VERSIONS.md` et `src/test/releaseVersion.test.ts`.
 
 ## Détails techniques
 

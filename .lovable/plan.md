@@ -1,6 +1,6 @@
 # Clavier Google TV : audit complet et correctif
 
-Uniquement en mode TV. Téléphones et tablettes ne changent pas.
+Uniquement en mode TV. Téléphones et tablettes ne changent pas. Version 1.7.5 (38).
 
 ## Ce que l'audit a trouvé
 
@@ -19,7 +19,7 @@ fenêtre de saisie avec sa zone de texte
 clavier du téléviseur
 ```
 
-1. Reconnaissance de OK : seul `event.key === "Enter"` déclenche la saisie. Sur une zone de texte sélectionnée, la WebView Android peut transmettre la touche centrale de la télécommande sous une autre forme (code 23, "Unidentified", ou rien du tout). C'est le seul point commun entre l'échec de la 1.7.2 (clavier de la WebView) et celui de la 1.7.3 (fenêtre Android) : deux mécanismes différents, même échec, donc la panne est probablement en amont, dans la détection de OK.
+1. Reconnaissance de OK : seul `event.key === "Enter"` déclenche la saisie. Sur une zone de texte sélectionnée, la WebView Android peut transmettre la touche centrale de la télécommande sous une autre forme (code 23, "Unidentified", ou rien du tout). C'est le seul point commun entre l'échec de la 1.7.2 (clavier de la WebView) et celui de la 1.7.3 (fenêtre Android). Confirmé par le test sur le Peaq PGS4000 : aucune fenêtre ne s'ouvre, donc la panne se situe avant la fenêtre (maillon 1, ou 2 si la demande échoue).
 2. Erreurs invisibles : si la demande de fenêtre échoue, l'erreur est ignorée (`.catch(() => {})`), d'où un écran qui ne réagit pas sans explication.
 3. Clavier demandé trop tôt : la fenêtre appelle `showSoftInput(SHOW_IMPLICIT)` juste après son ouverture. La documentation Android ("Show the soft keyboard reliably") indique que cet appel est ignoré si la fenêtre n'a pas encore le focus, et recommande `WindowInsetsController.show(ime())`, ou d'attendre le focus de la fenêtre puis `showSoftInput(view, 0)`.
 
@@ -51,5 +51,5 @@ Rien de nouveau côté Google TV n'impose une autre méthode : la saisie standar
 - `android-auto/RadioAutoPlugin.java` : méthode statique `onRemoteOk()` qui émet `tvOk` ; dans `promptText`, `dialog.setOnShowListener` → `input.requestFocus()` puis, API 30+, `window.getInsetsController().show(WindowInsets.Type.ime())`, sinon `showSoftInput(input, 0)` après `onWindowFocusChanged`, avec une relance `postDelayed` ~250 ms ; aucune dépendance ajoutée.
 - MainActivity (patch dans le script PS1, bloc existant `OnCreatePatch`) : `dispatchKeyEvent` qui, pour `KEYCODE_DPAD_CENTER`/`ENTER`/`NUMPAD_ENTER` en `ACTION_UP` sur TV, appelle `RadioAutoPlugin.onRemoteOk()` puis `super.dispatchKeyEvent` (la touche n'est jamais consommée, la navigation reste intacte). Le script vérifie la présence du patch et l'affiche en [OK]/[ERREUR].
 - `src/plugins/RadioAutoPlugin.ts` : typage de l'événement `tvOk`.
-- Nouveau script PS1 selon la version choisie, `version.json`, `UpdateModal.tsx`, `VERSIONS.md`, `src/test/releaseVersion.test.ts`, notes Play Store 17 locales ; script précédent conservé.
+- Version 1.7.5 (VersionCode 38) : nouveau script `radiosphere_v1_7_5.ps1` (la 1.7.4 reste intacte), `version.json`, `UpdateModal.tsx`, `VERSIONS.md`, `src/test/releaseVersion.test.ts`, notes Play Store 17 locales ; script précédent conservé.
 - `AGENTS.md` : la règle clavier TV mentionne le double signal OK (page + relais natif) et l'interdiction des échecs silencieux.

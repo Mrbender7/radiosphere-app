@@ -1,5 +1,11 @@
 # Roadmap
 
+## Animation du lecteur plein écran
+- [x] Vidéo fournie recadrée en carré, personnage entier, image fixe assortie et médias CDN
+- [x] Espace actuel conservé et synchronisation lecture/pause sans retour à zéro
+- [x] Test de synchronisation et vérification dans l’aperçu téléphone, tablette et TV : carré 99 px, lecture/pause/reprise et réouverture
+- [ ] Validation Android / Peaq PGS4000 — nécessite le prochain build sur appareil
+
 ## Ajustements 1.6.1 (32)
 - [x] Défilement discret des chansons dans les deux lecteurs, réduction des animations et RTL
 - [x] En-tête des réglages : Radio Sphere sur une ligne, sous-titre aligné aux cartes

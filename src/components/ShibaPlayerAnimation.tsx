@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
-import shibaVideo from "@/assets/shiba-vibe.webm";
-import shibaPoster from "@/assets/shiba-frame1.png";
+import listeningVideo from "@/assets/radio-listening-loop.webm.asset.json";
+import listeningPoster from "@/assets/radio-listening-poster.webp.asset.json";
 
 export function ShibaPlayerAnimation() {
   const { isPlaying } = usePlayer();
@@ -14,21 +14,20 @@ export function ShibaPlayerAnimation() {
       v.play().catch(() => {});
     } else {
       v.pause();
-      v.currentTime = 0;
     }
   }, [isPlaying]);
 
   return (
-    <div className="w-full mx-auto flex items-center justify-center" style={{ maxWidth: 99 }}>
+    <div className="w-full max-w-[99px] aspect-square mx-auto flex items-center justify-center overflow-hidden">
       <video
         ref={videoRef}
-        src={shibaVideo}
-        poster={shibaPoster}
+        src={listeningVideo.url}
+        poster={listeningPoster.url}
         muted
         loop
         playsInline
         preload="auto"
-        style={{ width: "100%", height: "auto", display: "block" }}
+        className="block w-full h-full object-cover"
       />
     </div>
   );

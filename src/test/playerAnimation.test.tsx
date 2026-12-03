@@ -12,6 +12,27 @@ afterEach(() => {
 });
 
 describe("full-player animation playback", () => {
+  it("keeps Hiro at 1.5x speed when paused, playing and resumed", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const { container, rerender } = render(<ShibaPlayerAnimation />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("Missing animation video");
+    expect(video.playbackRate).toBe(1.5);
+
+    playback.isPlaying = true;
+    rerender(<ShibaPlayerAnimation />);
+    expect(video.playbackRate).toBe(1.5);
+
+    playback.isPlaying = false;
+    rerender(<ShibaPlayerAnimation />);
+    expect(video.playbackRate).toBe(1.5);
+
+    playback.isPlaying = true;
+    rerender(<ShibaPlayerAnimation />);
+    expect(video.playbackRate).toBe(1.5);
+  });
+
   it("plays when the radio plays, freezes on pause and resumes without rewinding", () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});

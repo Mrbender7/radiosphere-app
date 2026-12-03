@@ -10,6 +10,7 @@ export function ShibaPlayerAnimation() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    v.playbackRate = 1.5;
     if (isPlaying) {
       v.play().catch(() => {});
     } else {

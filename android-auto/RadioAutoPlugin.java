@@ -75,167 +75,40 @@ public class RadioAutoPlugin extends Plugin {
     }
 
     /**
-     * Google TV text entry: opens an Android window holding a real text field, so the
-     * television keyboard always appears (the WebView keyboard is unreliable on TV).
-     * Resolves with { value, cancelled }.
+     * Google TV text entry: asks Android for the television keyboard on the text field that
+     * the page has just made editable (OK on the remote). The page keeps its fields read-only
+     * until then, so the keyboard never opens while the remote only passes over them.
      */
     @PluginMethod
-    public void promptText(final PluginCall call) {
-        final String value = call.getString("value", "");
-        final String hint = call.getString("hint", "");
-        final boolean password = Boolean.TRUE.equals(call.getBoolean("password", false));
-        final boolean numeric = Boolean.TRUE.equals(call.getBoolean("numeric", false));
+    public void showKeyboard(final PluginCall call) {
         final android.app.Activity activity = getActivity();
-        if (activity == null) {
-            call.reject("No screen to show the entry window", "NO_ACTIVITY");
+        if (activity == null || getBridge() == null || getBridge().getWebView() == null) {
+            call.reject("No screen to show the keyboard on", "NO_ACTIVITY");
             return;
         }
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final boolean[] answered = { false };
-                    final android.widget.EditText input = new android.widget.EditText(activity);
-                    int type = numeric ? android.text.InputType.TYPE_CLASS_NUMBER : android.text.InputType.TYPE_CLASS_TEXT;
-                    if (password) {
-                        type |= numeric ? android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                                : android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;
+                    android.view.View web = getBridge().getWebView();
+                    web.requestFocus();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        android.view.WindowInsetsController controller = web.getWindowInsetsController();
+                        if (controller != null) controller.show(android.view.WindowInsets.Type.ime());
                     }
-                    input.setInputType(type);
-                    input.setSingleLine(true);
-                    input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE
-                            | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-                    input.setText(value == null ? "" : value);
-                    input.setSelection(input.getText().length());
-
-                    int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
-                    android.widget.FrameLayout box = new android.widget.FrameLayout(activity);
-                    box.setPadding(pad, pad / 2, pad, 0);
-                    box.addView(input, new android.widget.FrameLayout.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-
-                    android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(
-                            activity, android.R.style.Theme_DeviceDefault_Dialog_Alert);
-                    if (hint != null && hint.length() > 0) builder.setTitle(hint);
-                    builder.setView(box);
-                    builder.setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(android.content.DialogInterface d, int which) {
-                            if (answered[0]) return;
-                            answered[0] = true;
-                            resolveTextEntry(call, input.getText().toString(), false);
-                        }
-                    });
-                    builder.setNegativeButton(android.R.string.cancel, null);
-                    final android.app.AlertDialog dialog = builder.create();
-
-                    // Back, Cancel or a tap outside: nothing changes
-                    dialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
-                        @Override
-                        public void onDismiss(android.content.DialogInterface d) {
-                            if (answered[0]) return;
-                            answered[0] = true;
-                            resolveTextEntry(call, null, true);
-                        }
-                    });
-                    // The keyboard's own validation key
-                    input.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
-                        @Override
-                        public boolean onEditorAction(android.widget.TextView v, int actionId, android.view.KeyEvent event) {
-                            boolean enterKey = event != null
-                                    && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER
-                                    && event.getAction() == android.view.KeyEvent.ACTION_DOWN;
-                            if (actionId != android.view.inputmethod.EditorInfo.IME_ACTION_DONE && !enterKey) return false;
-                            if (!answered[0]) {
-                                answered[0] = true;
-                                resolveTextEntry(call, input.getText().toString(), false);
-                            }
-                            dialog.dismiss();
-                            return true;
-                        }
-                    });
-
-                    // OK on the window's text field opens the keyboard if it is still closed
-                    input.setOnKeyListener(new android.view.View.OnKeyListener() {
-                        @Override
-                        public boolean onKey(android.view.View v, int keyCode, android.view.KeyEvent event) {
-                            if (event.getAction() == android.view.KeyEvent.ACTION_UP
-                                    && (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER
-                                    || keyCode == android.view.KeyEvent.KEYCODE_ENTER)) {
-                                showEntryKeyboard(activity, dialog, input);
-                            }
-                            return false;
-                        }
-                    });
-
-                    android.view.Window window = dialog.getWindow();
-                    if (window != null) {
-                        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-                                | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                    android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                            activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm == null) {
+                        call.reject("No keyboard service", "NO_KEYBOARD_SERVICE");
+                        return;
                     }
-                    // The keyboard is asked for only once the window has taken over the screen
-                    dialog.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
-                        @Override
-                        public void onShow(android.content.DialogInterface d) {
-                            input.requestFocus();
-                            if (input.hasWindowFocus()) {
-                                showEntryKeyboard(activity, dialog, input);
-                            } else {
-                                input.getViewTreeObserver().addOnWindowFocusChangeListener(
-                                        new android.view.ViewTreeObserver.OnWindowFocusChangeListener() {
-                                            @Override
-                                            public void onWindowFocusChanged(boolean hasFocus) {
-                                                if (!hasFocus) return;
-                                                input.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
-                                                showEntryKeyboard(activity, dialog, input);
-                                            }
-                                        });
-                            }
-                            // Second attempt: some televisions ignore the first request
-                            input.postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    showEntryKeyboard(activity, dialog, input);
-                                }
-                            }, 250);
-                        }
-                    });
-                    dialog.show();
+                    imm.showSoftInput(web, 0);
+                    call.resolve();
                 } catch (Exception e) {
-                    String reason = e.getClass().getSimpleName();
-                    call.reject("Entry window failed: " + reason, "ENTRY_FAILED");
+                    call.reject("Keyboard request failed: " + e.getClass().getSimpleName(), "KEYBOARD_FAILED");
                 }
             }
         });
-    }
-
-    /** Shows the television keyboard for the entry window, as Android recommends (API 30+ first). */
-    private static void showEntryKeyboard(android.app.Activity activity, android.app.Dialog dialog,
-                                          android.widget.EditText input) {
-        try {
-            if (!dialog.isShowing()) return;
-            input.requestFocus();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                android.view.Window window = dialog.getWindow();
-                android.view.WindowInsetsController controller = window != null ? window.getInsetsController() : null;
-                if (controller != null) controller.show(android.view.WindowInsets.Type.ime());
-            }
-            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
-                    activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(input, 0);
-        } catch (Exception ignored) {
-        }
-    }
-
-    private void resolveTextEntry(PluginCall call, String value, boolean cancelled) {
-        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
-        if (value != null) ret.put("value", value);
-        ret.put("cancelled", cancelled);
-        try {
-            call.resolve(ret);
-        } catch (Exception ignored) {
-        }
     }
 
     /** Tells the web side whether this device is a television (Google TV / Android TV). */

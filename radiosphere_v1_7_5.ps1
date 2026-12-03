@@ -1,14 +1,17 @@
 # radiosphere_v1_7_5.ps1
 # v1.7.5 -- Google TV : clavier de saisie fiabilise (test interne)
 # Notes v1.7.5 (TV uniquement, telephone inchange) :
+#   - Clavier habituel du televiseur (celui de la WebView), plus de fenetre de saisie Android :
+#     une zone de texte reste en lecture seule tant que la telecommande ne fait que passer
+#     dessus (le clavier ne surgit plus seul) ; OK la deverrouille et ouvre le clavier ;
+#     valider ou quitter la zone la reverrouille. Regle : src/lib/tvTextEntry.ts (okAction).
 #   - OK reconnu de deux facons : par la page (Enter, Select, codes 13 et 23) et par Android
 #     (MainActivity.dispatchKeyEvent -> RadioAutoPlugin.onRemoteOk -> evenement "tvOk").
 #     La touche n'est jamais consommee : la navigation reste identique.
-#   - Fenetre de saisie : clavier demande une fois la fenetre au premier plan
-#     (WindowInsetsController.show(ime) sur Android 11+, puis showSoftInput), 2e essai a 250 ms,
-#     OK sur la zone de la fenetre rouvre le clavier.
-#   - Plus d'echec silencieux : message a l'ecran avec un code (NO_ACTIVITY, ENTRY_FAILED...).
-#   - Natif : RadioAutoPlugin.java modifie (deja copie) + patch MainActivity ; aucun changement de manifest.
+#   - Le clavier est aussi demande a Android (RadioAutoPlugin.showKeyboard, 2 essais) ;
+#     en cas d'echec, message a l'ecran avec un code (NO_ACTIVITY, KEYBOARD_FAILED...).
+#   - Natif : RadioAutoPlugin.java modifie (promptText retire, deja copie) + patch MainActivity ;
+#     aucun changement de manifest.
 # v1.7.4 -- Animation carree du plein ecran (test interne)
 # Video et image fixe incluses dans le build Android ; lecture/pause synchronisee.
 # Correctif clavier TV de la 1.7.3 conserve.

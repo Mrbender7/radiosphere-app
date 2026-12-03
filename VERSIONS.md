@@ -11,8 +11,9 @@
 Uniquement sur TV, téléphone inchangé :
 - Constat sur le Peaq PGS4000 : OK sur une zone de texte ne déclenchait rien, la panne était avant la fenêtre de saisie.
 - OK reconnu de deux façons : par la page (Enter, Select, codes 13 et 23) et par Android avant la WebView (`MainActivity.dispatchKeyEvent` → `RadioAutoPlugin.onRemoteOk` → événement `tvOk`), une seule ouverture par appui. La touche n'est jamais consommée.
-- Fenêtre de saisie : clavier demandé une fois la fenêtre au premier plan (`WindowInsetsController.show(ime())` puis `showSoftInput`), second essai à 250 ms, OK sur la zone de la fenêtre rouvre le clavier.
-- Plus d'échec silencieux : message traduit avec un code (`NO_ACTIVITY`, `ENTRY_FAILED`, `UNIMPLEMENTED`…).
+- Fenêtre de saisie Android abandonnée (aucun clavier dans l'émulateur) : retour au clavier habituel du téléviseur. Une zone de texte reste en lecture seule tant que la télécommande ne fait que passer dessus ; OK la déverrouille et ouvre le clavier ; valider ou quitter la zone la reverrouille. Règle `okAction` dans `src/lib/tvTextEntry.ts`, testée. Les résultats se mettent de nouveau à jour lettre par lettre.
+- Le clavier est aussi demandé à Android (`RadioAutoPlugin.showKeyboard`, deux essais) ; `promptText` est retiré.
+- Plus d'échec silencieux : message traduit avec un code (`NO_ACTIVITY`, `KEYBOARD_FAILED`, `UNIMPLEMENTED`…).
 - Notes Play Store : `.lovable/release-notes-v1.7.5-playstore.txt` (17 locales).
 - À valider sur le téléviseur : recherche, filtre genre et pays, champs des favoris ; noter tout code affiché.
 

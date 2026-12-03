@@ -1,40 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NATIVE_OK_QUIET_MS, acceptNativeOk, isRemoteOk, textEntryRequest, textEntryResult } from "@/lib/tvTextEntry";
-
-describe("Google TV text entry window", () => {
-  it("opens with the text already in the field and its title", () => {
-    expect(textEntryRequest({ value: "jazz", placeholder: "Rechercher une station", type: "text" })).toEqual({
-      value: "jazz", hint: "Rechercher une station", password: false, numeric: false,
-    });
-  });
-
-  it("asks for a number pad on a number field and has no title for an icon-only placeholder", () => {
-    expect(textEntryRequest({ value: "", placeholder: "🔍", type: "number" })).toEqual({
-      value: "", hint: "", password: false, numeric: true,
-    });
-  });
-
-  it("does not open on a field that cannot be edited", () => {
-    expect(textEntryRequest({ value: "Ma liste", readOnly: true })).toBeNull();
-    expect(textEntryRequest({ value: "", disabled: true })).toBeNull();
-  });
-
-  it("copies the validated text into the field", () => {
-    expect(textEntryResult("", { value: "fip", cancelled: false })).toBe("fip");
-    expect(textEntryResult("fip", { value: "", cancelled: false })).toBe("");
-  });
-
-  it("changes nothing when Back or Cancel closes the window", () => {
-    expect(textEntryResult("fip", { value: "other", cancelled: true })).toBeNull();
-    expect(textEntryResult("fip", null)).toBeNull();
-    expect(textEntryResult("fip", {})).toBeNull();
-  });
-
-  it("changes nothing when the text is validated unchanged and respects the field's length limit", () => {
-    expect(textEntryResult("fip", { value: "fip" })).toBeNull();
-    expect(textEntryResult("", { value: "abcdefgh" }, 5)).toBe("abcde");
-  });
-});
+import { OK_QUIET_MS, isRemoteOk, okAction } from "@/lib/tvTextEntry";
 
 describe("Google TV remote OK key", () => {
   it("recognises OK whichever form the TV WebView gives it", () => {
@@ -51,11 +16,30 @@ describe("Google TV remote OK key", () => {
     expect(isRemoteOk({ key: "Escape", keyCode: 27 })).toBe(false);
     expect(isRemoteOk({})).toBe(false);
   });
+});
 
-  it("opens the entry window only once per OK press", () => {
-    expect(acceptNativeOk(-Infinity, 1000)).toBe(true);
-    // The page already opened it for this press, or the window just closed
-    expect(acceptNativeOk(1000, 1000 + NATIVE_OK_QUIET_MS - 1)).toBe(false);
-    expect(acceptNativeOk(1000, 1000 + NATIVE_OK_QUIET_MS)).toBe(true);
+describe("Google TV text field: OK opens the keyboard, never the selection alone", () => {
+  const later = OK_QUIET_MS;
+
+  it("unlocks a locked field on OK, whichever way the press arrives", () => {
+    expect(okAction({ locked: true, source: "page", sinceChange: Infinity })).toBe("unlock");
+    expect(okAction({ locked: true, source: "native", sinceChange: Infinity })).toBe("unlock");
+  });
+
+  it("counts one OK press once when the page and Android both report it", () => {
+    expect(okAction({ locked: false, source: "native", sinceChange: 40 })).toBe("none");
+    expect(okAction({ locked: false, source: "page", sinceChange: OK_QUIET_MS - 1 })).toBe("none");
+  });
+
+  it("locks the field again when the keyboard validates the text", () => {
+    expect(okAction({ locked: false, source: "page", sinceChange: later })).toBe("lock");
+  });
+
+  it("asks for the keyboard again when OK is pressed on a field left open", () => {
+    expect(okAction({ locked: false, source: "native", sinceChange: later })).toBe("show");
+  });
+
+  it("keeps a text area open on Enter, which writes a new line", () => {
+    expect(okAction({ locked: false, source: "page", sinceChange: later, multiline: true })).toBe("none");
   });
 });

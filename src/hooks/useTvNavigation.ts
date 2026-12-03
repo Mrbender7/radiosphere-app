@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
-import {
-  acceptNativeOk, isRemoteOk, textEntryRequest, textEntryResult, type TextEntryAnswer, type TextEntryRequest,
-} from "@/lib/tvTextEntry";
+import { OK_QUIET_MS, isRemoteOk, okAction } from "@/lib/tvTextEntry";
 import { isClippedAway, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
 import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
@@ -126,41 +124,48 @@ function rectOf(el: HTMLElement): TvRect {
 }
 
 const TEXT_TYPES = ["text", "search", "email", "url", "number", "password", "tel"];
-const SAVED_INPUTMODE = "data-tv-inputmode";
-/** True while the Android entry window is open. */
-let entryOpen = false;
-/** When the entry window last opened or closed, so one OK press never opens it twice. */
-let lastEntryAt = -Infinity;
+/** Marks a field this hook made read-only, as opposed to one the app keeps read-only itself. */
+const LOCKED = "data-tv-locked";
+type TextField = HTMLInputElement | HTMLTextAreaElement;
+/** The field OK has opened for typing; every other text field stays read-only. */
+let editing: TextField | null = null;
+/** True while a field is re-selected to wake the keyboard: the app must not see it leave. */
+let refocusing = false;
+/** When each field was last unlocked or locked, so one OK press never counts twice. */
+const lastChange = new WeakMap<HTMLElement, number>();
 
-function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
+function isTextField(el: Element | null): el is TextField {
   if (el instanceof HTMLTextAreaElement) return true;
   return el instanceof HTMLInputElement && TEXT_TYPES.includes(el.type);
 }
 
-/**
- * The television's own text entry window. The WebView keyboard is unreliable on TV, so Android
- * shows a real text field; the browser preview (`?tv=1`) stands in with the browser's prompt.
- */
-async function askText(request: TextEntryRequest): Promise<TextEntryAnswer> {
-  if (Capacitor.isNativePlatform()) return RadioAutoPlugin.promptText(request);
-  const typed = window.prompt(request.hint, request.value);
-  return typed === null ? { cancelled: true } : { value: typed, cancelled: false };
+function isLocked(el: TextField): boolean {
+  return el.hasAttribute(LOCKED);
 }
 
-/** Writes the text so that React-controlled fields take it into account. */
-function writeText(el: HTMLInputElement | HTMLTextAreaElement, text: string) {
-  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-  if (setter) setter.call(el, text);
-  else el.value = text;
-  el.dispatchEvent(new Event("input", { bubbles: true }));
+/** A field the app itself keeps read-only or disabled is never opened. */
+function canType(el: TextField): boolean {
+  return !el.disabled && (!el.readOnly || isLocked(el));
 }
 
-function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement): string {
-  return el.getAttribute("aria-label") || el.labels?.[0]?.textContent || "";
+function sinceChange(el: TextField): number {
+  return Date.now() - (lastChange.get(el) ?? -Infinity);
 }
 
-/** Why the entry window could not open, shown on screen so a TV test can tell which step failed. */
+/** Read-only: the television keyboard stays closed while the remote passes over the field. */
+function lockField(el: TextField) {
+  if (el === editing || isLocked(el) || el.readOnly || el.disabled) return;
+  el.readOnly = true;
+  el.setAttribute(LOCKED, "");
+}
+
+function unlockField(el: TextField) {
+  if (!isLocked(el)) return;
+  el.readOnly = false;
+  el.removeAttribute(LOCKED);
+}
+
+/** Why the keyboard could not be asked for, shown on screen so a TV test can tell which step failed. */
 function failureCode(error: unknown): string {
   const e = error as { code?: unknown; message?: unknown } | null;
   if (e && typeof e.code === "string" && e.code) return e.code;
@@ -168,48 +173,45 @@ function failureCode(error: unknown): string {
   return "UNKNOWN";
 }
 
-function openTextEntry(el: HTMLInputElement | HTMLTextAreaElement, onFail: (code: string) => void) {
-  if (entryOpen) return;
-  const request = textEntryRequest({
-    value: el.value,
-    type: el.getAttribute("type") ?? "text",
-    placeholder: el.getAttribute("placeholder"),
-    label: fieldLabel(el),
-    readOnly: el.readOnly,
-    disabled: el.disabled,
+/** Asks Android for the keyboard too: some TV WebViews do not open it by themselves. */
+function askKeyboard(el: TextField, onFail: (code: string) => void) {
+  if (!Capacitor.isNativePlatform()) return;
+  [80, 350].forEach((delay, attempt) => {
+    window.setTimeout(() => {
+      if (editing !== el || document.activeElement !== el) return;
+      RadioAutoPlugin.showKeyboard().catch(error => {
+        if (attempt === 0) onFail(failureCode(error));
+      });
+    }, delay);
   });
-  if (!request) return;
-  entryOpen = true;
-  lastEntryAt = Date.now();
-  // The page field lets go so that the keyboard goes to the Android window
-  if (Capacitor.isNativePlatform()) el.blur();
-  askText(request)
-    .then(answer => {
-      if (!el.isConnected) return;
-      const next = textEntryResult(el.value, answer, el.maxLength);
-      if (next !== null) writeText(el, next);
-    })
-    .catch(error => onFail(failureCode(error)))
-    .finally(() => {
-      entryOpen = false;
-      lastEntryAt = Date.now();
-      if (el.isConnected) el.focus({ preventScroll: true });
-    });
 }
 
-/** On TV the WebView never opens its own keyboard: text is typed in the Android entry window. */
-function closeKeyboardFor(el: HTMLElement) {
-  if (el.hasAttribute(SAVED_INPUTMODE)) return;
-  el.setAttribute(SAVED_INPUTMODE, el.getAttribute("inputmode") ?? "");
-  el.setAttribute("inputmode", "none");
+/** OK on a text field: it becomes editable and the television's usual keyboard opens. */
+function openField(el: TextField, onFail: (code: string) => void) {
+  unlockField(el);
+  editing = el;
+  lastChange.set(el, Date.now());
+  // Selecting the field again, now editable, is what makes the WebView open its keyboard
+  refocusing = true;
+  try {
+    el.blur();
+    el.focus({ preventScroll: true });
+  } finally {
+    refocusing = false;
+  }
+  try {
+    el.setSelectionRange(el.value.length, el.value.length);
+  } catch {
+    // Number and e-mail fields have no cursor position to set
+  }
+  askKeyboard(el, onFail);
 }
 
-function restoreKeyboardFor(el: HTMLElement) {
-  if (!el.hasAttribute(SAVED_INPUTMODE)) return;
-  const saved = el.getAttribute(SAVED_INPUTMODE);
-  if (saved) el.setAttribute("inputmode", saved);
-  else el.removeAttribute("inputmode");
-  el.removeAttribute(SAVED_INPUTMODE);
+/** Typing is over (validated, or the selection moved away): read-only again, keyboard closed. */
+function closeField(el: TextField) {
+  if (editing === el) editing = null;
+  lastChange.set(el, Date.now());
+  lockField(el);
 }
 
 /** The page (or list) that scrolls around an element; null when it sits in a fixed bar. */
@@ -224,7 +226,7 @@ function scrollAreaOf(el: HTMLElement): HTMLElement | null {
 }
 
 function focusElement(el: HTMLElement) {
-  if (isTextField(el)) closeKeyboardFor(el);
+  if (isTextField(el)) lockField(el);
   el.focus({ preventScroll: true });
   el.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -245,7 +247,7 @@ function keepsArrow(el: HTMLElement, direction: TvDirection): boolean {
   if (el instanceof HTMLInputElement) {
     if (el.type === "range") return horizontal;
   }
-  // Text is typed in the Android entry window, so the arrows always move the selection
+  // The television keyboard takes the arrows while it is open; closed, they move the selection
   return false;
 }
 
@@ -290,11 +292,27 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
       if (!direction) {
-        // OK on a selected text field opens the Android entry window
-        if (isRemoteOk(event) && isTextField(active)) {
-          event.preventDefault();
-          event.stopPropagation();
-          openTextEntry(active, onEntryFail);
+        // OK on a selected text field opens the keyboard; the keyboard's Enter closes it
+        if (isRemoteOk(event) && isTextField(active) && canType(active)) {
+          const field = active;
+          const elapsed = sinceChange(field);
+          const action = event.repeat ? "none" : okAction({
+            locked: isLocked(field), source: "page", sinceChange: elapsed, multiline: field instanceof HTMLTextAreaElement,
+          });
+          if (action === "unlock") {
+            event.preventDefault();
+            event.stopPropagation();
+            openField(field, onEntryFail);
+          } else if (action === "lock") {
+            // The page first handles this Enter (search, save), then the field closes
+            window.setTimeout(() => {
+              if (editing === field) closeField(field);
+            }, 0);
+          } else if (isLocked(field) || elapsed < OK_QUIET_MS) {
+            // Same press seen twice, or OK held down: it must not validate anything
+            event.preventDefault();
+            event.stopPropagation();
+          }
           return;
         }
         // OK on an element that is not a native button
@@ -375,8 +393,6 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
     let frame = 0;
     const syncScope = () => {
       frame = 0;
-      // The page field let go for the entry window: it gets the selection back when it closes
-      if (entryOpen) return;
       const next = currentTvScope();
       if (next.matches(SELF_DRIVEN)) {
         scope = next;
@@ -403,19 +419,32 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
       }
       if (!active || active === document.body || !active.isConnected || !scope.contains(active)) focusDefault(scope);
     };
-    const closeAllKeyboards = () => {
+    const lockAllFields = () => {
       document.querySelectorAll<HTMLElement>("input, textarea").forEach(el => {
-        if (isTextField(el)) closeKeyboardFor(el);
+        if (isTextField(el)) lockField(el);
       });
     };
     const observer = new MutationObserver(() => {
-      closeAllKeyboards();
+      lockAllFields();
       if (!frame) frame = requestAnimationFrame(syncScope);
     });
     // A field that takes the selection by itself (search box of a list) keeps its keyboard closed too.
     const onFocusIn = (event: FocusEvent) => {
+      if (refocusing) {
+        event.stopImmediatePropagation();
+        return;
+      }
       const target = event.target as HTMLElement | null;
-      if (isTextField(target)) closeKeyboardFor(target);
+      if (isTextField(target)) lockField(target);
+    };
+    // The selection leaves the field being typed in: it locks again
+    const onFocusOut = (event: FocusEvent) => {
+      if (refocusing) {
+        event.stopImmediatePropagation();
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (isTextField(target) && target === editing) closeField(target);
     };
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -434,7 +463,10 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
     if (Capacitor.isNativePlatform()) {
       RadioAutoPlugin.addListener("tvOk", () => {
         const active = document.activeElement;
-        if (isTextField(active) && acceptNativeOk(lastEntryAt, Date.now())) openTextEntry(active, onEntryFail);
+        if (!isTextField(active) || !canType(active)) return;
+        const action = okAction({ locked: isLocked(active), source: "native", sinceChange: sinceChange(active) });
+        if (action === "unlock") openField(active, onEntryFail);
+        else if (action === "show") askKeyboard(active, onEntryFail);
       })
         .then(handle => {
           if (disposed) handle.remove();
@@ -445,16 +477,21 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
 
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("click", onClick, true);
-    document.addEventListener("focusin", onFocusIn, true);
-    closeAllKeyboards();
+    window.addEventListener("focusin", onFocusIn, true);
+    window.addEventListener("focusout", onFocusOut, true);
+    lockAllFields();
     syncScope();
     return () => {
       disposed = true;
       nativeOk?.remove();
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("click", onClick, true);
-      document.removeEventListener("focusin", onFocusIn, true);
-      document.querySelectorAll<HTMLElement>(`[${SAVED_INPUTMODE}]`).forEach(restoreKeyboardFor);
+      window.removeEventListener("focusin", onFocusIn, true);
+      window.removeEventListener("focusout", onFocusOut, true);
+      editing = null;
+      document.querySelectorAll<HTMLElement>(`[${LOCKED}]`).forEach(el => {
+        if (isTextField(el)) unlockField(el);
+      });
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };

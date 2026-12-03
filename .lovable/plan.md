@@ -19,7 +19,7 @@ fenêtre de saisie avec sa zone de texte
 clavier du téléviseur
 ```
 
-1. Reconnaissance de OK : seul `event.key === "Enter"` déclenche la saisie. Sur une zone de texte sélectionnée, la WebView Android peut transmettre la touche centrale de la télécommande sous une autre forme (code 23, "Unidentified", ou rien du tout). C'est le seul point commun entre l'échec de la 1.7.2 (clavier de la WebView) et celui de la 1.7.3 (fenêtre Android) : deux mécanismes différents, même échec, donc la panne est probablement en amont, dans la détection de OK.
+1. Reconnaissance de OK : seul `event.key === "Enter"` déclenche la saisie. Sur une zone de texte sélectionnée, la WebView Android peut transmettre la touche centrale de la télécommande sous une autre forme (code 23, "Unidentified", ou rien du tout). C'est le seul point commun entre l'échec de la 1.7.2 (clavier de la WebView) et celui de la 1.7.3 (fenêtre Android). Confirmé par le test sur le Peaq PGS4000 : aucune fenêtre ne s'ouvre, donc la panne se situe avant la fenêtre (maillon 1, ou 2 si la demande échoue).
 2. Erreurs invisibles : si la demande de fenêtre échoue, l'erreur est ignorée (`.catch(() => {})`), d'où un écran qui ne réagit pas sans explication.
 3. Clavier demandé trop tôt : la fenêtre appelle `showSoftInput(SHOW_IMPLICIT)` juste après son ouverture. La documentation Android ("Show the soft keyboard reliably") indique que cet appel est ignoré si la fenêtre n'a pas encore le focus, et recommande `WindowInsetsController.show(ime())`, ou d'attendre le focus de la fenêtre puis `showSoftInput(view, 0)`.
 

@@ -1,6 +1,6 @@
 # Clavier Google TV : audit complet et correctif
 
-Uniquement en mode TV. Téléphones et tablettes ne changent pas.
+Uniquement en mode TV. Téléphones et tablettes ne changent pas. Version 1.7.5 (38).
 
 ## Ce que l'audit a trouvé
 
@@ -51,5 +51,5 @@ Rien de nouveau côté Google TV n'impose une autre méthode : la saisie standar
 - `android-auto/RadioAutoPlugin.java` : méthode statique `onRemoteOk()` qui émet `tvOk` ; dans `promptText`, `dialog.setOnShowListener` → `input.requestFocus()` puis, API 30+, `window.getInsetsController().show(WindowInsets.Type.ime())`, sinon `showSoftInput(input, 0)` après `onWindowFocusChanged`, avec une relance `postDelayed` ~250 ms ; aucune dépendance ajoutée.
 - MainActivity (patch dans le script PS1, bloc existant `OnCreatePatch`) : `dispatchKeyEvent` qui, pour `KEYCODE_DPAD_CENTER`/`ENTER`/`NUMPAD_ENTER` en `ACTION_UP` sur TV, appelle `RadioAutoPlugin.onRemoteOk()` puis `super.dispatchKeyEvent` (la touche n'est jamais consommée, la navigation reste intacte). Le script vérifie la présence du patch et l'affiche en [OK]/[ERREUR].
 - `src/plugins/RadioAutoPlugin.ts` : typage de l'événement `tvOk`.
-- Nouveau script PS1 selon la version choisie, `version.json`, `UpdateModal.tsx`, `VERSIONS.md`, `src/test/releaseVersion.test.ts`, notes Play Store 17 locales ; script précédent conservé.
+- Version 1.7.5 (VersionCode 38) : nouveau script `radiosphere_v1_7_5.ps1` (la 1.7.4 reste intacte), `version.json`, `UpdateModal.tsx`, `VERSIONS.md`, `src/test/releaseVersion.test.ts`, notes Play Store 17 locales ; script précédent conservé.
 - `AGENTS.md` : la règle clavier TV mentionne le double signal OK (page + relais natif) et l'interdiction des échecs silencieux.

@@ -2,6 +2,21 @@
 
 ---
 
+## v1.7.4 — Décembre 2026 — *Animation du lecteur plein écran*
+
+**Statut :** En préparation (test interne)
+**Package :** `com.fhm.radiosphere` — VersionCode **37**
+**Script :** `radiosphere_v1_7_4.ps1` (`radiosphere_v1_7_3.ps1` intact)
+
+- Nouvelle vidéo carrée et image fixe assortie dans le plein écran, espace de 99 px conservé.
+- Animation en boucle pendant la lecture ; pause fige l’image sans retour à zéro.
+- Médias téléchargés et intégrés localement par le PS1 avant compilation pour la WebView Android, sans accès CDN à l’exécution.
+- Correctif clavier Google TV de la 1.7.3 conservé.
+- Notes Play Store : `.lovable/release-notes-v1.7.4-playstore.txt` (17 locales).
+- À confirmer après build : vidéo sur téléphone/TV, clavier natif sur Peaq PGS4000 ; récupérer `mapping.txt`.
+
+---
+
 ## v1.7.3 — Décembre 2026 — *Google TV : saisie de texte*
 
 **Statut :** En préparation (test interne)

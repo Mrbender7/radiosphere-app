@@ -1,0 +1,51 @@
+<en-US>
+New full-screen player animation: a square video that plays with the radio and freezes on pause, without changing the layout. Includes the Google TV text entry fix: press OK on a text field to open the TV keyboard.
+</en-US>
+<de-DE>
+Neue Animation im Vollbild-Player: ein quadratisches Video, das mit dem Radio läuft und bei Pause stehen bleibt, ohne das Layout zu verändern. Google-TV-Texteingabe enthalten: OK auf einem Textfeld öffnet die TV-Tastatur.
+</de-DE>
+<en-GB>
+New full-screen player animation: a square video that plays with the radio and freezes on pause, without changing the layout. Includes the Google TV text entry fix: press OK on a text field to open the TV keyboard.
+</en-GB>
+<ar>
+رسوم متحركة جديدة في المشغّل بملء الشاشة: فيديو مربع يعمل مع الراديو ويتوقف عند الإيقاف المؤقت، دون تغيير التخطيط. يتضمن إصلاح إدخال النص في Google TV: اضغط OK في حقل نصي لفتح لوحة مفاتيح التلفزيون.
+</ar>
+<zh-CN>
+全屏播放器新增动画：方形视频随电台播放，暂停时画面静止，布局保持不变。包含 Google TV 文字输入修复：在文本框上按 OK 即可打开电视键盘。
+</zh-CN>
+<zh-TW>
+全螢幕播放器新增動畫：方形影片隨電台播放，暫停時畫面靜止，版面配置保持不變。包含 Google TV 文字輸入修正：在文字欄位上按 OK 即可開啟電視鍵盤。
+</zh-TW>
+<es-ES>
+Nueva animación del reproductor a pantalla completa: un vídeo cuadrado que se reproduce con la radio y se congela al pausar, sin cambiar el diseño. Incluye la corrección de escritura en Google TV: pulsa OK en un campo de texto para abrir el teclado.
+</es-ES>
+<fr-FR>
+Nouvelle animation du lecteur plein écran : une vidéo carrée qui suit la lecture de la radio et se fige en pause, sans modifier la disposition. Correctif de saisie Google TV inclus : appuyez sur OK dans une zone de texte pour ouvrir le clavier du téléviseur.
+</fr-FR>
+<hi-IN>
+पूर्ण स्क्रीन प्लेयर में नया एनिमेशन: चौकोर वीडियो रेडियो के साथ चलता है और पॉज़ पर रुकता है, लेआउट बदले बिना। Google TV में टेक्स्ट इनपुट का सुधार शामिल है: टीवी कीबोर्ड खोलने के लिए टेक्स्ट फ़ील्ड पर OK दबाएँ।
+</hi-IN>
+<ja-JP>
+全画面プレーヤーに新しいアニメーションを追加。正方形の動画がラジオの再生に合わせて動き、一時停止すると静止します。レイアウトは変わりません。Google TV の文字入力修正も含まれます。テキスト欄で OK を押すとテレビのキーボードが開きます。
+</ja-JP>
+<nl-NL>
+Nieuwe animatie in de schermvullende speler: een vierkante video die met de radio afspeelt en bij pauze stil staat, zonder de indeling te wijzigen. Inclusief de Google TV-tekstinvoeroplossing: druk op OK in een tekstveld om het tv-toetsenbord te openen.
+</nl-NL>
+<pl-PL>
+Nowa animacja odtwarzacza pełnoekranowego: kwadratowy film odtwarza się wraz z radiem i zatrzymuje na pauzie, bez zmiany układu. Zawiera poprawkę wpisywania w Google TV: naciśnij OK w polu tekstowym, aby otworzyć klawiaturę telewizora.
+</pl-PL>
+<pt-BR>
+Nova animação no player em tela cheia: um vídeo quadrado que acompanha o rádio e fica parado na pausa, sem alterar o layout. Inclui a correção de digitação no Google TV: pressione OK em um campo de texto para abrir o teclado da TV.
+</pt-BR>
+<ru-RU>
+Новая анимация полноэкранного плеера: квадратное видео движется во время воспроизведения радио и замирает на паузе, не меняя расположение элементов. Включено исправление ввода текста в Google TV: нажмите OK в текстовом поле, чтобы открыть клавиатуру телевизора.
+</ru-RU>
+<sv-SE>
+Ny animation i helskärmsspelaren: en kvadratisk video som spelas med radion och stannar vid paus, utan att ändra layouten. Innehåller korrigeringen för textinmatning på Google TV: tryck OK i ett textfält för att öppna tv:ns tangentbord.
+</sv-SE>
+<tr-TR>
+Tam ekran oynatıcıda yeni animasyon: kare video radyo çalarken oynar, duraklatıldığında donar ve düzeni değiştirmez. Google TV metin girişi düzeltmesi dahildir: TV klavyesini açmak için metin alanında OK'e basın.
+</tr-TR>
+<uk>
+Нова анімація повноекранного програвача: квадратне відео рухається під час відтворення радіо та завмирає на паузі, не змінюючи розташування елементів. Включено виправлення введення тексту в Google TV: натисніть OK у текстовому полі, щоб відкрити клавіатуру телевізора.
+</uk>

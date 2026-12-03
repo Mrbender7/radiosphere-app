@@ -1,5 +1,10 @@
 # Roadmap
 
+## Version 1.7.4 (37) — test interne
+- [x] Nouveau PS1, médias inclus localement, versions synchronisées et notes Play Store 17 locales
+- [x] Versions et téléchargement des médias vérifiés ; 7 tests ciblés réussis
+- [ ] AAB et tests Android / Peaq PGS4000 — nécessite le build Windows de Franck
+
 ## Animation du lecteur plein écran
 - [x] Vidéo fournie recadrée en carré, personnage entier, image fixe assortie et médias CDN
 - [x] Espace actuel conservé et synchronisation lecture/pause sans retour à zéro

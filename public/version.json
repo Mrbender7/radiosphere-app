@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.3",
-  "releaseNotes": "Google TV : OK sur une zone de texte ouvre une fenêtre de saisie avec le clavier du téléviseur.",
+  "latestVersion": "1.7.4",
+  "releaseNotes": "Nouvelle animation carrée du lecteur plein écran, synchronisée avec la lecture et la pause. Correctif de saisie Google TV inclus.",
   "forceUpdate": false
 }

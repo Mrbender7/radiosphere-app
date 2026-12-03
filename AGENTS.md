@@ -21,3 +21,4 @@
 - The remote skips anything clipped by a non-scrolling `overflow: hidden` ancestor (`isClippedAway` in `src/lib/tvFocus.ts`, applied in `isUsable`) — why: folded sections keep their controls in the DOM at zero height.
 - The equalizer activates only per `equalizerStep` in `src/lib/equalizerActivation.ts`: with no station playing it waits silently, and a station refusing CORS never turns the saved switch off — why: a saved "on" used to fail at launch and lock the switch until restart.
 - Full-player decorative video uses a square CDN asset and matching poster in a fixed-size box, driven only by player `isPlaying`; pause preserves its frame — why: animation must follow radio playback without changing layout or audio.
+- The current Android PS1 downloads the full-player CDN media into its clone's `public/player-animation` and rewrites pointer URLs before the web build — why: Capacitor localhost cannot serve Lovable's relative CDN endpoints.

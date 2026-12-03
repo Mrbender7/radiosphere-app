@@ -52,3 +52,18 @@ export function okAction(press: OkPress): OkAction {
   if (press.source === "native") return "show";
   return press.multiline ? "none" : "lock";
 }
+
+/** How long after OK the page checks that the television keyboard really is on screen. */
+export const KEYBOARD_CHECK_MS = 1000;
+
+/**
+ * Result of that check: "skip" when typing is already over or Android cannot tell (visible is
+ * null, before Android 11), "KB_CLOSED" when the keyboard is not shown while the field still
+ * waits for text, "ok" otherwise.
+ */
+export type KeyboardCheck = "ok" | "KB_CLOSED" | "skip";
+
+export function keyboardCheck(visible: boolean | null | undefined, stillEditing: boolean): KeyboardCheck {
+  if (!stillEditing || typeof visible !== "boolean") return "skip";
+  return visible ? "ok" : "KB_CLOSED";
+}

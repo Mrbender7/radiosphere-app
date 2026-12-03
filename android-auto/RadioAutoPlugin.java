@@ -75,37 +75,33 @@ public class RadioAutoPlugin extends Plugin {
     }
 
     /**
-     * Google TV text entry: asks Android for the television keyboard on the text field that
-     * the page has just made editable (OK on the remote). The page keeps its fields read-only
-     * until then, so the keyboard never opens while the remote only passes over them.
+     * Google TV text entry: tells the page whether the television keyboard is on screen, so a
+     * TV test shows a coded message when it closed by itself. Read only: the keyboard is never
+     * requested from here, because that request closed the one the WebView had just opened.
      */
     @PluginMethod
-    public void showKeyboard(final PluginCall call) {
+    public void getKeyboardState(final PluginCall call) {
         final android.app.Activity activity = getActivity();
         if (activity == null || getBridge() == null || getBridge().getWebView() == null) {
-            call.reject("No screen to show the keyboard on", "NO_ACTIVITY");
+            call.reject("No screen to read the keyboard on", "NO_ACTIVITY");
             return;
         }
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
                 try {
-                    android.view.View web = getBridge().getWebView();
-                    web.requestFocus();
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        android.view.WindowInsetsController controller = web.getWindowInsetsController();
-                        if (controller != null) controller.show(android.view.WindowInsets.Type.ime());
+                        android.view.WindowInsets insets = getBridge().getWebView().getRootWindowInsets();
+                        if (insets == null) ret.put("visible", org.json.JSONObject.NULL);
+                        else ret.put("visible", insets.isVisible(android.view.WindowInsets.Type.ime()));
+                    } else {
+                        ret.put("visible", org.json.JSONObject.NULL);
                     }
-                    android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
-                            activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                    if (imm == null) {
-                        call.reject("No keyboard service", "NO_KEYBOARD_SERVICE");
-                        return;
-                    }
-                    imm.showSoftInput(web, 0);
-                    call.resolve();
+                    android.util.Log.d("RadioSphereTvKb", "keyboard visible=" + ret.opt("visible"));
+                    call.resolve(ret);
                 } catch (Exception e) {
-                    call.reject("Keyboard request failed: " + e.getClass().getSimpleName(), "KEYBOARD_FAILED");
+                    call.reject("Keyboard state failed: " + e.getClass().getSimpleName(), "KB_STATE_FAILED");
                 }
             }
         });

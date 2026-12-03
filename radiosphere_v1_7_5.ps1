@@ -8,9 +8,11 @@
 #   - OK reconnu de deux facons : par la page (Enter, Select, codes 13 et 23) et par Android
 #     (MainActivity.dispatchKeyEvent -> RadioAutoPlugin.onRemoteOk -> evenement "tvOk").
 #     La touche n'est jamais consommee : la navigation reste identique.
-#   - Le clavier est aussi demande a Android (RadioAutoPlugin.showKeyboard, 2 essais) ;
-#     en cas d'echec, message a l'ecran avec un code (NO_ACTIVITY, KEYBOARD_FAILED...).
-#   - Natif : RadioAutoPlugin.java modifie (promptText retire, deja copie) + patch MainActivity ;
+#   - Le clavier n'est plus redemande a Android : le journal montrait que cette demande
+#     (showKeyboard, retiree) refermait 10 a 40 ms plus tard le clavier ouvert par la WebView.
+#   - Verification 1 s apres OK (RadioAutoPlugin.getKeyboardState) : clavier absent = message
+#     a l'ecran avec un code (KB_CLOSED, NO_ACTIVITY...). Journal : lignes [TV-KB] et RadioSphereTvKb.
+#   - Natif : RadioAutoPlugin.java modifie (promptText et showKeyboard retires, deja copie) + patch MainActivity ;
 #     aucun changement de manifest.
 # v1.7.4 -- Animation carree du plein ecran (test interne)
 # Video et image fixe incluses dans le build Android ; lecture/pause synchronisee.

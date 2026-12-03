@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
-import { OK_QUIET_MS, isRemoteOk, okAction } from "@/lib/tvTextEntry";
+import { KEYBOARD_CHECK_MS, OK_QUIET_MS, isRemoteOk, keyboardCheck, okAction } from "@/lib/tvTextEntry";
 import { isClippedAway, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
 import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
@@ -173,25 +173,17 @@ function failureCode(error: unknown): string {
   return "UNKNOWN";
 }
 
-/** Asks Android for the keyboard too: some TV WebViews do not open it by themselves. */
-function askKeyboard(el: TextField, onFail: (code: string) => void) {
-  if (!Capacitor.isNativePlatform()) return;
-  [80, 350].forEach((delay, attempt) => {
-    window.setTimeout(() => {
-      if (editing !== el || document.activeElement !== el) return;
-      RadioAutoPlugin.showKeyboard().catch(error => {
-        if (attempt === 0) onFail(failureCode(error));
-      });
-    }, delay);
-  });
+/** One line per open or close in the Android log, so a TV test shows what closed the keyboard. */
+function trace(step: string, reason: string) {
+  console.info(`[RadioSphere][TV-KB] ${step} reason=${reason}`);
 }
 
-/** OK on a text field: it becomes editable and the television's usual keyboard opens. */
-function openField(el: TextField, onFail: (code: string) => void) {
-  unlockField(el);
-  editing = el;
-  lastChange.set(el, Date.now());
-  // Selecting the field again, now editable, is what makes the WebView open its keyboard
+/**
+ * Selecting the field again, now editable, is what makes the WebView open its own keyboard.
+ * Android is never asked for the keyboard on top of that: its request closed the one the
+ * WebView had just opened (logcat: HIDE_SOFT_INPUT 10 to 40 ms after it).
+ */
+function reselect(el: TextField) {
   refocusing = true;
   try {
     el.blur();
@@ -204,13 +196,47 @@ function openField(el: TextField, onFail: (code: string) => void) {
   } catch {
     // Number and e-mail fields have no cursor position to set
   }
-  askKeyboard(el, onFail);
+}
+
+/** A moment after OK, checks with Android that the keyboard is on screen; a coded message if not. */
+function checkKeyboard(el: TextField, onFail: (code: string) => void) {
+  if (!Capacitor.isNativePlatform()) return;
+  window.setTimeout(() => {
+    const stillEditing = editing === el && document.activeElement === el;
+    if (!stillEditing) return;
+    RadioAutoPlugin.getKeyboardState()
+      .then(state => {
+        const result = keyboardCheck(state?.visible, editing === el && document.activeElement === el);
+        trace("check", result);
+        if (result === "KB_CLOSED") onFail(result);
+      })
+      .catch(error => onFail(failureCode(error)));
+  }, KEYBOARD_CHECK_MS);
+}
+
+/** OK on a text field: it becomes editable and the television's usual keyboard opens. */
+function openField(el: TextField, reason: string, onFail: (code: string) => void) {
+  unlockField(el);
+  editing = el;
+  lastChange.set(el, Date.now());
+  trace("open", reason);
+  reselect(el);
+  checkKeyboard(el, onFail);
+}
+
+/** Already editable, keyboard closed with Back: OK opens it again the same way. */
+function reopenField(el: TextField, onFail: (code: string) => void) {
+  lastChange.set(el, Date.now());
+  trace("reopen", "ok-native");
+  reselect(el);
+  checkKeyboard(el, onFail);
 }
 
 /** Typing is over (validated, or the selection moved away): read-only again, keyboard closed. */
-function closeField(el: TextField) {
+function closeField(el: TextField, reason: string) {
   if (editing === el) editing = null;
   lastChange.set(el, Date.now());
+  trace("close", reason);
   lockField(el);
 }
 
@@ -302,11 +328,11 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
           if (action === "unlock") {
             event.preventDefault();
             event.stopPropagation();
-            openField(field, onEntryFail);
+            openField(field, "ok-page", onEntryFail);
           } else if (action === "lock") {
             // The page first handles this Enter (search, save), then the field closes
             window.setTimeout(() => {
-              if (editing === field) closeField(field);
+              if (editing === field) closeField(field, "enter");
             }, 0);
           } else if (isLocked(field) || elapsed < OK_QUIET_MS) {
             // Same press seen twice, or OK held down: it must not validate anything
@@ -444,7 +470,7 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
         return;
       }
       const target = event.target as HTMLElement | null;
-      if (isTextField(target) && target === editing) closeField(target);
+      if (isTextField(target) && target === editing) closeField(target, "focusout");
     };
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -465,8 +491,8 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
         const active = document.activeElement;
         if (!isTextField(active) || !canType(active)) return;
         const action = okAction({ locked: isLocked(active), source: "native", sinceChange: sinceChange(active) });
-        if (action === "unlock") openField(active, onEntryFail);
-        else if (action === "show") askKeyboard(active, onEntryFail);
+        if (action === "unlock") openField(active, "ok-native", onEntryFail);
+        else if (action === "show") reopenField(active, onEntryFail);
       })
         .then(handle => {
           if (disposed) handle.remove();

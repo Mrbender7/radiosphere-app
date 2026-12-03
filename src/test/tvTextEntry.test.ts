@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OK_QUIET_MS, isRemoteOk, okAction } from "@/lib/tvTextEntry";
+import { OK_QUIET_MS, isRemoteOk, keyboardCheck, okAction } from "@/lib/tvTextEntry";
 
 describe("Google TV remote OK key", () => {
   it("recognises OK whichever form the TV WebView gives it", () => {
@@ -41,5 +41,21 @@ describe("Google TV text field: OK opens the keyboard, never the selection alone
 
   it("keeps a text area open on Enter, which writes a new line", () => {
     expect(okAction({ locked: false, source: "page", sinceChange: later, multiline: true })).toBe("none");
+  });
+});
+
+describe("Google TV keyboard check after OK", () => {
+  it("reports a keyboard that closed while the field still waits for text", () => {
+    expect(keyboardCheck(false, true)).toBe("KB_CLOSED");
+  });
+
+  it("stays silent when the keyboard is on screen", () => {
+    expect(keyboardCheck(true, true)).toBe("ok");
+  });
+
+  it("stays silent once typing is over or when Android cannot tell", () => {
+    expect(keyboardCheck(false, false)).toBe("skip");
+    expect(keyboardCheck(null, true)).toBe("skip");
+    expect(keyboardCheck(undefined, true)).toBe("skip");
   });
 });

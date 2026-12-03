@@ -45,8 +45,8 @@ export interface RadioAutoPluginInterface {
   }): Promise<void>;
   /** Tells whether the app runs on a television (Google TV / Android TV) */
   getDeviceInfo(): Promise<{ isTv: boolean }>;
-  /** Asks Android for the television keyboard on the text field the page just unlocked (Google TV) */
-  showKeyboard(): Promise<void>;
+  /** Google TV: whether the television keyboard is on screen (null before Android 11) */
+  getKeyboardState(): Promise<{ visible: boolean | null }>;
   /** Switches the reading of the song title sent by the station on or off */
   setNowPlayingEnabled(options: { enabled: boolean }): Promise<void>;
   addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;

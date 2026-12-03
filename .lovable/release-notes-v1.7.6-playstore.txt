@@ -1,0 +1,51 @@
+<en-US>
+Radio Sphere no longer asks for your precise location: finding Chromecast devices works without it. The equalizer now starts switched off each time you open the app, so no error message appears at launch; your band settings are kept, just switch it back on.
+</en-US>
+<en-GB>
+Radio Sphere no longer asks for your precise location: finding Chromecast devices works without it. The equaliser now starts switched off each time you open the app, so no error message appears at launch; your band settings are kept, just switch it back on.
+</en-GB>
+<fr-FR>
+Radio Sphere ne demande plus votre position précise : la recherche d'appareils Chromecast fonctionne sans elle. L'égaliseur démarre désormais éteint à chaque ouverture de l'app, pour qu'aucun message d'erreur n'apparaisse au lancement ; vos réglages de bandes sont conservés, il suffit de le rallumer.
+</fr-FR>
+<de-DE>
+Radio Sphere fragt nicht mehr nach Ihrem genauen Standort: Die Suche nach Chromecast-Geräten funktioniert ohne ihn. Der Equalizer ist jetzt bei jedem Öffnen der App ausgeschaltet, damit beim Start keine Fehlermeldung erscheint; Ihre Bandeinstellungen bleiben erhalten, schalten Sie ihn einfach wieder ein.
+</de-DE>
+<es-ES>
+Radio Sphere ya no solicita tu ubicación precisa: la búsqueda de dispositivos Chromecast funciona sin ella. El ecualizador ahora se inicia apagado cada vez que abres la app, para que no aparezca ningún mensaje de error al arrancar; tus ajustes de bandas se conservan, solo tienes que volver a activarlo.
+</es-ES>
+<nl-NL>
+Radio Sphere vraagt niet langer om je exacte locatie: Chromecast-apparaten zoeken werkt zonder. De equalizer staat nu uit telkens wanneer je de app opent, zodat er bij het starten geen foutmelding verschijnt; je bandinstellingen blijven bewaard, zet hem gewoon weer aan.
+</nl-NL>
+<ja-JP>
+Radio Sphere は正確な位置情報を求めなくなりました。Chromecast デバイスの検索は位置情報なしで動作します。イコライザーはアプリを開くたびにオフの状態で始まるため、起動時にエラーメッセージが表示されません。バンドの設定は保存されているので、オンに戻すだけで使えます。
+</ja-JP>
+<zh-CN>
+Radio Sphere 不再请求您的精确位置：无需该权限即可查找 Chromecast 设备。均衡器现在每次打开应用时默认关闭，启动时不会再出现错误提示；您的频段设置会保留，重新打开即可。
+</zh-CN>
+<zh-TW>
+Radio Sphere 不再要求您的精確位置：不需該權限即可搜尋 Chromecast 裝置。等化器現在每次開啟 App 時預設為關閉，啟動時不會再出現錯誤訊息；您的頻段設定會保留，重新開啟即可。
+</zh-TW>
+<ar>
+لم يعد Radio Sphere يطلب موقعك الدقيق: البحث عن أجهزة Chromecast يعمل بدونه. يبدأ معادل الصوت الآن متوقفًا في كل مرة تفتح فيها التطبيق، فلا تظهر أي رسالة خطأ عند التشغيل؛ إعدادات النطاقات محفوظة، ويكفي إعادة تشغيله.
+</ar>
+<hi-IN>
+Radio Sphere अब आपकी सटीक लोकेशन नहीं माँगता: Chromecast डिवाइस की खोज इसके बिना काम करती है। इक्वलाइज़र अब हर बार ऐप खोलने पर बंद रहता है, ताकि शुरू होते समय कोई त्रुटि संदेश न दिखे; आपकी बैंड सेटिंग सुरक्षित रहती हैं, बस इसे फिर से चालू करें।
+</hi-IN>
+<ru-RU>
+Radio Sphere больше не запрашивает точное местоположение: поиск устройств Chromecast работает без него. Эквалайзер теперь выключен при каждом открытии приложения, поэтому при запуске не появляется сообщение об ошибке; настройки полос сохраняются, просто включите его снова.
+</ru-RU>
+<pt-BR>
+O Radio Sphere não pede mais sua localização precisa: a busca por dispositivos Chromecast funciona sem ela. O equalizador agora começa desligado sempre que você abre o app, para que nenhuma mensagem de erro apareça ao iniciar; seus ajustes de bandas são mantidos, basta ligá-lo de novo.
+</pt-BR>
+<sv-SE>
+Radio Sphere ber inte längre om din exakta plats: sökning efter Chromecast-enheter fungerar utan den. Equalizern är nu avstängd varje gång du öppnar appen, så att inget felmeddelande visas vid start; dina bandinställningar sparas, slå bara på den igen.
+</sv-SE>
+<uk>
+Radio Sphere більше не запитує ваше точне місцезнаходження: пошук пристроїв Chromecast працює без нього. Еквалайзер тепер вимкнений під час кожного відкриття застосунку, тож повідомлення про помилку під час запуску не з'являється; налаштування смуг зберігаються, просто ввімкніть його знову.
+</uk>
+<tr-TR>
+Radio Sphere artık kesin konumunuzu istemiyor: Chromecast cihazlarını bulma konum olmadan çalışır. Ekolayzer artık uygulamayı her açtığınızda kapalı başlar, böylece açılışta hata mesajı görünmez; bant ayarlarınız saklanır, yalnızca yeniden açmanız yeterli.
+</tr-TR>
+<pl-PL>
+Radio Sphere nie prosi już o dokładną lokalizację: wyszukiwanie urządzeń Chromecast działa bez niej. Korektor jest teraz wyłączony przy każdym otwarciu aplikacji, dzięki czemu przy uruchamianiu nie pojawia się komunikat o błędzie; ustawienia pasm są zachowane, wystarczy włączyć go ponownie.
+</pl-PL>

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Version 1.7.6 (39) — localisation et égaliseur
+- [x] Localisation précise retirée (manifest, Chromecast), égaliseur éteint au lancement, tests
+- [x] Nouveau PS1, versions synchronisées, notes Play Store 17 locales, documentation
+- [ ] Chromecast sur un téléphone Android 13+ et vérification Play Console — nécessite le build Windows de Franck
+
 ## Version 1.7.5 (38) — clavier Google TV
 - [x] OK reconnu par la page et relayé par Android, fenêtre de saisie fiabilisée, échec affiché avec un code
 - [x] Nouveau PS1, versions synchronisées, notes Play Store 17 locales, tests

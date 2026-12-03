@@ -3,7 +3,7 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { globalAudio } from "@/contexts/PlayerContext";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { equalizerStep } from "@/lib/equalizerActivation";
+import { equalizerStep, startupSettings } from "@/lib/equalizerActivation";
 
 const STORAGE_KEY = "radiosphere_equalizer";
 const BANDS = [60, 170, 310, 600, 1000, 3000, 6000, 12000] as const;
@@ -48,7 +48,7 @@ function readStored(): EqualizerSettings {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (typeof parsed.enabled === "boolean" && parsed.gains) {
-        return { enabled: parsed.enabled, gains: { ...defaultGains(), ...parsed.gains } };
+        return startupSettings({ enabled: parsed.enabled, gains: { ...defaultGains(), ...parsed.gains } });
       }
     }
   } catch {}

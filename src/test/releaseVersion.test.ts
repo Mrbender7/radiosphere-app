@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_7_5.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_7_6.ps1", "utf8");
 
-  it("uses the requested version name 1.7.5 in the build and update metadata", () => {
+  it("uses the requested version name 1.7.6 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.7.5");
-    expect(metadata.latestVersion).toBe("1.7.5");
+    expect(versionName).toBe("1.7.6");
+    expect(metadata.latestVersion).toBe("1.7.6");
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
@@ -25,9 +25,17 @@ describe("approved Play Store release", () => {
     expect(script).not.toMatch(/"android\.permission\.USE_EXACT_ALARM"|"android\.permission\.USE_FULL_SCREEN_INTENT"/);
   });
 
-  it("uses the requested Google Play version code 38", () => {
+  it("never declares the precise location and removes it from the merged manifest", () => {
+    expect(script).not.toMatch(/ACCESS_FINE_LOCATION"(?! tools:node="remove")/);
+    expect(script).toContain('android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"');
+    expect(script).toContain('android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32"');
+    const plugin = readFileSync("android-auto/CastPlugin.java", "utf8");
+    expect(plugin).not.toMatch(/ACCESS_FINE_LOCATION/);
+  });
+
+  it("uses the requested Google Play version code 39", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(38);
+    expect(Number(code)).toBe(39);
   });
 
   it("bundles the full-player CDN video and poster locally before the Android web build", () => {

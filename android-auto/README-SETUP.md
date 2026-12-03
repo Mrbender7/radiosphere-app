@@ -37,7 +37,9 @@ Ajoutez ces permissions au niveau `<manifest>` (avant `<application>`) :
 <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
 <!-- Découverte réseau local (Cast) -->
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<!-- Jamais ACCESS_FINE_LOCATION (règle Google Play « Minimum Scope Location ») -->
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
 
 <!-- Android 13+ : requis pour la découverte Wi-Fi locale (mDNS/Cast) -->
 <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
@@ -135,7 +137,7 @@ Filtrez par `CastPlugin` dans Logcat pour voir :
 
 Au premier lancement ou au clic sur le bouton Cast, l'app demandera automatiquement :
 - **Android 13+** : Permission "Appareils Wi-Fi à proximité" (`NEARBY_WIFI_DEVICES`)
-- **Android ≤12** : Permission "Localisation" (`ACCESS_FINE_LOCATION`)
+- **Android ≤12** : Permission "Localisation approximative" (`ACCESS_COARSE_LOCATION`, `maxSdkVersion="32"`)
 
 Si l'utilisateur refuse, le bouton Cast restera visible mais la découverte d'appareils sera impossible.
 

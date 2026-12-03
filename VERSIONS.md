@@ -2,9 +2,24 @@
 
 ---
 
+## v1.7.6 — Décembre 2026 — *Localisation précise retirée, égaliseur éteint au lancement*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **39**
+**Script :** `radiosphere_v1_7_6.ps1` (`radiosphere_v1_7_5.ps1` intact)
+
+Téléphone et TV :
+- Règle Google Play « Minimum Scope Location » (27/01/2027) : `ACCESS_FINE_LOCATION` n'est plus déclarée et est retirée du manifest fusionné (`tools:node="remove"`). Aucun formulaire à remplir une fois cet AAB publié.
+- Chromecast : `NEARBY_WIFI_DEVICES` seul sur Android 13+, `ACCESS_COARSE_LOCATION` (`maxSdkVersion="32"`) sur Android 12 et moins (`CastPlugin.java`).
+- Égaliseur toujours éteint à l'ouverture de l'app, bandes conservées (`startupSettings` dans `src/lib/equalizerActivation.ts`, testée) : plus de message d'erreur au lancement.
+- Notes Play Store : `.lovable/release-notes-v1.7.6-playstore.txt` (17 locales).
+- À valider : Chromecast sur un téléphone Android 13+ ; Play Console ne doit plus lister la localisation précise.
+
+---
+
 ## v1.7.5 — Décembre 2026 — *Google TV : clavier de saisie fiabilisé*
 
-**Statut :** En préparation (test interne)
+**Statut :** Envoyée sur Google Play
 **Package :** `com.fhm.radiosphere` — VersionCode **38**
 **Script :** `radiosphere_v1_7_5.ps1` (`radiosphere_v1_7_4.ps1` intact)
 

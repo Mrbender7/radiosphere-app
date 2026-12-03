@@ -10,8 +10,16 @@ export interface EqualizerSituation {
 }
 
 /**
- * What the equalizer does when the app starts, a station starts or the switch moves.
- * Without a station it waits silently: a saved "on" must survive a launch with nothing playing.
+ * The settings the app opens with: the switch is always off, the saved bands are kept.
+ * A saved "on" used to restart the equalizer on the first station and show an error nobody asked for.
+ */
+export function startupSettings<G>(stored: { enabled: boolean; gains: G }): { enabled: boolean; gains: G } {
+  return { enabled: false, gains: stored.gains };
+}
+
+/**
+ * What the equalizer does when a station starts or the switch moves.
+ * Without a station it waits silently: switching it on with nothing playing is not an error.
  */
 export function equalizerStep({ premium, enabled, hasStream, chainReady }: EqualizerSituation): EqualizerStep {
   if (!premium || !enabled) return "idle";

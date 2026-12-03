@@ -370,6 +370,7 @@ All native calls are guarded: if not on Android, they silently return (no crashe
 The same AAB targets phones and televisions.
 
 - **Single switch**: `src/lib/tvMode.ts` asks `RadioAutoPlugin.getDeviceInfo()` once (`UiModeManager` television type or leanback feature), stores the answer and sets the `tv` class on `<html>` before the first render (`src/main.tsx`). `useTvMode()`, `isTv()`, the Tailwind `tv:` variant and `html.tv` rules in `index.css` are the only entry points. `?tv=1` simulates a TV in the browser preview only.
+- **v1.7.6**: the equalizer always opens switched off (`startupSettings` in `src/lib/equalizerActivation.ts`), saved bands kept, so no equalizer error can appear at launch on phone or TV; `ACCESS_FINE_LOCATION` removed (see Chromecast native permissions).
 - **v1.7.5 text entry (TV only)**: every text field is kept `readOnly` (marked `data-tv-locked`) while the remote only passes over it, so the keyboard never opens on focus. OK (page key event, or Android's `tvOk` relay) unlocks the field, re-selects it and the WebView's own keyboard opens, also requested natively (`RadioAutoPlugin.showKeyboard`, two attempts); the keyboard's Enter or leaving the field locks it again. Rule: `okAction` in `src/lib/tvTextEntry.ts`. The Android entry window of 1.7.3 (`promptText`) and `inputmode="none"` are gone: they showed no keyboard at all. `?tv=1` in the preview behaves the same with a physical keyboard.
 - **v1.7.2 remote control (TV only)**: list rows (`data-tv-row`) expose their heart and menu with left/right (`pickRowControl`, `rowExit`); right past the end of a line jumps to the mini player and up/left returns to the origin; home genre cards are focusable (`role="button"`, `tabIndex`).
 - **v1.7.1 refinements (TV only)**: text fields stay closed (`inputmode="none"`) until OK is pressed; the mini player has no inner buttons and only opens the full-screen player; `pickNeighborInAreaFirst` walks the scrolling page before any pinned bar; focusable elements get a `scroll-margin` so the focus frame is never clipped; the screen wake lock is not requested (`shouldKeepScreenOn`) so the TV screensaver can start during playback.
@@ -511,6 +512,8 @@ This prevents a race condition: if React mounts before the Cast SDK loads, `__on
 **Critical**: `CastPlugin.java` and `CastOptionsProvider.java` must use the **same** App ID.
 
 ### Native Permissions (Android 13+)
+
+> **Since v1.7.6**: `ACCESS_FINE_LOCATION` is no longer declared (Google Play Minimum Scope Location policy, enforced 27 Jan 2027) and is stripped from the merged manifest with `tools:node="remove"`. Cast discovery uses `NEARBY_WIFI_DEVICES` alone on Android 13+ and `ACCESS_COARSE_LOCATION` (`maxSdkVersion="32"`) on Android 12 and below. The older notes below that mention `ACCESS_FINE_LOCATION` are history; if discovery fails on Android 13+, do not re-add it without filing the Play Console location declaration.
 
 ```java
 // Android 13+ requires NEARBY_WIFI_DEVICES for mDNS/Cast discovery
@@ -1357,6 +1360,8 @@ if (Build.VERSION.SDK_INT >= 34) {
 ### 15.4 Chromecast — Découverte d'appareils
 
 #### Problème : Aucun Chromecast trouvé sur Android 13+ (API 33)
+> **Obsolète depuis la v1.7.6** : `ACCESS_FINE_LOCATION` est retirée (règle Google Play). Voir « Native Permissions ».
+
 **Cause** : Android 13 a ajouté la permission `NEARBY_WIFI_DEVICES` comme requirement pour le scan mDNS. Sans elle, le Cast SDK ne découvre aucun appareil, même avec les permissions de localisation.
 
 **Solution** : Demander les DEUX permissions simultanément :

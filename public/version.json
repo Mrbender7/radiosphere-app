@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.5",
-  "releaseNotes": "Google TV : la touche OK de la télécommande ouvre de façon fiable la saisie de texte et le clavier du téléviseur.",
+  "latestVersion": "1.7.6",
+  "releaseNotes": "L'app ne demande plus la localisation précise, et l'égaliseur démarre éteint pour éviter tout message d'erreur au lancement.",
   "forceUpdate": false
 }

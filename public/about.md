@@ -444,6 +444,8 @@ This prevents a race condition: if React mounts before the Cast SDK loads, `__on
 
 ### Native Permissions (Android 13+)
 
+> **Since v1.7.6**: `ACCESS_FINE_LOCATION` is no longer declared (Google Play Minimum Scope Location policy, enforced 27 Jan 2027) and is stripped from the merged manifest with `tools:node="remove"`. Cast discovery uses `NEARBY_WIFI_DEVICES` alone on Android 13+ and `ACCESS_COARSE_LOCATION` (`maxSdkVersion="32"`) on Android 12 and below. The older notes below that mention `ACCESS_FINE_LOCATION` are history; if discovery fails on Android 13+, do not re-add it without filing the Play Console location declaration.
+
 ```java
 // Android 13+ requires NEARBY_WIFI_DEVICES for mDNS/Cast discovery
 if (Build.VERSION.SDK_INT >= 33) {
@@ -1203,6 +1205,8 @@ if (Build.VERSION.SDK_INT >= 34) {
 ### 15.4 Chromecast — Découverte d'appareils
 
 #### Problème : Aucun Chromecast trouvé sur Android 13+ (API 33)
+> **Obsolète depuis la v1.7.6** : `ACCESS_FINE_LOCATION` est retirée (règle Google Play). Voir « Native Permissions ».
+
 **Cause** : Android 13 a ajouté la permission `NEARBY_WIFI_DEVICES` comme requirement pour le scan mDNS. Sans elle, le Cast SDK ne découvre aucun appareil, même avec les permissions de localisation.
 
 **Solution** : Demander les DEUX permissions simultanément :

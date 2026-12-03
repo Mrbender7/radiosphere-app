@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { equalizerStep } from "@/lib/equalizerActivation";
+import { equalizerStep, startupSettings } from "@/lib/equalizerActivation";
+
+describe("startupSettings", () => {
+  it("opens the app with the equalizer off even when it was left on, keeping the bands", () => {
+    const gains = { 60: 4, 1000: -3 };
+    expect(startupSettings({ enabled: true, gains })).toEqual({ enabled: false, gains });
+  });
+});
 
 describe("equalizerStep", () => {
-  it("waits without an error when the app starts with the equalizer on and no station", () => {
+  it("waits without an error when switched on with no station", () => {
     expect(equalizerStep({ premium: true, enabled: true, hasStream: false, chainReady: false })).toBe("wait");
   });
 

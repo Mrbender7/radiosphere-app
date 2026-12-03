@@ -19,6 +19,7 @@
 - A release test reads the current `.ps1`; a version bump creates a new script and updates `src/test/releaseVersion.test.ts` with it — why: script, `version.json` and `UpdateModal` must agree.
 - Every `npm install` of a Capacitor package in the current `.ps1` is pinned to `$CapacitorMajor`, the major of `@capacitor/core` in `package.json`, and the script stops if `android/app/build.gradle` is missing — why: an unpinned install takes a new Capacitor major and leaves a folder Android Studio cannot import.
 - The remote skips anything clipped by a non-scrolling `overflow: hidden` ancestor (`isClippedAway` in `src/lib/tvFocus.ts`, applied in `isUsable`) — why: folded sections keep their controls in the DOM at zero height.
-- The equalizer activates only per `equalizerStep` in `src/lib/equalizerActivation.ts`: with no station playing it waits silently, and a station refusing CORS never turns the saved switch off — why: a saved "on" used to fail at launch and lock the switch until restart.
+- The equalizer opens switched off (`startupSettings` in `src/lib/equalizerActivation.ts`), then `equalizerStep`; a CORS refusal keeps the switch on — why: a saved "on" errored at launch.
+- Never declare `ACCESS_FINE_LOCATION` (the `.ps1` strips it) — why: Play Minimum Scope Location policy.
 - Full-player decorative video: square CDN asset + matching poster in a fixed-size box, driven only by `isPlaying`, pause keeps its frame — why: it follows playback without changing layout or audio.
 - The current Android PS1 downloads the full-player CDN media into its clone's `public/player-animation` and rewrites pointer URLs before the web build — why: Capacitor localhost cannot serve Lovable's relative CDN endpoints.

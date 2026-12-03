@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
-import { textEntryRequest, textEntryResult, type TextEntryAnswer, type TextEntryRequest } from "@/lib/tvTextEntry";
+import {
+  acceptNativeOk, isRemoteOk, textEntryRequest, textEntryResult, type TextEntryAnswer, type TextEntryRequest,
+} from "@/lib/tvTextEntry";
 import { isClippedAway, pickNeighborInAreaFirst, pickRowControl, rowExit, type TvDirection, type TvRect } from "@/lib/tvFocus";
 import { RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
 
@@ -127,6 +129,8 @@ const TEXT_TYPES = ["text", "search", "email", "url", "number", "password", "tel
 const SAVED_INPUTMODE = "data-tv-inputmode";
 /** True while the Android entry window is open. */
 let entryOpen = false;
+/** When the entry window last opened or closed, so one OK press never opens it twice. */
+let lastEntryAt = -Infinity;
 
 function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
   if (el instanceof HTMLTextAreaElement) return true;
@@ -156,7 +160,15 @@ function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement): string {
   return el.getAttribute("aria-label") || el.labels?.[0]?.textContent || "";
 }
 
-function openTextEntry(el: HTMLInputElement | HTMLTextAreaElement) {
+/** Why the entry window could not open, shown on screen so a TV test can tell which step failed. */
+function failureCode(error: unknown): string {
+  const e = error as { code?: unknown; message?: unknown } | null;
+  if (e && typeof e.code === "string" && e.code) return e.code;
+  if (e && typeof e.message === "string" && e.message) return e.message.slice(0, 40);
+  return "UNKNOWN";
+}
+
+function openTextEntry(el: HTMLInputElement | HTMLTextAreaElement, onFail: (code: string) => void) {
   if (entryOpen) return;
   const request = textEntryRequest({
     value: el.value,
@@ -168,15 +180,19 @@ function openTextEntry(el: HTMLInputElement | HTMLTextAreaElement) {
   });
   if (!request) return;
   entryOpen = true;
+  lastEntryAt = Date.now();
+  // The page field lets go so that the keyboard goes to the Android window
+  if (Capacitor.isNativePlatform()) el.blur();
   askText(request)
     .then(answer => {
       if (!el.isConnected) return;
       const next = textEntryResult(el.value, answer, el.maxLength);
       if (next !== null) writeText(el, next);
     })
-    .catch(() => {})
+    .catch(error => onFail(failureCode(error)))
     .finally(() => {
       entryOpen = false;
+      lastEntryAt = Date.now();
       if (el.isConnected) el.focus({ preventScroll: true });
     });
 }
@@ -256,7 +272,10 @@ export function closeTopTvLayer(): boolean {
  * Remote-control navigation for Google TV: arrows move the selection to the nearest element,
  * OK activates it. Does nothing at all unless `enabled` (TV mode).
  */
-export function useTvNavigation(enabled: boolean) {
+export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry unavailable") {
+  const failText = useRef(entryFailedText);
+  failText.current = entryFailedText;
+
   useEffect(() => {
     if (!enabled) return;
 
@@ -264,6 +283,7 @@ export function useTvNavigation(enabled: boolean) {
     const returnFocus = new WeakMap<HTMLElement, HTMLElement>();
     /** The element the selection left to reach the mini player. */
     let barOrigin: HTMLElement | null = null;
+    const onEntryFail = (code: string) => toast.error(`${failText.current} (${code})`, { duration: 8000 });
 
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = KEY_TO_DIRECTION[event.key];
@@ -271,10 +291,10 @@ export function useTvNavigation(enabled: boolean) {
 
       if (!direction) {
         // OK on a selected text field opens the Android entry window
-        if (event.key === "Enter" && isTextField(active)) {
+        if (isRemoteOk(event) && isTextField(active)) {
           event.preventDefault();
           event.stopPropagation();
-          openTextEntry(active);
+          openTextEntry(active, onEntryFail);
           return;
         }
         // OK on an element that is not a native button
@@ -355,6 +375,8 @@ export function useTvNavigation(enabled: boolean) {
     let frame = 0;
     const syncScope = () => {
       frame = 0;
+      // The page field let go for the entry window: it gets the selection back when it closes
+      if (entryOpen) return;
       const next = currentTvScope();
       if (next.matches(SELF_DRIVEN)) {
         scope = next;
@@ -406,12 +428,29 @@ export function useTvNavigation(enabled: boolean) {
       toast(link.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), { duration: 12000 });
     };
 
+    // Android's own OK signal, for WebViews that never pass OK on a text field to the page
+    let disposed = false;
+    let nativeOk: { remove: () => void } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      RadioAutoPlugin.addListener("tvOk", () => {
+        const active = document.activeElement;
+        if (isTextField(active) && acceptNativeOk(lastEntryAt, Date.now())) openTextEntry(active, onEntryFail);
+      })
+        .then(handle => {
+          if (disposed) handle.remove();
+          else nativeOk = handle;
+        })
+        .catch(() => {});
+    }
+
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("click", onClick, true);
     document.addEventListener("focusin", onFocusIn, true);
     closeAllKeyboards();
     syncScope();
     return () => {
+      disposed = true;
+      nativeOk?.remove();
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("click", onClick, true);
       document.removeEventListener("focusin", onFocusIn, true);

@@ -2,6 +2,22 @@
 
 ---
 
+## v1.7.5 — Décembre 2026 — *Google TV : clavier de saisie fiabilisé*
+
+**Statut :** En préparation (test interne)
+**Package :** `com.fhm.radiosphere` — VersionCode **38**
+**Script :** `radiosphere_v1_7_5.ps1` (`radiosphere_v1_7_4.ps1` intact)
+
+Uniquement sur TV, téléphone inchangé :
+- Constat sur le Peaq PGS4000 : OK sur une zone de texte ne déclenchait rien, la panne était avant la fenêtre de saisie.
+- OK reconnu de deux façons : par la page (Enter, Select, codes 13 et 23) et par Android avant la WebView (`MainActivity.dispatchKeyEvent` → `RadioAutoPlugin.onRemoteOk` → événement `tvOk`), une seule ouverture par appui. La touche n'est jamais consommée.
+- Fenêtre de saisie : clavier demandé une fois la fenêtre au premier plan (`WindowInsetsController.show(ime())` puis `showSoftInput`), second essai à 250 ms, OK sur la zone de la fenêtre rouvre le clavier.
+- Plus d'échec silencieux : message traduit avec un code (`NO_ACTIVITY`, `ENTRY_FAILED`, `UNIMPLEMENTED`…).
+- Notes Play Store : `.lovable/release-notes-v1.7.5-playstore.txt` (17 locales).
+- À valider sur le téléviseur : recherche, filtre genre et pays, champs des favoris ; noter tout code affiché.
+
+---
+
 ## v1.7.4 — Décembre 2026 — *Animation du lecteur plein écran*
 
 **Statut :** En préparation (test interne)

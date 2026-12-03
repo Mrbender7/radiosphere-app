@@ -49,9 +49,9 @@ const Index = () => {
   const [showWelcome, setShowWelcome] = useState(!hasCompletedOnboarding());
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
-  const { setLanguage } = useTranslation();
+  const { setLanguage, t } = useTranslation();
   const tv = useTvMode();
-  useTvNavigation(tv);
+  useTvNavigation(tv, t("tv.textEntryFailed"));
 
   // Artwork is fetched ahead so tiles and the player do not pop in.
   useEffect(() => {

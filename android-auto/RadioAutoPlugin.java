@@ -31,9 +31,27 @@ public class RadioAutoPlugin extends Plugin {
         return activeInstance;
     }
 
+    /** Detected once: only televisions relay the remote's OK key to the page. */
+    private boolean tvDevice = false;
+
     @Override
     public void load() {
         activeInstance = this;
+        tvDevice = detectTv();
+    }
+
+    /**
+     * Google TV: called by MainActivity.dispatchKeyEvent for every OK press, before the WebView.
+     * Some TV WebViews never pass OK on a text field to the page, so the page also gets it here.
+     * The key itself is never consumed.
+     */
+    public static void onRemoteOk() {
+        RadioAutoPlugin plugin = activeInstance;
+        if (plugin == null || !plugin.tvDevice) return;
+        try {
+            plugin.notifyListeners("tvOk", new com.getcapacitor.JSObject());
+        } catch (Exception ignored) {
+        }
     }
 
     private SharedPreferences getPrefs() {
@@ -69,7 +87,7 @@ public class RadioAutoPlugin extends Plugin {
         final boolean numeric = Boolean.TRUE.equals(call.getBoolean("numeric", false));
         final android.app.Activity activity = getActivity();
         if (activity == null) {
-            resolveTextEntry(call, null, true);
+            call.reject("No screen to show the entry window", "NO_ACTIVITY");
             return;
         }
         activity.runOnUiThread(new Runnable() {
@@ -138,29 +156,76 @@ public class RadioAutoPlugin extends Plugin {
                         }
                     });
 
+                    // OK on the window's text field opens the keyboard if it is still closed
+                    input.setOnKeyListener(new android.view.View.OnKeyListener() {
+                        @Override
+                        public boolean onKey(android.view.View v, int keyCode, android.view.KeyEvent event) {
+                            if (event.getAction() == android.view.KeyEvent.ACTION_UP
+                                    && (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                                    || keyCode == android.view.KeyEvent.KEYCODE_ENTER)) {
+                                showEntryKeyboard(activity, dialog, input);
+                            }
+                            return false;
+                        }
+                    });
+
                     android.view.Window window = dialog.getWindow();
                     if (window != null) {
                         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
                                 | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
                     }
-                    dialog.show();
-                    input.requestFocus();
-                    input.post(new Runnable() {
+                    // The keyboard is asked for only once the window has taken over the screen
+                    dialog.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
                         @Override
-                        public void run() {
-                            try {
-                                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
-                                        activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                                if (imm != null) imm.showSoftInput(input, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
-                            } catch (Exception ignored) {
+                        public void onShow(android.content.DialogInterface d) {
+                            input.requestFocus();
+                            if (input.hasWindowFocus()) {
+                                showEntryKeyboard(activity, dialog, input);
+                            } else {
+                                input.getViewTreeObserver().addOnWindowFocusChangeListener(
+                                        new android.view.ViewTreeObserver.OnWindowFocusChangeListener() {
+                                            @Override
+                                            public void onWindowFocusChanged(boolean hasFocus) {
+                                                if (!hasFocus) return;
+                                                input.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                                                showEntryKeyboard(activity, dialog, input);
+                                            }
+                                        });
                             }
+                            // Second attempt: some televisions ignore the first request
+                            input.postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    showEntryKeyboard(activity, dialog, input);
+                                }
+                            }, 250);
                         }
                     });
+                    dialog.show();
                 } catch (Exception e) {
-                    resolveTextEntry(call, null, true);
+                    String reason = e.getClass().getSimpleName();
+                    call.reject("Entry window failed: " + reason, "ENTRY_FAILED");
                 }
             }
         });
+    }
+
+    /** Shows the television keyboard for the entry window, as Android recommends (API 30+ first). */
+    private static void showEntryKeyboard(android.app.Activity activity, android.app.Dialog dialog,
+                                          android.widget.EditText input) {
+        try {
+            if (!dialog.isShowing()) return;
+            input.requestFocus();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                android.view.Window window = dialog.getWindow();
+                android.view.WindowInsetsController controller = window != null ? window.getInsetsController() : null;
+                if (controller != null) controller.show(android.view.WindowInsets.Type.ime());
+            }
+            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                    activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(input, 0);
+        } catch (Exception ignored) {
+        }
     }
 
     private void resolveTextEntry(PluginCall call, String value, boolean cancelled) {
@@ -176,6 +241,12 @@ public class RadioAutoPlugin extends Plugin {
     /** Tells the web side whether this device is a television (Google TV / Android TV). */
     @PluginMethod
     public void getDeviceInfo(PluginCall call) {
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        ret.put("isTv", detectTv());
+        call.resolve(ret);
+    }
+
+    private boolean detectTv() {
         boolean tv = false;
         try {
             Context ctx = getContext();
@@ -189,9 +260,7 @@ public class RadioAutoPlugin extends Plugin {
             }
         } catch (Exception ignored) {
         }
-        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
-        ret.put("isTv", tv);
-        call.resolve(ret);
+        return tv;
     }
 
     @PluginMethod

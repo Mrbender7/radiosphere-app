@@ -1,5 +1,10 @@
 # Roadmap
 
+## Version 1.7.5 (38) — clavier Google TV
+- [x] OK reconnu par la page et relayé par Android, fenêtre de saisie fiabilisée, échec affiché avec un code
+- [x] Nouveau PS1, versions synchronisées, notes Play Store 17 locales, tests
+- [ ] Test sur le Peaq PGS4000 — nécessite le build Windows de Franck
+
 ## Version 1.7.4 (37) — test interne
 - [x] Nouveau PS1, médias inclus localement, versions synchronisées et notes Play Store 17 locales
 - [x] Versions et téléchargement des médias vérifiés ; 7 tests ciblés réussis

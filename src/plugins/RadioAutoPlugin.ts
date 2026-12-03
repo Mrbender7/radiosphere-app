@@ -53,6 +53,8 @@ export interface RadioAutoPluginInterface {
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
+  /** Google TV: Android saw the remote's OK key, even when the page did not */
+  addListener(event: 'tvOk', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'androidAutoConnection', callback: (data: { connected: boolean }) => void): Promise<{ remove: () => void }>;
 }
 

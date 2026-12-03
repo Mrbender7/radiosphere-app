@@ -1,0 +1,51 @@
+<en-US>
+Google TV: pressing OK on the remote in a text field now reliably opens text entry and the TV keyboard (search, filters, favorites). If entry cannot open, a short message now explains why.
+</en-US>
+<en-GB>
+Google TV: pressing OK on the remote in a text field now reliably opens text entry and the TV keyboard (search, filters, favourites). If entry cannot open, a short message now explains why.
+</en-GB>
+<fr-FR>
+Google TV : la touche OK de la télécommande sur une zone de texte ouvre désormais de façon fiable la saisie et le clavier du téléviseur (recherche, filtres, favoris). Si la saisie ne peut pas s'ouvrir, un court message en indique la raison.
+</fr-FR>
+<de-DE>
+Google TV: Die OK-Taste der Fernbedienung öffnet in einem Textfeld jetzt zuverlässig die Eingabe und die TV-Tastatur (Suche, Filter, Favoriten). Kann die Eingabe nicht geöffnet werden, erklärt eine kurze Meldung den Grund.
+</de-DE>
+<es-ES>
+Google TV: el botón OK del mando en un campo de texto ahora abre de forma fiable la escritura y el teclado del televisor (búsqueda, filtros, favoritos). Si no se puede abrir, un breve mensaje indica el motivo.
+</es-ES>
+<nl-NL>
+Google TV: de OK-knop van de afstandsbediening opent in een tekstveld nu betrouwbaar de invoer en het tv-toetsenbord (zoeken, filters, favorieten). Als de invoer niet kan openen, legt een korte melding uit waarom.
+</nl-NL>
+<ja-JP>
+Google TV：テキスト欄でリモコンの OK を押すと、文字入力とテレビのキーボードが確実に開くようになりました（検索、フィルター、お気に入り）。開けない場合は理由を短く表示します。
+</ja-JP>
+<zh-CN>
+Google TV：在文本框上按遥控器的 OK 键，现在可以稳定打开文字输入和电视键盘（搜索、筛选、收藏）。如果无法打开，会显示简短的原因提示。
+</zh-CN>
+<zh-TW>
+Google TV：在文字欄位上按遙控器的 OK 鍵，現在可以穩定開啟文字輸入與電視鍵盤（搜尋、篩選、收藏）。若無法開啟，會顯示簡短的原因說明。
+</zh-TW>
+<ar>
+Google TV: يفتح زر OK في جهاز التحكم داخل حقل نصي الآن إدخال النص ولوحة مفاتيح التلفزيون بشكل موثوق (البحث، الفلاتر، المفضلة). وإذا تعذّر فتح الإدخال، تظهر رسالة قصيرة توضح السبب.
+</ar>
+<hi-IN>
+Google TV: टेक्स्ट फ़ील्ड पर रिमोट का OK दबाने से अब टेक्स्ट इनपुट और टीवी कीबोर्ड भरोसेमंद तरीके से खुलता है (खोज, फ़िल्टर, पसंदीदा)। अगर इनपुट नहीं खुल पाता, तो एक छोटा संदेश कारण बताता है।
+</hi-IN>
+<ru-RU>
+Google TV: кнопка OK на пульте в текстовом поле теперь надёжно открывает ввод текста и клавиатуру телевизора (поиск, фильтры, избранное). Если ввод не открывается, короткое сообщение объясняет причину.
+</ru-RU>
+<pt-BR>
+Google TV: o botão OK do controle em um campo de texto agora abre de forma confiável a digitação e o teclado da TV (busca, filtros, favoritos). Se não for possível abrir, uma mensagem curta explica o motivo.
+</pt-BR>
+<sv-SE>
+Google TV: OK-knappen på fjärrkontrollen i ett textfält öppnar nu textinmatningen och tv-tangentbordet på ett pålitligt sätt (sökning, filter, favoriter). Om inmatningen inte kan öppnas förklarar ett kort meddelande varför.
+</sv-SE>
+<uk>
+Google TV: кнопка OK на пульті в текстовому полі тепер надійно відкриває введення тексту та клавіатуру телевізора (пошук, фільтри, обране). Якщо введення не відкривається, коротке повідомлення пояснює причину.
+</uk>
+<tr-TR>
+Google TV: Bir metin alanında kumandanın OK tuşu artık metin girişini ve TV klavyesini güvenilir şekilde açıyor (arama, filtreler, favoriler). Giriş açılamazsa kısa bir mesaj nedenini açıklıyor.
+</tr-TR>
+<pl-PL>
+Google TV: przycisk OK na pilocie w polu tekstowym niezawodnie otwiera teraz wprowadzanie tekstu i klawiaturę telewizora (wyszukiwanie, filtry, ulubione). Jeśli nie da się go otworzyć, krótki komunikat wyjaśnia powód.
+</pl-PL>

@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_7_4.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_7_5.ps1", "utf8");
 
-  it("uses the requested version name 1.7.4 in the build and update metadata", () => {
+  it("uses the requested version name 1.7.5 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.7.4");
-    expect(metadata.latestVersion).toBe("1.7.4");
+    expect(versionName).toBe("1.7.5");
+    expect(metadata.latestVersion).toBe("1.7.5");
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
@@ -25,9 +25,9 @@ describe("approved Play Store release", () => {
     expect(script).not.toMatch(/"android\.permission\.USE_EXACT_ALARM"|"android\.permission\.USE_FULL_SCREEN_INTENT"/);
   });
 
-  it("uses the requested Google Play version code 37", () => {
+  it("uses the requested Google Play version code 38", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(37);
+    expect(Number(code)).toBe(38);
   });
 
   it("bundles the full-player CDN video and poster locally before the Android web build", () => {
@@ -40,6 +40,13 @@ describe("approved Play Store release", () => {
     expect(bundle).toContain('$Pointer.url = "/player-animation/$MediaName"');
     expect(bundle).toContain('-ne [long]$Pointer.size');
     expect(bundle).toContain('exit 1');
+  });
+
+  it("relays the remote's OK key to the page without consuming it", () => {
+    const relay = script.slice(script.indexOf("public boolean dispatchKeyEvent"), script.indexOf("public void onResume"));
+    expect(relay).toContain("RadioAutoPlugin.onRemoteOk();");
+    expect(relay).toContain("KEYCODE_DPAD_CENTER");
+    expect(relay).toContain("return super.dispatchKeyEvent(event);");
   });
 
   it("installs Capacitor on the project's major version, never the latest", () => {

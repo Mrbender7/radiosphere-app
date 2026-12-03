@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textEntryRequest, textEntryResult } from "@/lib/tvTextEntry";
+import { NATIVE_OK_QUIET_MS, acceptNativeOk, isRemoteOk, textEntryRequest, textEntryResult } from "@/lib/tvTextEntry";
 
 describe("Google TV text entry window", () => {
   it("opens with the text already in the field and its title", () => {
@@ -33,5 +33,29 @@ describe("Google TV text entry window", () => {
   it("changes nothing when the text is validated unchanged and respects the field's length limit", () => {
     expect(textEntryResult("fip", { value: "fip" })).toBeNull();
     expect(textEntryResult("", { value: "abcdefgh" }, 5)).toBe("abcde");
+  });
+});
+
+describe("Google TV remote OK key", () => {
+  it("recognises OK whichever form the TV WebView gives it", () => {
+    expect(isRemoteOk({ key: "Enter" })).toBe(true);
+    expect(isRemoteOk({ key: "Select" })).toBe(true);
+    expect(isRemoteOk({ key: "Unidentified", keyCode: 23 })).toBe(true);
+    expect(isRemoteOk({ key: "Unidentified", keyCode: 13 })).toBe(true);
+    expect(isRemoteOk({ code: "NumpadEnter" })).toBe(true);
+  });
+
+  it("ignores every other key", () => {
+    expect(isRemoteOk({ key: "ArrowDown", keyCode: 40 })).toBe(false);
+    expect(isRemoteOk({ key: "a", keyCode: 65 })).toBe(false);
+    expect(isRemoteOk({ key: "Escape", keyCode: 27 })).toBe(false);
+    expect(isRemoteOk({})).toBe(false);
+  });
+
+  it("opens the entry window only once per OK press", () => {
+    expect(acceptNativeOk(-Infinity, 1000)).toBe(true);
+    // The page already opened it for this press, or the window just closed
+    expect(acceptNativeOk(1000, 1000 + NATIVE_OK_QUIET_MS - 1)).toBe(false);
+    expect(acceptNativeOk(1000, 1000 + NATIVE_OK_QUIET_MS)).toBe(true);
   });
 });

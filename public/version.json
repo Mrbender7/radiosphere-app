@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.6",
-  "releaseNotes": "L'app ne demande plus la localisation précise, et l'égaliseur démarre éteint pour éviter tout message d'erreur au lancement.",
+  "latestVersion": "1.7.7",
+  "releaseNotes": "Google TV : suppression des messages techniques lors de l'ouverture du clavier, sans modifier son fonctionnement.",
   "forceUpdate": false
 }

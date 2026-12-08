@@ -2,9 +2,22 @@
 
 ---
 
-## v1.7.6 — Décembre 2026 — *Localisation précise retirée, égaliseur éteint au lancement*
+## v1.7.7 — Décembre 2026 — *Google TV : clavier sans message technique*
 
 **Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **40**
+**Script :** `radiosphere_v1_7_7.ps1` (`radiosphere_v1_7_6.ps1` intact)
+
+- Suppression de tous les messages techniques d'ouverture du clavier (`KB_CLOSED` et erreurs de diagnostic).
+- Ouverture, déverrouillage, resélection, validation et navigation inchangés ; journaux `[TV-KB]` conservés.
+- Le clavier fonctionne sur le téléviseur selon le test de Franck ; son premier démarrage peut dépasser une seconde.
+- Aucun changement sur téléphone ni dans le code natif.
+
+---
+
+## v1.7.6 — Décembre 2026 — *Localisation précise retirée, égaliseur éteint au lancement*
+
+**Statut :** Envoyée sur Google Play
 **Package :** `com.fhm.radiosphere` — VersionCode **39**
 **Script :** `radiosphere_v1_7_6.ps1` (`radiosphere_v1_7_5.ps1` intact)
 

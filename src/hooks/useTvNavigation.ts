@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { Capacitor } from "@capacitor/core";
 import { KEYBOARD_CHECK_MS, OK_QUIET_MS, isRemoteOk, keyboardCheck, okAction } from "@/lib/tvTextEntry";
@@ -165,7 +165,7 @@ function unlockField(el: TextField) {
   el.removeAttribute(LOCKED);
 }
 
-/** Why the keyboard could not be asked for, shown on screen so a TV test can tell which step failed. */
+/** Diagnostic code for the console only; a cold-starting keyboard is not a user-facing error. */
 function failureCode(error: unknown): string {
   const e = error as { code?: unknown; message?: unknown } | null;
   if (e && typeof e.code === "string" && e.code) return e.code;
@@ -198,8 +198,8 @@ function reselect(el: TextField) {
   }
 }
 
-/** A moment after OK, checks with Android that the keyboard is on screen; a coded message if not. */
-function checkKeyboard(el: TextField, onFail: (code: string) => void) {
+/** A moment after OK, checks keyboard visibility for console diagnostics only. */
+function checkKeyboard(el: TextField) {
   if (!Capacitor.isNativePlatform()) return;
   window.setTimeout(() => {
     const stillEditing = editing === el && document.activeElement === el;
@@ -208,28 +208,27 @@ function checkKeyboard(el: TextField, onFail: (code: string) => void) {
       .then(state => {
         const result = keyboardCheck(state?.visible, editing === el && document.activeElement === el);
         trace("check", result);
-        if (result === "KB_CLOSED") onFail(result);
       })
-      .catch(error => onFail(failureCode(error)));
+      .catch(error => trace("check", failureCode(error)));
   }, KEYBOARD_CHECK_MS);
 }
 
 /** OK on a text field: it becomes editable and the television's usual keyboard opens. */
-function openField(el: TextField, reason: string, onFail: (code: string) => void) {
+function openField(el: TextField, reason: string) {
   unlockField(el);
   editing = el;
   lastChange.set(el, Date.now());
   trace("open", reason);
   reselect(el);
-  checkKeyboard(el, onFail);
+  checkKeyboard(el);
 }
 
 /** Already editable, keyboard closed with Back: OK opens it again the same way. */
-function reopenField(el: TextField, onFail: (code: string) => void) {
+function reopenField(el: TextField) {
   lastChange.set(el, Date.now());
   trace("reopen", "ok-native");
   reselect(el);
-  checkKeyboard(el, onFail);
+  checkKeyboard(el);
 }
 
 /** Typing is over (validated, or the selection moved away): read-only again, keyboard closed. */
@@ -300,10 +299,7 @@ export function closeTopTvLayer(): boolean {
  * Remote-control navigation for Google TV: arrows move the selection to the nearest element,
  * OK activates it. Does nothing at all unless `enabled` (TV mode).
  */
-export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry unavailable") {
-  const failText = useRef(entryFailedText);
-  failText.current = entryFailedText;
-
+export function useTvNavigation(enabled: boolean, _entryFailedText = "Text entry unavailable") {
   useEffect(() => {
     if (!enabled) return;
 
@@ -311,7 +307,6 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
     const returnFocus = new WeakMap<HTMLElement, HTMLElement>();
     /** The element the selection left to reach the mini player. */
     let barOrigin: HTMLElement | null = null;
-    const onEntryFail = (code: string) => toast.error(`${failText.current} (${code})`, { duration: 8000 });
 
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = KEY_TO_DIRECTION[event.key];
@@ -328,7 +323,7 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
           if (action === "unlock") {
             event.preventDefault();
             event.stopPropagation();
-            openField(field, "ok-page", onEntryFail);
+            openField(field, "ok-page");
           } else if (action === "lock") {
             // The page first handles this Enter (search, save), then the field closes
             window.setTimeout(() => {
@@ -491,8 +486,8 @@ export function useTvNavigation(enabled: boolean, entryFailedText = "Text entry 
         const active = document.activeElement;
         if (!isTextField(active) || !canType(active)) return;
         const action = okAction({ locked: isLocked(active), source: "native", sinceChange: sinceChange(active) });
-        if (action === "unlock") openField(active, "ok-native", onEntryFail);
-        else if (action === "show") reopenField(active, onEntryFail);
+        if (action === "unlock") openField(active, "ok-native");
+        else if (action === "show") reopenField(active);
       })
         .then(handle => {
           if (disposed) handle.remove();

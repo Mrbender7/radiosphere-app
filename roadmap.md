@@ -1,5 +1,9 @@
 # Roadmap
 
+## Version 1.7.7 (40) — clavier Google TV sans message technique
+- [x] Messages de diagnostic du clavier supprimés, ouverture et logs conservés ; 40 tests et saisie dans l’aperçu TV vérifiés
+- [x] Nouveau PS1 1.7.7 (40) et versions synchronisées, script 1.7.6 intact
+
 ## Version 1.7.6 (39) — localisation et égaliseur
 - [x] Localisation précise retirée (manifest, Chromecast), égaliseur éteint au lancement, tests
 - [x] Nouveau PS1, versions synchronisées, notes Play Store 17 locales, documentation
@@ -8,7 +12,7 @@
 ## Version 1.7.5 (38) — clavier Google TV
 - [x] OK reconnu par la page et relayé par Android, fenêtre de saisie fiabilisée, échec affiché avec un code
 - [x] Nouveau PS1, versions synchronisées, notes Play Store 17 locales, tests
-- [ ] Test sur le Peaq PGS4000 — nécessite le build Windows de Franck
+- [x] Clavier confirmé fonctionnel sur le téléviseur par Franck ; faux diagnostic au premier démarrage corrigé en 1.7.7
 
 ## Version 1.7.4 (37) — test interne
 - [x] Nouveau PS1, médias inclus localement, versions synchronisées et notes Play Store 17 locales

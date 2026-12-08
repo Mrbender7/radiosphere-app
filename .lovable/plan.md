@@ -38,9 +38,9 @@ Côté app (`src/contexts/PlayerContext.tsx`) :
 - Mémoriser l'état « voiture connectée » reçu par `androidAutoConnection`. Tant qu'il est vrai, `play(station)` passe par `playStationNative` au lieu du lecteur de la page, pour qu'une station choisie sur le téléphone sorte bien par la voiture et s'affiche sur son écran.
 - La règle « qui pilote » est isolée dans un petit module pur `src/lib/carPlayback.ts` avec son test, reflet de `shouldForwardToJs()` côté Java ; une ligne dans `AGENTS.md` demande de les modifier ensemble.
 
-Livraison :
+Livraison en 1.7.8 (41) :
 
-- Script de build, `public/version.json`, `UpdateModal`, `VERSIONS.md`, `about.md`, mémoire Android Auto et notes Play Store dans les 17 langues, sous le numéro de version que vous choisirez.
+- Nouveau script `radiosphere_v1_7_8.ps1` (copie du 1.7.7, laissé intact), `public/version.json`, `UpdateModal`, `src/test/releaseVersion.test.ts`, `VERSIONS.md`, `about.md`, mémoire Android Auto et notes Play Store dans les 17 langues.
 
 ## Limites à connaître
 

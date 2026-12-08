@@ -182,6 +182,14 @@ public class RadioAutoPlugin extends Plugin {
         call.resolve();
     }
 
+    /** v1.7.8: lets a page opened after the car connected know that the car drives the sound. */
+    @PluginMethod
+    public void getCarState(PluginCall call) {
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        ret.put("connected", RadioBrowserService.isAndroidAutoConnected());
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void syncRecents(PluginCall call) {
         String stations = call.getString("stations", "[]");

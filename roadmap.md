@@ -1,5 +1,10 @@
 # Roadmap
 
+## Version 1.7.8 (41) — Android Auto : reprise au démarrage et volant
+- [x] Lecture réelle de la dernière station, commandes traitées par la voiture, suivant/précédent avec repli sur les récents, règle testée
+- [x] Nouveau PS1 1.7.8 (41), versions synchronisées, notes Play Store 17 locales, documentation
+- [ ] Essai en voiture ou au Desktop Head Unit — nécessite le build Windows de Franck
+
 ## Version 1.7.7 (40) — clavier Google TV sans message technique
 - [x] Messages de diagnostic du clavier supprimés, ouverture et logs conservés ; 40 tests et saisie dans l’aperçu TV vérifiés
 - [x] Nouveau PS1 1.7.7 (40) et versions synchronisées, script 1.7.6 intact

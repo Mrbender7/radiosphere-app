@@ -49,6 +49,8 @@ export interface RadioAutoPluginInterface {
   getKeyboardState(): Promise<{ visible: boolean | null }>;
   /** Switches the reading of the song title sent by the station on or off */
   setNowPlayingEnabled(options: { enabled: boolean }): Promise<void>;
+  /** v1.7.8: whether an Android Auto car is connected right now. */
+  getCarState(): Promise<{ connected: boolean }>;
   addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;

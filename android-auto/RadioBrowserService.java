@@ -118,6 +118,45 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     // commands to JS so the WebView audio is the single source of truth.
     private boolean mirrorMode = false;
 
+    // v1.7.8: one logcat tag for every "who handles this command" decision in the car.
+    private static final String AA_TAG = "RadioSphereAA";
+
+    // v1.7.8: a station start is waiting for its address; a pause then cancels it, and the
+    // next play must load the station again instead of resuming whatever was loaded before.
+    private boolean startPending = false;
+    private boolean reloadOnPlay = false;
+
+    /** v1.7.8: read by RadioAutoPlugin.getCarState() so a page opened after the car still knows. */
+    public static boolean isAndroidAutoConnected() {
+        return androidAutoConnected;
+    }
+
+    /**
+     * v1.7.8: a transport command goes to the page only while the phone drives the sound,
+     * no car is connected and the page is alive. Mirrored by shouldForwardToPage in
+     * src/lib/carPlayback.ts: change both together.
+     */
+    private boolean shouldForwardToJs(String command) {
+        boolean pageAlive = RadioAutoPlugin.getActiveInstance() != null;
+        boolean forward = mirrorMode && !androidAutoConnected && pageAlive;
+        Log.d(AA_TAG, command + " -> " + (forward ? "forward" : "native")
+            + " (mirror=" + mirrorMode + " car=" + androidAutoConnected + " page=" + pageAlive + ")");
+        return forward;
+    }
+
+    /** v1.7.8: station the car resumes: current, else last played, else first recent, else first favorite. */
+    private StationData resumeCandidate() {
+        if (currentStation != null && currentStation.streamUrl != null && !currentStation.streamUrl.isEmpty()) {
+            return currentStation;
+        }
+        StationData last = loadLastStation();
+        if (last != null) return last;
+        List<StationData> recents = loadStations(KEY_RECENTS);
+        if (!recents.isEmpty()) return recents.get(0);
+        List<StationData> favs = loadStations(KEY_FAVORITES);
+        return favs.isEmpty() ? null : favs.get(0);
+    }
+
     // Mirror mode artwork cache
     private Bitmap cachedMirrorArtwork;
     private String cachedMirrorLogoUrl = "";
@@ -461,6 +500,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
             Log.d(TAG, "onCreate: restored last station = " + last.name);
         }
+        // v1.7.8: steering-wheel next/previous work from the first screen.
+        seedPlaybackQueueFromFavorites(last);
 
         // Register AUDIO_BECOMING_NOISY receiver (vehicle/BT disconnect → silence)
         noisyReceiver = new BroadcastReceiver() {
@@ -589,6 +630,10 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             // seedPlaybackQueueFromFavorites() can match against the saved Favorites list.
             if (!stationId.isEmpty()) {
                 currentStation = new StationData(stationId, name, streamUrl, logo, country, tags);
+                // v1.7.8: a station listened to on the phone is the one the car offers next.
+                if (isPlaying && !streamUrl.isEmpty()) {
+                    saveLastStation(currentStation);
+                }
             }
             // v1.3.4: Re-seed the playback queue from Favorites at every mirror update.
             // This guarantees that Next/Previous on steering wheel navigate inside Favorites
@@ -934,10 +979,17 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     @Override
     public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
         Log.d(TAG, "onGetRoot called by: " + clientPackageName);
-        if (isAndroidAutoClient(clientPackageName) && !androidAutoConnected) {
-            androidAutoConnected = true;
-            Log.d(TAG, "Android Auto host detected -> releasing WebView audio");
-            notifyJsAndroidAutoConnection(true);
+        if (isAndroidAutoClient(clientPackageName)) {
+            // v1.7.8: the car drives from its connection on, even if the phone page was driving.
+            if (mirrorMode) {
+                Log.d(AA_TAG, "car connected -> leaving mirror mode");
+                mirrorMode = false;
+            }
+            if (!androidAutoConnected) {
+                androidAutoConnected = true;
+                Log.d(TAG, "Android Auto host detected -> releasing WebView audio");
+                notifyJsAndroidAutoConnection(true);
+            }
         }
         return new BrowserRoot(ROOT_ID, null);
     }
@@ -1107,47 +1159,56 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onPlay() {
-            // v1.3.5: In mirror mode (lecture pilotée par le WebView), on délègue au JS
-            // au lieu de démarrer ExoPlayer en parallèle (sinon: 2 sources audio simultanées).
-            if (mirrorMode) {
+            if (shouldForwardToJs("play")) {
                 notifyJsCommand("play");
                 return;
             }
-            // v1.4.3: Cold boot AA — onPlay called before any station was loaded.
-            // Recover the last played station (or recents[0] / first favorite) and play it.
-            if (currentStation == null) {
-                StationData last = loadLastStation();
-                if (last == null) {
-                    List<StationData> recents = loadStations(KEY_RECENTS);
-                    if (!recents.isEmpty()) last = recents.get(0);
-                }
-                if (last == null) {
-                    List<StationData> favs = loadStations(KEY_FAVORITES);
-                    if (!favs.isEmpty()) last = favs.get(0);
-                }
-                if (last != null) {
-                    Log.d(TAG, "onPlay: currentStation null -> recovering last=" + last.name);
-                    playStation(last);
+            resumeOnFocusGain = false;
+            // v1.7.8: nothing loaded (car start, pause during loading, error) -> really start
+            // the station instead of announcing "playing" with an empty player.
+            boolean nothingLoaded = reloadOnPlay || player.getMediaItemCount() == 0
+                || player.getPlaybackState() == Player.STATE_IDLE;
+            if (nothingLoaded) {
+                StationData target = resumeCandidate();
+                if (target == null) {
+                    Log.w(AA_TAG, "play: no station to resume");
+                    updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                     return;
                 }
-                Log.w(TAG, "onPlay: no station to recover, ignoring");
+                Log.d(AA_TAG, "play: loading " + target.name);
+                mirrorMode = false;
+                playStation(target);
                 return;
             }
-            if (currentStation != null) {
-                startAsForeground(currentStation.name, true);
+            String name = currentStation != null ? currentStation.name : "Radio Sphere";
+            if (!requestAudioFocus()) {
+                Log.w(AA_TAG, "play: audio focus refused");
+                updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                startAsForeground(name, false);
+                return;
             }
-            if (requestAudioFocus()) {
-                player.play();
-                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+            Log.d(AA_TAG, "play: resuming loaded stream");
+            startAsForeground(name, true);
+            player.setVolume(1.0f);
+            player.play();
+            // The listener publishes PLAYING once sound really comes out.
+            if (!player.isPlaying()) {
+                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
             }
         }
 
         @Override
         public void onPause() {
-            if (mirrorMode) {
+            if (shouldForwardToJs("pause")) {
                 notifyJsCommand("pause");
                 return;
             }
+            // v1.7.8: a pause during loading also cancels the pending start and retries.
+            if (startPending) { startPending = false; reloadOnPlay = true; }
+            playbackRequestSeq.incrementAndGet();
+            cancelReconnect();
+            cancelBufferingTimeout();
+            resumeOnFocusGain = false;
             player.pause();
             updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
             if (currentStation != null) {
@@ -1157,10 +1218,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onStop() {
-            if (mirrorMode) {
+            if (shouldForwardToJs("stop")) {
                 notifyJsCommand("pause");
                 return;
             }
+            if (startPending) { startPending = false; reloadOnPlay = true; }
+            playbackRequestSeq.incrementAndGet();
+            cancelReconnect();
+            cancelBufferingTimeout();
+            resumeOnFocusGain = false;
             player.stop();
             abandonAudioFocus();
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
@@ -1172,7 +1238,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToNext() {
-            if (mirrorMode) {
+            if (shouldForwardToJs("next")) {
                 notifyJsCommand("next");
                 return;
             }
@@ -1181,7 +1247,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             if (playbackQueue.isEmpty()) {
                 seedPlaybackQueueFromFavorites(currentStation);
             }
-            if (playbackQueue.isEmpty()) return;
+            if (playbackQueue.isEmpty()) {
+                Log.w(AA_TAG, "next: nothing to browse");
+                return;
+            }
+            mirrorMode = false;
             playbackIndex = playbackIndex < 0 ? 0 : (playbackIndex + 1) % playbackQueue.size();
             Log.d(TAG, "skipToNext -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
@@ -1189,14 +1259,18 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onSkipToPrevious() {
-            if (mirrorMode) {
+            if (shouldForwardToJs("previous")) {
                 notifyJsCommand("previous");
                 return;
             }
             if (playbackQueue.isEmpty()) {
                 seedPlaybackQueueFromFavorites(currentStation);
             }
-            if (playbackQueue.isEmpty()) return;
+            if (playbackQueue.isEmpty()) {
+                Log.w(AA_TAG, "previous: nothing to browse");
+                return;
+            }
+            mirrorMode = false;
             playbackIndex = playbackIndex <= 0 ? playbackQueue.size() - 1 : playbackIndex - 1;
             Log.d(TAG, "skipToPrevious -> index " + playbackIndex + "/" + playbackQueue.size());
             playStation(playbackQueue.get(playbackIndex));
@@ -1297,9 +1371,13 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
-            updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
+            // v1.7.8: still loading with play requested -> "loading", not "paused".
+            boolean loading = !isPlaying && player.getPlayWhenReady()
+                && player.getPlaybackState() == Player.STATE_BUFFERING;
+            updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING
+                : loading ? PlaybackStateCompat.STATE_BUFFERING : PlaybackStateCompat.STATE_PAUSED);
             if (currentStation != null) {
-                startAsForeground(currentStation.name, isPlaying);
+                startAsForeground(currentStation.name, isPlaying || loading);
             }
         }
     };
@@ -1588,6 +1666,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
                 return;
             }
         }
+        // v1.7.8: no favorite, no browsed list -> recent stations.
+        List<StationData> recents = loadStations(KEY_RECENTS);
+        if (recents.size() > 1) {
+            playbackQueue = recents;
+            playbackIndex = indexOfStation(recents, station);
+            Log.d(TAG, "Playback queue = RECENTS (" + recents.size() + " items), index=" + playbackIndex);
+            return;
+        }
         // Last resort: single-item queue
         playbackQueue = new ArrayList<>();
         playbackQueue.add(station);
@@ -1627,6 +1713,14 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             Log.d(TAG, "[seed] queue = FAVORITES (" + favorites.size() + "), index=-1 (current not in favorites)");
             return;
         }
+        // v1.7.8: no favorite ticked for the car -> browse the recent stations.
+        List<StationData> recents = loadStations(KEY_RECENTS);
+        if (!recents.isEmpty() && !(recents.size() == 1 && indexOfStation(recents, station) == 0)) {
+            playbackQueue = recents;
+            playbackIndex = indexOfStation(recents, station);
+            Log.d(TAG, "[seed] queue = RECENTS (" + recents.size() + "), index=" + playbackIndex);
+            return;
+        }
         if (station != null) {
             playbackQueue = new ArrayList<>();
             playbackQueue.add(station);
@@ -1637,6 +1731,15 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             playbackIndex = -1;
             Log.d(TAG, "[seed] queue empty (no favorites, no current station)");
         }
+    }
+
+    /** Position of a station in a list by id, or -1. */
+    private static int indexOfStation(List<StationData> list, StationData station) {
+        if (station == null || station.id == null) return -1;
+        for (int i = 0; i < list.size(); i++) {
+            if (station.id.equals(list.get(i).id)) return i;
+        }
+        return -1;
     }
 
     private void playStation(StationData station) {
@@ -1651,34 +1754,11 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
         cancelBufferingTimeout();
 
         final int requestSeq = playbackRequestSeq.incrementAndGet();
+        startPending = false;
+        reloadOnPlay = false;
 
         // CRITICAL: Start foreground BEFORE requesting audio focus (Android 14+ requirement)
         startAsForeground(station.name, true);
-
-        if (!requestAudioFocus()) {
-            Log.w(TAG, "Could not get audio focus, aborting playback");
-            return;
-        }
-
-        // Resolve URL in background then play (stale requests are ignored)
-        new Thread(() -> {
-            String resolvedUrl = resolveStreamUrlSafely(station.streamUrl);
-            Log.d(TAG, "Playing resolved URL: " + resolvedUrl);
-
-            handler.post(() -> {
-                if (requestSeq != playbackRequestSeq.get()) {
-                    Log.d(TAG, "Ignoring stale play request for " + station.name);
-                    return;
-                }
-
-                forceResetPlayerForSwitch();
-                player.setMediaItem(MediaItem.fromUri(resolvedUrl));
-                player.prepare();
-                player.setVolume(1.0f);
-                player.play();
-                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
-            });
-        }).start();
 
         // Artwork: use station logo or fallback to placeholder
         Uri artworkUri;
@@ -1700,13 +1780,45 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             .build();
 
         mediaSession.setMetadata(metadata);
+
+        // v1.7.8: refused sound (call in progress...) -> the button goes back to "play".
+        if (!requestAudioFocus()) {
+            Log.w(AA_TAG, "playStation: audio focus refused, staying paused");
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            startAsForeground(station.name, false);
+            return;
+        }
         updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+        startPending = true;
+
+        // Resolve URL in background then play (stale requests are ignored)
+        new Thread(() -> {
+            String resolvedUrl = resolveStreamUrlSafely(station.streamUrl);
+            Log.d(TAG, "Playing resolved URL: " + resolvedUrl);
+
+            handler.post(() -> {
+                if (requestSeq != playbackRequestSeq.get()) {
+                    Log.d(TAG, "Ignoring stale play request for " + station.name);
+                    return;
+                }
+
+                startPending = false;
+                forceResetPlayerForSwitch();
+                player.setMediaItem(MediaItem.fromUri(resolvedUrl));
+                player.prepare();
+                player.setVolume(1.0f);
+                player.play();
+                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+            });
+        }).start();
     }
 
     private void updatePlaybackState(int state) {
         long actions = PlaybackStateCompat.ACTION_PLAY
             | PlaybackStateCompat.ACTION_PAUSE
             | PlaybackStateCompat.ACTION_STOP
+            | PlaybackStateCompat.ACTION_PLAY_PAUSE
+            | PlaybackStateCompat.ACTION_PREPARE
             | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
             | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
             | PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH

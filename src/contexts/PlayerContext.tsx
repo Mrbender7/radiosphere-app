@@ -7,6 +7,7 @@ import { planDeadStreamToast } from "@/lib/deadStreamToast";
 import { isStationSafe } from "@/services/contentFilter";
 import { reportStationClick } from "@/services/RadioService";
 import { notifyNativePlaybackState, playStationNative } from "@/plugins/RadioAutoPlugin";
+import { playTarget } from "@/lib/carPlayback";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
 
@@ -111,6 +112,8 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
   const audioRef = useRef<HTMLAudioElement>(globalAudio);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const isPlayingRef = useRef(false);
+  // v1.7.8: true while an Android Auto car is connected; the car then plays the sound.
+  const carConnectedRef = useRef(false);
   const notifPermissionAsked = useRef(false);
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pendingCanplayRef = useRef<(() => void) | null>(null);
@@ -388,6 +391,7 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
         // Vehicle disconnect listener (BT/USB disconnection → silence + sync)
         RadioAutoPlugin.addListener('vehicleDisconnected', (data: any) => {
           console.log("[RadioSphere] vehicleDisconnected event — forcing silence", data);
+          carConnectedRef.current = false;
 
           // Force local audio pause AND clear source to prevent any restart mechanism
           const audio = audioRef.current;
@@ -490,9 +494,15 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
           vehicleDisconnectRemove = () => { try { prev?.(); } catch {} listener.remove(); };
         });
 
+        // v1.7.8: a page opened after the car connected missed the event; ask once.
+        RadioAutoPlugin.getCarState()
+          .then((r: { connected: boolean }) => { if (r?.connected) carConnectedRef.current = true; })
+          .catch(() => {});
+
         // v1.4.x: Android Auto connection — release WebView <audio> and delegate to native.
         RadioAutoPlugin.addListener('androidAutoConnection', (data: any) => {
           const connected = !!data?.connected;
+          carConnectedRef.current = connected;
           console.log('[RadioSphere] androidAutoConnection:', connected);
           if (connected) {
             try {
@@ -635,6 +645,25 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
 
         castLoadMedia(station);
         return; // CRUCIAL: Stop execution here to prevent local streaming
+      }
+
+      // --- CAR MODE (v1.7.8): the car plays the sound and shows the station ---
+      if (playTarget({ casting: isCasting, carConnected: carConnectedRef.current }) === "car") {
+        console.log("[RadioSphere] Car connected, playing through Android Auto");
+        const pageAudio = audioRef.current;
+        pageAudio.pause();
+        pageAudio.removeAttribute('src');
+        pageAudio.load();
+        stopSilentLoop();
+        stopHeartbeat();
+        retryCountRef.current = 0;
+        streamDeadRef.current = false;
+        isPlayingRef.current = false;
+        setState(s => ({ ...s, currentStation: station, isBuffering: false, isPlaying: true }));
+        playStationNative(station);
+        onStationPlay?.(station);
+        reportStationClick(station.id);
+        return;
       }
 
       // --- LOCAL PLAYBACK MODE ---

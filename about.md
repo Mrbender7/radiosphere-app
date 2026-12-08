@@ -384,6 +384,8 @@ The same AAB targets phones and televisions.
 
 ## 8. Android Auto
 
+> **Since v1.7.8**: once a car is connected, play / pause / next / previous are handled natively (`shouldForwardToJs()` in `RadioBrowserService.java`, mirrored and tested by `src/lib/carPlayback.ts`). `onPlay` loads the last station when nothing is loaded (MA-1 kept: nothing starts unrequested), `PLAYING` is only published by the player listener, the skip queue falls back to recents, the phone's last played station is saved for the car, and a station picked on the phone while the car is connected plays through the car (`playTarget`, `getCarState`). Diagnostics: `adb logcat -s RadioSphereAA`.
+
 **File**: `android-auto/RadioBrowserService.java` (~1100 lines)
 
 ### Architecture

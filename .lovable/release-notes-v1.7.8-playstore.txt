@@ -1,0 +1,51 @@
+<en-US>
+Android Auto: when you start the car, the last station you listened to now really plays, including one you played on your phone just before. Play and pause respond on the first press, and the steering wheel buttons switch between your saved stations right from the first screen.
+</en-US>
+<en-GB>
+Android Auto: when you start the car, the last station you listened to now really plays, including one you played on your phone just before. Play and pause respond on the first press, and the steering wheel buttons switch between your saved stations right from the first screen.
+</en-GB>
+<fr-FR>
+Android Auto : au démarrage de la voiture, la dernière station écoutée démarre vraiment, y compris celle lancée sur votre téléphone juste avant. Lecture et pause répondent dès le premier appui, et les touches du volant passent d'une station enregistrée à l'autre dès le premier écran.
+</fr-FR>
+<de-DE>
+Android Auto: Beim Start des Autos wird der zuletzt gehörte Sender jetzt wirklich abgespielt, auch wenn Sie ihn kurz zuvor auf dem Handy gehört haben. Wiedergabe und Pause reagieren beim ersten Tippen, und die Lenkradtasten wechseln schon auf dem ersten Bildschirm zwischen Ihren gespeicherten Sendern.
+</de-DE>
+<es-ES>
+Android Auto: al arrancar el coche, la última emisora escuchada ahora suena de verdad, incluida la que escuchabas en el móvil justo antes. Reproducir y pausar responden al primer toque, y los botones del volante cambian entre tus emisoras guardadas desde la primera pantalla.
+</es-ES>
+<nl-NL>
+Android Auto: bij het starten van de auto speelt de laatst beluisterde zender nu echt af, ook als je die net daarvoor op je telefoon beluisterde. Afspelen en pauzeren reageren bij de eerste tik, en met de stuurknoppen wissel je al op het eerste scherm tussen je opgeslagen zenders.
+</nl-NL>
+<ja-JP>
+Android Auto：車の始動時に、直前にスマートフォンで聴いていた局も含め、最後に聴いた局が確実に再生されるようになりました。再生と一時停止は最初の操作で反応し、ステアリングのボタンで最初の画面から保存した局を切り替えられます。
+</ja-JP>
+<zh-CN>
+Android Auto：启动汽车时，上次收听的电台现在会真正开始播放，包括您刚才在手机上收听的电台。播放和暂停在第一次点按时即有响应，方向盘按键从第一个界面起就可以在已保存的电台之间切换。
+</zh-CN>
+<zh-TW>
+Android Auto：發動汽車時，上次收聽的電台現在會真正開始播放，包括您剛才在手機上收聽的電台。播放與暫停在第一次點按時即有回應，方向盤按鍵從第一個畫面起就能在已儲存的電台之間切換。
+</zh-TW>
+<ar>
+Android Auto: عند تشغيل السيارة، تعمل الآن فعلاً آخر محطة استمعت إليها، بما في ذلك المحطة التي شغّلتها على هاتفك قبل قليل. يستجيب التشغيل والإيقاف المؤقت من أول ضغطة، وتنتقل أزرار المقود بين محطاتك المحفوظة من الشاشة الأولى.
+</ar>
+<hi-IN>
+Android Auto: कार शुरू करने पर अब आख़िरी सुना गया स्टेशन सच में चलता है, वह भी जो आपने अभी-अभी फ़ोन पर सुना था। प्ले और पॉज़ पहली बार दबाने पर ही काम करते हैं, और स्टीयरिंग के बटन पहली स्क्रीन से ही आपके सहेजे गए स्टेशन बदलते हैं।
+</hi-IN>
+<ru-RU>
+Android Auto: при запуске автомобиля последняя прослушанная станция теперь действительно воспроизводится, включая ту, что вы только что слушали на телефоне. Воспроизведение и пауза срабатывают с первого нажатия, а кнопки на руле переключают сохранённые станции уже с первого экрана.
+</ru-RU>
+<pt-BR>
+Android Auto: ao ligar o carro, a última estação ouvida agora toca de verdade, inclusive a que você ouvia no celular pouco antes. Reproduzir e pausar respondem no primeiro toque, e os botões do volante alternam entre suas estações salvas desde a primeira tela.
+</pt-BR>
+<sv-SE>
+Android Auto: när du startar bilen spelas nu den senast lyssnade stationen upp på riktigt, även den du nyss lyssnade på i mobilen. Spela och pausa svarar vid första trycket, och rattknapparna växlar mellan dina sparade stationer redan från första skärmen.
+</sv-SE>
+<uk>
+Android Auto: під час запуску автомобіля остання прослухана станція тепер справді відтворюється, зокрема та, яку ви щойно слухали на телефоні. Відтворення і пауза спрацьовують з першого натискання, а кнопки на кермі перемикають збережені станції вже з першого екрана.
+</uk>
+<tr-TR>
+Android Auto: arabayı çalıştırdığınızda son dinlediğiniz istasyon artık gerçekten çalıyor; az önce telefonunuzda dinlediğiniz istasyon da dahil. Oynat ve duraklat ilk dokunuşta yanıt veriyor, direksiyon tuşları ilk ekrandan itibaren kayıtlı istasyonlarınız arasında geçiş yapıyor.
+</tr-TR>
+<pl-PL>
+Android Auto: po uruchomieniu samochodu ostatnio słuchana stacja teraz naprawdę gra, także ta słuchana chwilę wcześniej na telefonie. Odtwarzanie i pauza reagują od pierwszego naciśnięcia, a przyciski na kierownicy przełączają zapisane stacje już od pierwszego ekranu.
+</pl-PL>

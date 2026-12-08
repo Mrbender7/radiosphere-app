@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.7",
-  "releaseNotes": "Google TV : suppression des messages techniques lors de l'ouverture du clavier, sans modifier son fonctionnement.",
+  "latestVersion": "1.7.8",
+  "releaseNotes": "Android Auto : la dernière station démarre vraiment au démarrage de la voiture, et les touches du volant fonctionnent dès le premier écran.",
   "forceUpdate": false
 }

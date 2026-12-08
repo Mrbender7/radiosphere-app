@@ -2,9 +2,29 @@
 
 ---
 
-## v1.7.7 — Décembre 2026 — *Google TV : clavier sans message technique*
+## v1.7.8 — Décembre 2026 — *Android Auto : reprise au démarrage et commandes au volant*
 
 **Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **41**
+**Script :** `radiosphere_v1_7_8.ps1` (`radiosphere_v1_7_7.ps1` intact)
+
+Android Auto uniquement ; téléphone, Google TV, réveil et Chromecast inchangés :
+- « Lecture » demandée par la voiture charge réellement la dernière station : plus de bouton sur « pause » sans son. L'état passe par « chargement », puis « lecture » quand le son sort.
+- Aucun démarrage non demandé (règle MA-1 conservée).
+- Voiture connectée : lecture, pause, suivant et précédent sont traités par le lecteur natif, app ouverte ou non (`shouldForwardToJs`, miroir de `src/lib/carPlayback.ts`, testé).
+- Suivant/précédent dès le premier écran : favorites cochées pour Android Auto, sinon stations récentes.
+- La station écoutée sur le téléphone devient la « dernière station » de la voiture.
+- Son refusé (appel) ou flux mort : le bouton revient sur « lecture ». Une pause pendant le chargement est respectée.
+- Une station choisie sur le téléphone pendant que la voiture est connectée sort par la voiture (`playTarget`, `getCarState`).
+- Diagnostic : `adb logcat -s RadioSphereAA`.
+- Notes Play Store : `.lovable/release-notes-v1.7.8-playstore.txt` (17 locales).
+- À valider en voiture ou avec le Desktop Head Unit : le code natif n'a pas été compilé ici.
+
+---
+
+## v1.7.7 — Décembre 2026 — *Google TV : clavier sans message technique*
+
+**Statut :** Envoyée sur Google Play
 **Package :** `com.fhm.radiosphere` — VersionCode **40**
 **Script :** `radiosphere_v1_7_7.ps1` (`radiosphere_v1_7_6.ps1` intact)
 

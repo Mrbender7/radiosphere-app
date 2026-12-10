@@ -293,7 +293,9 @@ html.theme-premium [role="button"] {
 
 html.theme-premium button:active,
 html.theme-premium [role="button"]:active {
-  transform: scale(0.975);
+  /* `scale`, not `transform`: a button placed with a translate (centred or pinned controls)
+     must keep its position while pressed, or it slides away from the finger and the tap is lost. */
+  scale: 0.975;
 }
 
 /* Floating glass mini-player + translucent nav */

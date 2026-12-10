@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { findPodcastForStation, getCachedMatch, type PodcastMatch } from "@/lib/podcastDiscovery";
+import { findPodcastForStation, getCachedMatch, type PodcastMatch, type PodcastStation } from "@/lib/podcastDiscovery";
 import { useTvMode } from "@/hooks/useTvMode";
 
 /** Replay / podcast found for this station, searched only while `active`. Never on TV. */
 export function usePodcastMatch(
-  station: { id: string; name: string; countryCode?: string } | null | undefined,
+  station: PodcastStation | null | undefined,
   active = true,
 ): PodcastMatch | null {
   const tv = useTvMode();

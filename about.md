@@ -644,7 +644,7 @@ raw title -> SongTitleCleaner (Java) -> MediaSession title = song, artist = stat
 
 ### Podcast Sphere bridge (v1.7.9)
 
-- `src/lib/podcastDiscovery.ts`: pure rules (`cleanStationName`, `isSearchable`, `isRelevant`, `isFresh` 120 days, `pickMatch`) + iTunes Search by JSONP (`media=podcast`, station country store) + 7-day per-station cache in `localStorage` (`radiosphere_podcast_cache`, "nothing found" cached too, network failures not cached).
+- `src/lib/podcastDiscovery.ts`: pure rules (`cleanStationName`, `isSearchable`, `matchStrength`/`isRelevant` — publisher is the radio, or its full multi-word name appears, or the feed sits on the radio's own site; a one-word name is never trusted through a title —, `isAlive` as a tie-break only, no age limit, `pickMatch`, `searchNames` two searches at most) + iTunes Search by JSONP (`media=podcast`, station country store) + 7-day per-station cache in `localStorage` (`radiosphere_podcast_cache_v2`, "nothing found" cached too, network failures not cached).
 - `usePodcastMatch(station, active)` searches only while the favourite card or the full player is open; never on TV.
 - UI: `PodcastSphereCard` in `FavoriteEditModal`, `PodcastSphereButton` in the `FullScreenPlayer` header. Free for everyone.
 - Opening: `RadioAutoPlugin.openPodcastSphere` sends `ACTION_VIEW podcastsphere://podcast?id=<collectionId>&feed=<feedUrl>` restricted to `com.fhm.podcastsphere`; if no activity answers, Google Play opens. Other platforms open the Play page. Podcast Sphere must declare the `podcastsphere` scheme for the direct opening.

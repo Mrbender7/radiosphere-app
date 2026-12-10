@@ -9,7 +9,7 @@
 **Script :** `radiosphere_v1_7_9.ps1` (`radiosphere_v1_7_8.ps1` intact)
 
 - « Un replay / podcast existe pour cette station » : encart dans « Modifier le favori » (trois points) et bouton rond dans le lecteur plein écran, seulement quand un résultat existe. Gratuit pour tous, masqué sur Google TV, absent d'Android Auto.
-- Recherche iTunes à la demande, une station à la fois, résultat gardé 7 jours sur l'appareil (`src/lib/podcastDiscovery.ts`, testé) : nom nettoyé, noms trop génériques ignorés, podcast portant le nom de la radio, dernier épisode de moins de 120 jours.
+- Recherche iTunes à la demande, une station à la fois, résultat gardé 7 jours sur l'appareil (`src/lib/podcastDiscovery.ts`, testé) : nom nettoyé, noms trop génériques ignorés, podcast retenu seulement s'il est publié par la radio elle-même ou porte son nom complet (un nom d'un seul mot comme « Mint » n'est jamais reconnu par un simple titre), aucune limite d'âge (un podcast arrêté reste proposé ; l'âge ne sert qu'à départager), seconde recherche sur le nom placé avant un séparateur.
 - Le bouton ouvre Podcast Sphere sur le podcast (`podcastsphere://podcast?id=…&feed=…`, `RadioAutoPlugin.openPodcastSphere`), sinon sa fiche Google Play. Tant que Podcast Sphere ne gère pas ce lien, c'est la fiche Google Play qui s'ouvre. Aucune permission ajoutée.
 - La liste derrière une fenêtre ne remonte plus en haut : le verrou de défilement des fenêtres rendait la page aussi haute que son contenu (`html body[data-scroll-locked]` dans `src/index.css`). Vérifié dans l'aperçu pour Annuler et Enregistrer.
 - Utilisateurs gratuits : « Modifier le favori » n'ouvre plus l'offre Premium dès l'ouverture.

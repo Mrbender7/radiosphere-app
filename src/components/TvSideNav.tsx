@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { RadioSphereLogo } from "@/components/RadioSphereLogo";
 import { tabConfig, type TabId } from "@/components/BottomNav";
 
 /** Television only: the four sections as a vertical menu on the left, driven by the remote. */
@@ -9,9 +8,6 @@ export function TvSideNav({ activeTab, onTabChange }: { activeTab: TabId; onTabC
 
   return (
     <nav className="tv-side-nav fixed top-0 bottom-0 start-0 z-40 flex flex-col items-stretch gap-1 bg-secondary/60 border-e border-border px-2 py-4">
-      <div className="flex justify-center pb-3" aria-hidden="true">
-        <RadioSphereLogo />
-      </div>
       {tabConfig.map(({ id, labelKey, icon: Icon }) => (
         <button
           key={id}

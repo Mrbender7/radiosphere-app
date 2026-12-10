@@ -1,5 +1,12 @@
 # Roadmap
 
+## Version 1.7.9 (42) — Podcast Sphere et favoris
+- [x] Encart replay / podcast (favoris et lecteur plein écran), recherche iTunes avec cache 7 jours, règles testées, 16 langues
+- [x] Liste des favoris qui reste en place après « Modifier le favori », vérifié dans l'aperçu
+- [x] Nouveau PS1 1.7.9 (42), versions synchronisées dont la page de bienvenue, notes Play Store 17 locales, documentation
+- [ ] Ouverture directe du podcast — nécessite la mise à jour de Podcast Sphere (prompt fourni à Franck) ; d'ici là le bouton ouvre la fiche Google Play
+- [ ] Essai sur téléphone — nécessite le build Windows de Franck
+
 ## Version 1.7.8 (41) — Android Auto : reprise au démarrage et volant
 - [x] Lecture réelle de la dernière station, commandes traitées par la voiture, suivant/précédent avec repli sur les récents, règle testée
 - [x] Nouveau PS1 1.7.8 (41), versions synchronisées, notes Play Store 17 locales, documentation

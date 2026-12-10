@@ -8,6 +8,7 @@ import { useTvMode } from "@/hooks/useTvMode";
 import type { Language } from "@/i18n/translations";
 import { LANGUAGE_OPTIONS, isRTL } from "@/i18n/translations";
 import translations from "@/i18n/translations";
+import { CURRENT_APP_VERSION } from "@/components/UpdateModal";
 import { detectInitialLanguage } from "@/i18n/detectLanguage";
 import {
   Select,
@@ -137,7 +138,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
       <SocialLinks className="mt-4 tv:hidden" iconSize="w-4 h-4" />
 
-      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v1.7.6</p>
+      <p className="text-[10px] text-muted-foreground mt-3 opacity-60">Radio Sphere v{CURRENT_APP_VERSION}</p>
     </div>
   );
 }

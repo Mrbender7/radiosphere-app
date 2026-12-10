@@ -2,15 +2,21 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_7_8.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_7_9.ps1", "utf8");
 
-  it("uses the approved next version name 1.7.8 in the build and update metadata", () => {
+  it("uses the approved next version name 1.7.9 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.7.8");
-    expect(metadata.latestVersion).toBe("1.7.8");
+    expect(versionName).toBe("1.7.9");
+    expect(metadata.latestVersion).toBe("1.7.9");
     const updateModal = readFileSync("src/components/UpdateModal.tsx", "utf8");
-    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.7.8");
+    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.7.9");
+  });
+
+  it("shows the same version on the welcome page as in the update window", () => {
+    const welcome = readFileSync("src/pages/WelcomePage.tsx", "utf8");
+    expect(welcome).toContain("Radio Sphere v{CURRENT_APP_VERSION}");
+    expect(welcome).not.toMatch(/Radio Sphere v\d/);
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
@@ -35,9 +41,9 @@ describe("approved Play Store release", () => {
     expect(plugin).not.toMatch(/ACCESS_FINE_LOCATION/);
   });
 
-  it("uses the approved next Google Play version code 41", () => {
+  it("uses the approved next Google Play version code 42", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(41);
+    expect(Number(code)).toBe(42);
   });
 
   it("bundles the full-player CDN video and poster locally before the Android web build", () => {

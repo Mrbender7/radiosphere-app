@@ -63,6 +63,12 @@
     height: 100%;
   }
 
+  /* An open dialog locks scrolling by making the body `position: relative`, which lets the
+     whole app grow to its content and every list behind the dialog jump back to the top. */
+  html body[data-scroll-locked] {
+    position: fixed !important;
+  }
+
   #root {
     width: 100%;
     height: 100%;

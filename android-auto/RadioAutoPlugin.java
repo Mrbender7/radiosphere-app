@@ -190,6 +190,50 @@ public class RadioAutoPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    /**
+     * v1.7.9: opens Podcast Sphere on a podcast. When the app is missing, or does not handle
+     * the link yet, its Google Play page opens instead.
+     */
+    @PluginMethod
+    public void openPodcastSphere(PluginCall call) {
+        final String pkg = "com.fhm.podcastsphere";
+        String url = call.getString("url", "");
+        Context ctx = getContext();
+        boolean opened = false;
+        if (url != null && url.startsWith("podcastsphere://")) {
+            try {
+                Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                open.setPackage(pkg);
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(open);
+                opened = true;
+            } catch (Exception e) {
+                opened = false;
+            }
+        }
+        if (!opened) {
+            try {
+                Intent store = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + pkg));
+                store.setPackage("com.android.vending");
+                store.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(store);
+            } catch (Exception e) {
+                try {
+                    Intent web = new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + pkg));
+                    web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(web);
+                } catch (Exception ignored) {
+                    call.reject("No app can open the Google Play page");
+                    return;
+                }
+            }
+        }
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        ret.put("opened", opened);
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void syncRecents(PluginCall call) {
         String stations = call.getString("stations", "[]");

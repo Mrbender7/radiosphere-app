@@ -1,0 +1,51 @@
+<en-US>
+New: when a replay or podcast exists for one of your favorite stations, Radio Sphere tells you and opens it in Podcast Sphere. Find it under the three dots of a favorite and in the full-screen player. Also: the favorites list now stays where you were after editing a favorite.
+</en-US>
+<en-GB>
+New: when a replay or podcast exists for one of your favourite stations, Radio Sphere tells you and opens it in Podcast Sphere. Find it under the three dots of a favourite and in the full-screen player. Also: the favourites list now stays where you were after editing a favourite.
+</en-GB>
+<fr-FR>
+Nouveau : quand un replay ou un podcast existe pour l'une de vos stations favorites, Radio Sphere vous le signale et l'ouvre dans Podcast Sphere. À retrouver sous les trois points d'un favori et dans le lecteur plein écran. Aussi : la liste des favoris reste à sa place après la modification d'un favori.
+</fr-FR>
+<de-DE>
+Neu: Gibt es zu einem Ihrer Lieblingssender ein Replay oder einen Podcast, zeigt Radio Sphere es an und öffnet es in Podcast Sphere. Zu finden unter den drei Punkten eines Favoriten und im Vollbild-Player. Außerdem: Die Favoritenliste bleibt nach dem Bearbeiten eines Favoriten an ihrer Stelle.
+</de-DE>
+<es-ES>
+Novedad: cuando existe un replay o un podcast de una de tus emisoras favoritas, Radio Sphere te lo indica y lo abre en Podcast Sphere. Lo encontrarás en los tres puntos de un favorito y en el reproductor a pantalla completa. Además: la lista de favoritos se queda en su sitio tras editar un favorito.
+</es-ES>
+<nl-NL>
+Nieuw: bestaat er een replay of podcast voor een van je favoriete stations, dan meldt Radio Sphere dat en opent die in Podcast Sphere. Te vinden onder de drie puntjes van een favoriet en in de speler op volledig scherm. Ook: de favorietenlijst blijft op zijn plaats na het bewerken van een favoriet.
+</nl-NL>
+<ja-JP>
+新機能:お気に入りの局にリプレイやポッドキャストがある場合、Radio Sphere がお知らせし、Podcast Sphere で開きます。お気に入りの「︙」メニューとフルスクリーンプレーヤーから利用できます。また、お気に入りを編集した後もリストの位置がそのまま保たれるようになりました。
+</ja-JP>
+<zh-CN>
+新功能:当您收藏的电台有回放或播客时,Radio Sphere 会提示您,并在 Podcast Sphere 中打开。可在收藏电台的三点菜单和全屏播放器中找到。此外:编辑收藏后,收藏列表会停留在原来的位置。
+</zh-CN>
+<zh-TW>
+新功能:當您收藏的電台有重播或 Podcast 時,Radio Sphere 會提示您,並在 Podcast Sphere 中開啟。可在收藏電台的三點選單和全螢幕播放器中找到。此外:編輯收藏後,收藏清單會停留在原來的位置。
+</zh-TW>
+<ar>
+جديد: عند وجود إعادة أو بودكاست لإحدى محطاتك المفضلة، يخبرك Radio Sphere بذلك ويفتحه في Podcast Sphere. تجده تحت النقاط الثلاث للمحطة المفضلة وفي المشغل بملء الشاشة. أيضًا: تبقى قائمة المفضلة في مكانها بعد تعديل محطة مفضلة.
+</ar>
+<hi-IN>
+नया: जब आपके किसी पसंदीदा स्टेशन का रीप्ले या पॉडकास्ट उपलब्ध हो, तो Radio Sphere आपको बताता है और उसे Podcast Sphere में खोलता है। यह पसंदीदा के तीन बिंदुओं में और फ़ुल-स्क्रीन प्लेयर में मिलेगा। साथ ही: किसी पसंदीदा को बदलने के बाद सूची अपनी जगह पर ही रहती है।
+</hi-IN>
+<ru-RU>
+Новое: если для одной из ваших избранных станций есть повтор или подкаст, Radio Sphere сообщит об этом и откроет его в Podcast Sphere. Ищите под тремя точками избранной станции и в полноэкранном плеере. Также: список избранного остаётся на месте после изменения станции.
+</ru-RU>
+<pt-BR>
+Novidade: quando existe um replay ou podcast de uma das suas estações favoritas, o Radio Sphere avisa e abre no Podcast Sphere. Disponível nos três pontos de um favorito e no player em tela cheia. Além disso: a lista de favoritos permanece no lugar depois de editar um favorito.
+</pt-BR>
+<sv-SE>
+Nytt: när det finns en repris eller podcast för en av dina favoritstationer talar Radio Sphere om det och öppnar den i Podcast Sphere. Du hittar det under de tre punkterna på en favorit och i helskärmsspelaren. Dessutom: favoritlistan stannar kvar där du var efter att du redigerat en favorit.
+</sv-SE>
+<uk>
+Нове: якщо для однієї з ваших улюблених станцій є повтор або подкаст, Radio Sphere повідомить про це та відкриє його в Podcast Sphere. Шукайте під трьома крапками улюбленої станції та в повноекранному плеєрі. Також: список улюблених залишається на місці після редагування станції.
+</uk>
+<tr-TR>
+Yeni: favori istasyonlarınızdan birinin tekrarı veya podcast'i varsa Radio Sphere bunu size bildirir ve Podcast Sphere'de açar. Bir favorinin üç nokta menüsünde ve tam ekran oynatıcıda bulabilirsiniz. Ayrıca: bir favoriyi düzenledikten sonra favoriler listesi olduğu yerde kalır.
+</tr-TR>
+<pl-PL>
+Nowość: gdy dla jednej z ulubionych stacji istnieje powtórka lub podcast, Radio Sphere poinformuje o tym i otworzy je w Podcast Sphere. Znajdziesz to pod trzema kropkami ulubionej stacji oraz w odtwarzaczu pełnoekranowym. Ponadto: lista ulubionych pozostaje na miejscu po edycji ulubionej stacji.
+</pl-PL>

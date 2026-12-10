@@ -7,6 +7,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
 import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { usePodcastMatch } from "@/hooks/usePodcastMatch";
+import { PodcastSphereButton } from "@/components/PodcastSphereLink";
 import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
 import { CastButton } from "@/components/CastButton";
@@ -26,6 +28,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   const { t } = useTranslation();
   const { isPremium } = usePremium();
   const { song } = useNowPlaying();
+  const podcast = usePodcastMatch(currentStation);
   const [showHistoryPaywall, setShowHistoryPaywall] = useState(false);
   
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
@@ -200,6 +203,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
             </button>
           </div>
           <div className="flex items-center gap-1">
+            {podcast && <PodcastSphereButton match={podcast} />}
             {currentStation.homepage && (
               <button
                 onClick={handleOpenWebsite}

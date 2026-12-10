@@ -18,6 +18,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePodcastMatch } from "@/hooks/usePodcastMatch";
+import { useTvMode } from "@/hooks/useTvMode";
+import { PodcastSphereCard } from "@/components/PodcastSphereLink";
 
 interface FavoriteEditModalProps {
   station: RadioStation | null;
@@ -35,6 +38,8 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
   const [isAndroidAuto, setIsAndroidAuto] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const tv = useTvMode();
+  const podcast = usePodcastMatch(station, open);
 
   useEffect(() => {
     if (station && open) {
@@ -66,7 +71,14 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent
+        className="max-w-sm"
+        // Free users: the locked collection field must not take the focus on opening, or the
+        // Premium offer covers the card before it can be read. The remote still needs a focus on TV.
+        onOpenAutoFocus={(e) => { if (!isPremium && !tv) e.preventDefault(); }}
+        // The list behind must not move when the card closes.
+        onCloseAutoFocus={(e) => { if (!tv) e.preventDefault(); }}
+      >
         <DialogHeader>
           <DialogTitle className="text-base">{t("favorites.editFavorite")}</DialogTitle>
         </DialogHeader>
@@ -129,6 +141,9 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
                 onCheckedChange={setIsAndroidAuto}
               />
             </div>
+
+            {/* Replay / podcast de cette station dans Podcast Sphere — seulement s'il existe */}
+            {podcast && <PodcastSphereCard match={podcast} />}
 
             {/* Bouton "Choisir une collection" si au moins une existe */}
             {isPremium && collections.length > 0 && (

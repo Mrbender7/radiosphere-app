@@ -32,15 +32,29 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
 
+  const lastEditedId = useRef<string | null>(null);
+
+  // After the card closes the list stays where it was; if saving moved the station
+  // (other collection, other group), bring it back into view.
   useEffect(() => {
-    if (editingStation === null && savedScrollPos.current > 0) {
-      requestAnimationFrame(() => {
-        if (scrollContainerRef.current) {
-          scrollContainerRef.current.scrollTop = savedScrollPos.current;
-          savedScrollPos.current = 0;
-        }
-      });
+    if (editingStation !== null) {
+      lastEditedId.current = editingStation.id;
+      return;
     }
+    const id = lastEditedId.current;
+    lastEditedId.current = null;
+    const container = scrollContainerRef.current;
+    if (!id || !container) return;
+    requestAnimationFrame(() => {
+      if (savedScrollPos.current > 0 && container.scrollTop === 0) container.scrollTop = savedScrollPos.current;
+      savedScrollPos.current = 0;
+      const row = Array.from(container.querySelectorAll<HTMLElement>("[data-station-row]"))
+        .find((el) => el.dataset.stationRow === id);
+      if (!row) return;
+      const box = container.getBoundingClientRect();
+      const r = row.getBoundingClientRect();
+      if (r.top < box.top || r.bottom > box.bottom) row.scrollIntoView({ block: "center" });
+    });
   }, [editingStation]);
 
   const handleScroll = useCallback(() => {
@@ -91,7 +105,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
 
   // Wrapper qui ajoute un bouton "menu" pour éditer le favori
   const renderCard = (s: RadioStation) => (
-    <div key={s.id} className="relative group">
+    <div key={s.id} data-station-row={s.id} className="relative group">
       <StationCard station={s} compact isFavorite={isFavorite(s.id)} onToggleFavorite={onToggleFavorite} />
       <button
         onClick={e => {

@@ -2,6 +2,23 @@
 
 ---
 
+## v1.7.9 — Décembre 2026 — *Passerelle Podcast Sphere et favoris qui restent en place*
+
+**Statut :** En préparation
+**Package :** `com.fhm.radiosphere` — VersionCode **42**
+**Script :** `radiosphere_v1_7_9.ps1` (`radiosphere_v1_7_8.ps1` intact)
+
+- « Un replay / podcast existe pour cette station » : encart dans « Modifier le favori » (trois points) et bouton rond dans le lecteur plein écran, seulement quand un résultat existe. Gratuit pour tous, masqué sur Google TV, absent d'Android Auto.
+- Recherche iTunes à la demande, une station à la fois, résultat gardé 7 jours sur l'appareil (`src/lib/podcastDiscovery.ts`, testé) : nom nettoyé, noms trop génériques ignorés, podcast portant le nom de la radio, dernier épisode de moins de 120 jours.
+- Le bouton ouvre Podcast Sphere sur le podcast (`podcastsphere://podcast?id=…&feed=…`, `RadioAutoPlugin.openPodcastSphere`), sinon sa fiche Google Play. Tant que Podcast Sphere ne gère pas ce lien, c'est la fiche Google Play qui s'ouvre. Aucune permission ajoutée.
+- La liste derrière une fenêtre ne remonte plus en haut : le verrou de défilement des fenêtres rendait la page aussi haute que son contenu (`html body[data-scroll-locked]` dans `src/index.css`). Vérifié dans l'aperçu pour Annuler et Enregistrer.
+- Utilisateurs gratuits : « Modifier le favori » n'ouvre plus l'offre Premium dès l'ouverture.
+- Page de bienvenue : le numéro affiché suit désormais `CURRENT_APP_VERSION` (elle était restée en 1.7.6), test ajouté.
+- Notes Play Store : `.lovable/release-notes-v1.7.9-playstore.txt` (17 locales).
+- À valider sur téléphone après le build : ouverture de Podcast Sphere / de Google Play.
+
+---
+
 ## v1.7.8 — Décembre 2026 — *Android Auto : reprise au démarrage et commandes au volant*
 
 **Statut :** En préparation

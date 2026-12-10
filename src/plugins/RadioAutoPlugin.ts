@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core';
+import { buildPodcastSphereLink, PODCAST_SPHERE_STORE_URL, type PodcastMatch } from '@/lib/podcastDiscovery';
 import { RadioStation } from '@/types/radio';
 
 /**
@@ -51,6 +52,8 @@ export interface RadioAutoPluginInterface {
   setNowPlayingEnabled(options: { enabled: boolean }): Promise<void>;
   /** v1.7.8: whether an Android Auto car is connected right now. */
   getCarState(): Promise<{ connected: boolean }>;
+  /** v1.7.9: opens Podcast Sphere on a podcast, or its Google Play page when it cannot. */
+  openPodcastSphere(options: { url: string }): Promise<{ opened: boolean }>;
   addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
@@ -244,4 +247,20 @@ export async function setNativeNowPlayingEnabled(enabled: boolean): Promise<void
   } catch (e) {
     console.log('[RadioAuto] setNowPlayingEnabled not available', e);
   }
+}
+
+/**
+ * v1.7.9: opens the podcast in Podcast Sphere (Android, when installed and able to),
+ * otherwise its Google Play page. Windows, Linux and the web always get the store page.
+ */
+export async function openPodcastSphere(match: PodcastMatch): Promise<void> {
+  if (isCapacitorAndroid()) {
+    try {
+      await RadioAutoPlugin.openPodcastSphere({ url: buildPodcastSphereLink(match) });
+      return;
+    } catch (e) {
+      console.warn('[RadioAutoPlugin] openPodcastSphere failed:', e);
+    }
+  }
+  window.open(PODCAST_SPHERE_STORE_URL, '_blank', 'noopener,noreferrer');
 }

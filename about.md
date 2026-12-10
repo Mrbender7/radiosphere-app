@@ -642,6 +642,14 @@ raw title -> SongTitleCleaner (Java) -> MediaSession title = song, artist = stat
 - **Not covered**: Chromecast receiver screen, Windows / Linux (no native reader), album artwork.
 - **Preview only**: `window.dispatchEvent(new CustomEvent("radiosphere:debug-now-playing", { detail: { raw: "Artist - Title" } }))` simulates a title in development builds.
 
+### Podcast Sphere bridge (v1.7.9)
+
+- `src/lib/podcastDiscovery.ts`: pure rules (`cleanStationName`, `isSearchable`, `isRelevant`, `isFresh` 120 days, `pickMatch`) + iTunes Search by JSONP (`media=podcast`, station country store) + 7-day per-station cache in `localStorage` (`radiosphere_podcast_cache`, "nothing found" cached too, network failures not cached).
+- `usePodcastMatch(station, active)` searches only while the favourite card or the full player is open; never on TV.
+- UI: `PodcastSphereCard` in `FavoriteEditModal`, `PodcastSphereButton` in the `FullScreenPlayer` header. Free for everyone.
+- Opening: `RadioAutoPlugin.openPodcastSphere` sends `ACTION_VIEW podcastsphere://podcast?id=<collectionId>&feed=<feedUrl>` restricted to `com.fhm.podcastsphere`; if no activity answers, Google Play opens. Other platforms open the Play page. Podcast Sphere must declare the `podcastsphere` scheme for the direct opening.
+- Dialog scroll lock: `html body[data-scroll-locked] { position: fixed !important }` keeps the app's fixed body while a Radix dialog is open; without it every list behind a dialog jumps to the top.
+
 ## 11. TimeBack Machine (Stream Buffer)
 
 **File**: `src/contexts/StreamBufferContext.tsx`

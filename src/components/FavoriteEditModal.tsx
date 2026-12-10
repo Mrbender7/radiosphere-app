@@ -84,7 +84,7 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
         </DialogHeader>
 
         {station && (
-          <div className="space-y-5 py-2">
+          <div className="space-y-5 py-2 min-w-0">
             <p className="text-sm text-muted-foreground truncate">{station.name}</p>
 
             {/* Collection (Premium) */}

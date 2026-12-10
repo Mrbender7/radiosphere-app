@@ -8,7 +8,7 @@ import podcastSphereLogo from "@/assets/podcastsphere-logo.png";
 export function PodcastSphereCard({ match }: { match: PodcastMatch }) {
   const { t } = useTranslation();
   return (
-    <div data-testid="podcast-sphere-card" className="tv:hidden p-3 rounded-lg border border-primary/40 bg-primary/5 space-y-3">
+    <div data-testid="podcast-sphere-card" className="tv:hidden min-w-0 p-3 rounded-lg border border-primary/40 bg-primary/5 space-y-3">
       <div className="flex items-center gap-3 min-w-0">
         <img
           src={match.artwork || podcastSphereLogo}

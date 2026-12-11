@@ -2,9 +2,23 @@
 
 ---
 
+## v1.8.0 — Décembre 2026 — *Clavier des favoris à la demande*
+
+**Statut :** En préparation — version confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **43**
+**Script :** `radiosphere_v1_8_0.ps1` (`radiosphere_v1_7_9.ps1` intact)
+
+- À l'ouverture de « Modifier le favori », le focus va sur la fenêtre et non sur le champ Collection : le clavier Android attend un toucher du champ. La saisie et l'enregistrement restent disponibles.
+- Aucun changement du focus ni de la saisie à la télécommande sur Google TV.
+- Inclut le retrait précédent du logo d'onde décoratif dans le menu TV.
+- Page de bienvenue et fenêtre de mise à jour synchronisées sur **1.8.0**.
+- Tests du focus téléphone / TV et des versions ; clavier Android réel à confirmer après build.
+
+---
+
 ## v1.7.9 — Décembre 2026 — *Passerelle Podcast Sphere et favoris qui restent en place*
 
-**Statut :** En préparation
+**Statut :** Envoyée sur Google Play (confirmé par Franck)
 **Package :** `com.fhm.radiosphere` — VersionCode **42**
 **Script :** `radiosphere_v1_7_9.ps1` (`radiosphere_v1_7_8.ps1` intact)
 

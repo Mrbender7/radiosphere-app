@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_7_9.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_8_0.ps1", "utf8");
 
-  it("uses the approved next version name 1.7.9 in the build and update metadata", () => {
+  it("uses the approved next version name 1.8.0 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.7.9");
-    expect(metadata.latestVersion).toBe("1.7.9");
+    expect(versionName).toBe("1.8.0");
+    expect(metadata.latestVersion).toBe("1.8.0");
     const updateModal = readFileSync("src/components/UpdateModal.tsx", "utf8");
-    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.7.9");
+    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.8.0");
   });
 
   it("shows the same version on the welcome page as in the update window", () => {
@@ -41,9 +41,9 @@ describe("approved Play Store release", () => {
     expect(plugin).not.toMatch(/ACCESS_FINE_LOCATION/);
   });
 
-  it("uses the approved next Google Play version code 42", () => {
+  it("uses the approved next Google Play version code 43", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(42);
+    expect(Number(code)).toBe(43);
   });
 
   it("bundles the full-player CDN video and poster locally before the Android web build", () => {

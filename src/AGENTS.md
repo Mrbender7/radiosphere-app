@@ -2,3 +2,4 @@
 
 - The welcome page and the update window show `CURRENT_APP_VERSION` from `UpdateModal`; never hard-code a version in a screen — why: the welcome page stayed three versions behind.
 - Keep `html body[data-scroll-locked] { position: fixed }` in `src/index.css` — why: Radix's scroll lock otherwise un-fixes the body and every list behind a dialog jumps to the top.
+- Favorite editing focuses the dialog itself outside TV mode, never the Collection field automatically — why: Android should open its keyboard only when the user selects the field; TV keeps remote autofocus.

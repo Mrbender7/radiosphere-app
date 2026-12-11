@@ -1,5 +1,11 @@
 # Roadmap
 
+## Demandes actuelles
+- [x] Favoris : focus initial sur la fenêtre, saisie et enregistrement vérifiés dans l’aperçu ; focus TV inchangé, 43 tests passent
+- [x] Version 1.8.0 (43) confirmée : nouveau PS1, bienvenue et métadonnées synchronisées, tests
+- [x] Capture BBC : animation MP4 de 5 secondes, cadrage conservé, enregistrée à côté de l’image et images contrôlées
+- [ ] Vérification du clavier réel sur téléphone Android — nécessite le build Windows de Franck
+
 ## Version 1.7.9 (42) — Podcast Sphere et favoris
 - [x] Encart replay / podcast (favoris et lecteur plein écran), recherche iTunes avec cache 7 jours, règles testées, 16 langues
 - [x] Liste des favoris qui reste en place après « Modifier le favori », vérifié dans l'aperçu

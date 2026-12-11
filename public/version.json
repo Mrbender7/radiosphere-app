@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.7.9",
-  "releaseNotes": "Nouveau : un replay ou podcast de votre station s'ouvre dans Podcast Sphere, et la liste des favoris reste à sa place après une modification.",
+  "latestVersion": "1.8.0",
+  "releaseNotes": "Favoris : le clavier s'ouvre uniquement lorsque vous touchez le champ Collection. Menu Google TV simplifié avec retrait du logo décoratif.",
   "forceUpdate": false
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Car, Crown, Lock, FolderOpen, Check } from "lucide-react";
 import { RadioStation } from "@/types/radio";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
@@ -39,6 +39,7 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const tv = useTvMode();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const podcast = usePodcastMatch(station, open);
 
   useEffect(() => {
@@ -72,10 +73,16 @@ export function FavoriteEditModal({ station, open, onOpenChange }: FavoriteEditM
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        ref={dialogRef}
         className="max-w-sm"
-        // Free users: the locked collection field must not take the focus on opening, or the
-        // Premium offer covers the card before it can be read. The remote still needs a focus on TV.
-        onOpenAutoFocus={(e) => { if (!isPremium && !tv) e.preventDefault(); }}
+        // Focus the card, not an editable field: Android must wait for a deliberate tap.
+        // Leave TV autofocus unchanged for remote navigation.
+        onOpenAutoFocus={(e) => {
+          if (!tv) {
+            e.preventDefault();
+            dialogRef.current?.focus({ preventScroll: true });
+          }
+        }}
         // The list behind must not move when the card closes.
         onCloseAutoFocus={(e) => { if (!tv) e.preventDefault(); }}
       >

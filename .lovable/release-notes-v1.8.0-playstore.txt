@@ -1,0 +1,101 @@
+<en-US>
+Favorites improvement: the virtual keyboard no longer pops up automatically when editing a favorite; it opens only when you tap the Collection field.
+Google TV: cleaner side navigation with the decorative wave logo removed above Home.
+Stability and interface polish.
+</en-US>
+
+<en-GB>
+Favourites improvement: the virtual keyboard no longer pops up automatically when editing a favourite; it opens only when you tap the Collection field.
+Google TV: cleaner side navigation with the decorative wave logo removed above Home.
+Stability and interface polish.
+</en-GB>
+
+<fr-FR>
+Amélioration des favoris : le clavier ne s'ouvre plus automatiquement lors de la modification d'un favori et attend que vous touchiez le champ Collection.
+Google TV : menu latéral épuré avec le retrait du logo d'onde au-dessus de l'accueil.
+Stabilité et finitions de l'interface.
+</fr-FR>
+
+<de-DE>
+Verbesserung der Favoriten: Die Tastatur öffnet sich beim Bearbeiten eines Favoriten nicht mehr automatisch, sondern erst beim Tippen auf das Sammlungsfeld.
+Google TV: Aufgeräumteres Seitenmenü durch Entfernen des Wellenlogos über „Home“.
+Stabilitätsupdates und Feinschliff.
+</de-DE>
+
+<es-ES>
+Mejora en favoritos: el teclado ya no se abre automáticamente al editar un favorito, sino al tocar el campo Colección.
+Google TV: menú lateral más limpio al retirar el logotipo de onda sobre Inicio.
+Mejoras de estabilidad y detalles de interfaz.
+</es-ES>
+
+<nl-NL>
+Verbetering van favorieten: het toetsenbord opent niet langer automatisch bij het bewerken van een favoriet, maar pas wanneer je op het veld Collectie tikt.
+Google TV: strakker zijmenu door het golflogo boven Home te verwijderen.
+Stabiliteitsverbeteringen en afwerking.
+</nl-NL>
+
+<ja-JP>
+お気に入りの改善: お気に入りの編集時にキーボードが自動で開かなくなり、「コレクション」欄をタップした時のみ開くようになりました。
+Google TV: ホーム上の波形ロゴを削除し、サイドメニューをよりすっきり整理しました。
+安定性の向上とインターフェースの調整。
+</ja-JP>
+
+<zh-CN>
+收藏夹优化：编辑收藏电台时键盘不再自动弹出，仅在点击“收藏夹分类”输入框时才会打开。
+Google TV：移除了主页上方的声波图标，侧边导航更加简洁。
+提升应用稳定性与界面细节体验。
+</zh-CN>
+
+<zh-TW>
+收藏庫最佳化：編輯收藏電台時鍵盤不再自動彈出，僅在輕觸「收藏庫分類」輸入框時才會開啟。
+Google TV：移除了首頁上方的聲波圖示，側邊導覽更顯簡潔清爽。
+提升穩定性與操作體驗。
+</zh-TW>
+
+<ar>
+تحسين المفضلة: لم تعد لوحة المفاتيح تظهر تلقائيًا عند تعديل محطة مفضلة، بل تفتح فقط عند النقر على حقل المجموعة.
+Google TV: قائمة جانبية أكثر بساطة بعد إزالة شعار الموجة فوق الصفحة الرئيسية.
+تحسينات في الاستقرار وتفاصيل الواجهة.
+</ar>
+
+<hi-IN>
+पसंदीदा में सुधार: पसंदीदा रेडियो संपादित करते समय कीबोर्ड अब अपने आप नहीं खुलेगा, केवल 'संग्रह' फ़ील्ड को छूने पर ही खुलेगा।
+Google TV: होम के ऊपर से तरंग लोगो हटाकर साइड मेनू को और साफ़ बनाया गया है।
+स्थिरता और इंटरफ़ेस में सुधार।
+</hi-IN>
+
+<ru-RU>
+Улучшение избранного: клавиатура больше не открывается автоматически при редактировании избранного, а появляется только при нажатии на поле «Коллекция».
+Google TV: более чистое боковое меню без логотипа волны над пунктом «Главная».
+Повышение стабильности и доработка интерфейса.
+</ru-RU>
+
+<pt-BR>
+Melhoria nos favoritos: o teclado não abre mais automaticamente ao editar um favorito, abrindo apenas ao tocar no campo Coleção.
+Google TV: menu lateral mais limpo com a remoção do logotipo de onda acima de Início.
+Melhorias de estabilidade e refinamento visual.
+</pt-BR>
+
+<sv-SE>
+Förbättring av favoriter: tangentbordet öppnas inte längre automatiskt när du redigerar en favorit, utan först när du trycker på fältet Samling.
+Google TV: renare sidomeny genom att våglogotypen ovanför Hem har tagits bort.
+Stabilitetsförbättringar och gränssnittsputs.
+</sv-SE>
+
+<uk>
+Покращення обраного: клавіатура більше не відкривається автоматично під час редагування обраної станції, а з'являється лише після торкання поля «Колекція».
+Google TV: лаконічніше бічне меню завдяки видаленню логотипа хвилі над «Головна».
+Підвищення стабільності та поліпшення інтерфейсу.
+</uk>
+
+<tr-TR>
+Favoriler geliştirmesi: Bir favoriyi düzenlerken klavye artık otomatik olarak açılmıyor, yalnızca Koleksiyon alanına dokunduğunuzda açılıyor.
+Google TV: Ana Sayfa üzerindeki dalga logosu kaldırılarak daha sade bir yan menü elde edildi.
+Kararlılık iyileştirmeleri ve arayüz cilası.
+</tr-TR>
+
+<pl-PL>
+Usprawnienie ulubionych: klawiatura nie otwiera się już automatycznie podczas edycji ulubionej stacji, lecz dopiero po dotknięciu pola Kolekcja.
+Google TV: bardziej przejrzyste menu boczne po usunięciu logo fali nad ekranem głównym.
+Poprawki stabilności i dopracowanie interfejsu.
+</pl-PL>

@@ -9,7 +9,7 @@ import { Search, Loader2, X, ChevronDown, ChevronUp, Check, ArrowUpDown, ArrowUp
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { translateLanguageName } from "@/i18n/languageNames";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+import radioSphereLogo from "@/assets/radio-sphere-transparent.png.asset.json";
 
 const FALLBACK_COUNTRIES = [
   { label: "Argentina 🇦🇷", value: "Argentina" },
@@ -305,7 +305,7 @@ export function SearchPage({ isFavorite, onToggleFavorite, initialGenre }: Searc
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
         style={{
-          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundImage: `url(${radioSphereLogo.url})`,
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center 38%",
           backgroundSize: "85% auto",

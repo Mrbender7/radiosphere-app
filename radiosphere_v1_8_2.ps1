@@ -290,7 +290,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: installation des modules Capacito
 Write-Host ">>> Inclusion de l'animation dans le build Android..." -ForegroundColor Yellow
 $PlayerMediaDir = "public/player-animation"
 New-Item -ItemType Directory -Path $PlayerMediaDir -Force | Out-Null
-foreach ($MediaName in @("radio-listening-loop.webm", "radio-listening-poster.webp")) {
+foreach ($MediaName in @("radio-listening-loop.webm", "radio-listening-poster.webp", "radio-sphere-transparent.png")) {
     $PointerPath = "src/assets/$MediaName.asset.json"
     if (!(Test-Path $PointerPath)) { Write-Host "ERREUR: $PointerPath absent. Verifier la synchronisation GitHub." -ForegroundColor Red; exit 1 }
     $Pointer = Get-Content $PointerPath -Raw -Encoding UTF8 | ConvertFrom-Json

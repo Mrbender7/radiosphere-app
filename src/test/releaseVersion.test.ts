@@ -52,7 +52,7 @@ describe("approved Play Store release", () => {
     expect(bundleStart).toBeGreaterThan(0);
     expect(buildStart).toBeGreaterThan(bundleStart);
     const bundle = script.slice(bundleStart, buildStart);
-    expect(bundle).toContain('"radio-listening-loop.webm", "radio-listening-poster.webp"');
+    expect(bundle).toContain('"radio-listening-loop.webm", "radio-listening-poster.webp", "radio-sphere-transparent.png"');
     expect(bundle).toContain('$Pointer.url = "/player-animation/$MediaName"');
     expect(bundle).toContain('-ne [long]$Pointer.size');
     expect(bundle).toContain('exit 1');

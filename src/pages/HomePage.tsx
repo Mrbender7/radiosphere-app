@@ -11,7 +11,7 @@ import { Heart, Sparkles, RefreshCw, ChevronRight, ArrowUp } from "lucide-react"
 import { GenreAnimation } from "@/components/GenreAnimations";
 import { CastButton } from "@/components/CastButton";
 import { NearbyPopularSection } from "@/components/NearbyPopularSection";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+import radioSphereLogo from "@/assets/radio-sphere-transparent.png.asset.json";
 import hiroLogo from "@/assets/hiro.png";
 
 const GENRES = ["60s", "70s", "80s", "90s", "ambient", "blues", "chillout", "classical", "country", "electronic", "funk", "hiphop", "jazz", "latin", "metal", "news", "pop", "r&b", "reggae", "rock", "soul", "techno", "trance", "world"];
@@ -50,7 +50,7 @@ export function HomePage({ recent, favorites, isFavorite, onToggleFavorite, onGe
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
         style={{
-          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundImage: `url(${radioSphereLogo.url})`,
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center 38%",
           backgroundSize: "85% auto",

@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import hiroLoveLogo from "@/assets/hiro-love.png";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+import radioSphereLogo from "@/assets/radio-sphere-transparent.png.asset.json";
 import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
@@ -154,7 +154,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
         style={{
-          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundImage: `url(${radioSphereLogo.url})`,
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center 38%",
           backgroundSize: "85% auto",

@@ -2,7 +2,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useSleepTimer, SLEEP_TIMER_OPTIONS } from "@/contexts/SleepTimerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+import radioSphereLogo from "@/assets/radio-sphere-transparent.png.asset.json";
 import hiroLogo from "@/assets/hiro.png";
 import shibaRoyal from "@/assets/shiba-royal.png";
 import { cn } from "@/lib/utils";
@@ -187,7 +187,7 @@ export function SettingsPage({ onReopenWelcome, onResetApp, alarmFocusSignal, on
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
         style={{
-          backgroundImage: `url(${radioSphereLogo})`,
+          backgroundImage: `url(${radioSphereLogo.url})`,
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center 38%",
           backgroundSize: "85% auto",

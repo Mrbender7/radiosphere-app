@@ -5,11 +5,12 @@ import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
 import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
-import { Heart, ArrowUp, MoreVertical, Car, Lock } from "lucide-react";
+import { Heart, ArrowUp, MoreVertical, Car, Lock, ChevronDown } from "lucide-react";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 // Premium status is already resolved at app mount via BillingPlugin.queryPurchases() in PremiumProvider
 import { usePremium } from "@/contexts/PremiumContext";
+import { groupFavorites, type FavoriteSortMode } from "@/lib/favoriteGroups";
 import { cn } from "@/lib/utils";
 
 interface LibraryPageProps {
@@ -27,24 +28,56 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const savedScrollPos = useRef<number>(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [sortMode, setSortMode] = useState<"name" | "country" | "genre">("name");
+  const [sortMode, setSortMode] = useState<FavoriteSortMode>("name");
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
   const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
 
   const lastEditedId = useRef<string | null>(null);
 
+  // Appliquer le filtre de collection / Android Auto à la liste de base
+  const filteredFavorites = useMemo(() => {
+    if (activeCollection === "all") return favorites;
+    if (activeCollection === "android-auto") return favorites.filter(s => s.isAndroidAuto === true);
+    return favorites.filter(s => s.collectionName === activeCollection);
+  }, [favorites, activeCollection]);
+
+  const groupLabels = useMemo(() => ({
+    unknownCountry: t("favorites.unknownCountry"),
+    unknownGenre: t("favorites.unknownGenre"),
+    noCollection: t("favorites.noCollection"),
+  }), [t]);
+
+  const favoriteGroups = useMemo(
+    () => groupFavorites(filteredFavorites, sortMode, groupLabels),
+    [filteredFavorites, sortMode, groupLabels],
+  );
+
   // After the card closes the list stays where it was; if saving moved the station
-  // (other collection, other group), bring it back into view.
+  // (other collection, other group), open its destination and bring it back into view.
   useEffect(() => {
     if (editingStation !== null) {
       lastEditedId.current = editingStation.id;
       return;
     }
     const id = lastEditedId.current;
+    if (!id) return;
+
+    const destination = favoriteGroups.find(group => group.stations.some(station => station.id === id));
+    if (!destination) {
+      lastEditedId.current = null;
+      savedScrollPos.current = 0;
+      return;
+    }
+    if (!openGroups.has(destination.key)) {
+      setOpenGroups(previous => new Set(previous).add(destination.key));
+      return;
+    }
+
     lastEditedId.current = null;
     const container = scrollContainerRef.current;
-    if (!id || !container) return;
+    if (!container) return;
     requestAnimationFrame(() => {
       if (savedScrollPos.current > 0 && container.scrollTop === 0) container.scrollTop = savedScrollPos.current;
       savedScrollPos.current = 0;
@@ -55,7 +88,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       const r = row.getBoundingClientRect();
       if (r.top < box.top || r.bottom > box.bottom) row.scrollIntoView({ block: "center" });
     });
-  }, [editingStation]);
+  }, [editingStation, favoriteGroups, openGroups]);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -66,42 +99,24 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Appliquer le filtre de collection / Android Auto à la liste de base
-  const filteredFavorites = useMemo(() => {
-    if (activeCollection === "all") return favorites;
-    if (activeCollection === "android-auto") return favorites.filter(s => s.isAndroidAuto === true);
-    return favorites.filter(s => s.collectionName === activeCollection);
-  }, [favorites, activeCollection]);
-
-  const groupedByCountry = useMemo(() => {
-    const groups: Record<string, RadioStation[]> = {};
-    for (const s of filteredFavorites) {
-      const country = s.country || t("favorites.unknownCountry");
-      if (!groups[country]) groups[country] = [];
-      groups[country].push(s);
+  const selectSortMode = (mode: FavoriteSortMode) => {
+    if (mode === "collection" && !isPremium) {
+      setPaywallOpen(true);
+      return;
     }
-    return Object.entries(groups)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([country, stations]) => ({
-        country,
-        stations: stations.sort((a, b) => a.name.localeCompare(b.name)),
-      }));
-  }, [filteredFavorites, t]);
+    if (mode === sortMode) return;
+    setOpenGroups(new Set());
+    setSortMode(mode);
+  };
 
-  const groupedByGenre = useMemo(() => {
-    const groups: Record<string, RadioStation[]> = {};
-    for (const s of filteredFavorites) {
-      const genre = s.tags[0]?.toLowerCase() || t("favorites.unknownGenre");
-      if (!groups[genre]) groups[genre] = [];
-      groups[genre].push(s);
-    }
-    return Object.entries(groups)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([genre, stations]) => ({
-        genre: genre.charAt(0).toUpperCase() + genre.slice(1),
-        stations: stations.sort((a, b) => a.name.localeCompare(b.name)),
-      }));
-  }, [filteredFavorites, t]);
+  const toggleGroup = (key: string) => {
+    setOpenGroups(previous => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   // Wrapper qui ajoute un bouton "menu" pour éditer le favori
   const renderCard = (s: RadioStation) => (
@@ -123,6 +138,13 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       )}
     </div>
   );
+
+  const sortOptions: { id: FavoriteSortMode; label: string; premium?: boolean }[] = [
+    { id: "name", label: t("favorites.sortName") },
+    { id: "country", label: t("favorites.sortCountry") },
+    { id: "genre", label: t("favorites.sortGenre") },
+    { id: "collection", label: t("favorites.sortCollection"), premium: true },
+  ];
 
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden">
@@ -152,40 +174,23 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
 
       {favorites.length > 0 && (
         <>
-          <div className="flex gap-2 mb-3">
-            <button
-              onClick={() => setSortMode("name")}
-              className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-                sortMode === "name"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-accent"
-              )}
-            >
-              {t("favorites.sortName")}
-            </button>
-            <button
-              onClick={() => setSortMode("country")}
-              className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-                sortMode === "country"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-accent"
-              )}
-            >
-              {t("favorites.sortCountry")}
-            </button>
-            <button
-              onClick={() => setSortMode("genre")}
-              className={cn(
-                "px-3 py-1.5 text-xs font-semibold rounded-full transition-all",
-                sortMode === "genre"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-accent"
-              )}
-            >
-              {t("favorites.sortGenre")}
-            </button>
+          <div className="flex gap-2 mb-3 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide">
+            {sortOptions.map(option => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => selectSortMode(option.id)}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5",
+                  sortMode === option.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-accent"
+                )}
+              >
+                {option.label}
+                {option.premium && !isPremium && <Lock className="w-3 h-3" aria-hidden="true" />}
+              </button>
+            ))}
           </div>
 
           {/* Pills de filtrage par collection */}
@@ -242,31 +247,42 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
           <h2 className="text-lg font-semibold text-foreground mb-2">{t("favorites.empty")}</h2>
           <p className="text-sm text-muted-foreground max-w-[250px]">{t("favorites.emptyDesc")}</p>
         </div>
-      ) : sortMode === "name" ? (
-        <div className="space-y-1">
-          {filteredFavorites.map(renderCard)}
-        </div>
-      ) : sortMode === "country" ? (
-        <div className="space-y-4">
-          {groupedByCountry.map(({ country, stations }) => (
-            <div key={country}>
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{country}</h3>
-              <div className="space-y-1">
-                {stations.map(renderCard)}
-              </div>
-            </div>
-          ))}
-        </div>
       ) : (
-        <div className="space-y-4">
-          {groupedByGenre.map(({ genre, stations }) => (
-            <div key={genre}>
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{genre}</h3>
-              <div className="space-y-1">
-                {stations.map(renderCard)}
-              </div>
-            </div>
-          ))}
+        <div className="space-y-2">
+          {favoriteGroups.map((group, index) => {
+            const isOpen = openGroups.has(group.key);
+            const contentId = `favorite-group-${sortMode}-${index}`;
+            return (
+              <section key={group.key}>
+                <h3>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.key)}
+                    aria-expanded={isOpen}
+                    aria-controls={contentId}
+                    aria-label={`${t(isOpen ? "favorites.collapseGroup" : "favorites.expandGroup")} : ${group.title}`}
+                    className="w-full min-w-0 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-semibold text-muted-foreground uppercase tracking-wider hover:bg-accent hover:text-foreground transition-colors"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ChevronDown
+                        className={cn("w-4 h-4 shrink-0 transition-transform", isOpen && "rotate-180")}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{group.title}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs leading-none">
+                      {group.stations.length}
+                    </span>
+                  </button>
+                </h3>
+                {isOpen && (
+                  <div id={contentId} className="space-y-1 pt-1">
+                    {group.stations.map(renderCard)}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
 
@@ -287,7 +303,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
         onOpenChange={open => { if (!open) setEditingStation(null); }}
       />
       <PremiumPaywallModal open={paywallOpen} onOpenChange={setPaywallOpen} />
-    </div>
+      </div>
     </div>
   );
 }

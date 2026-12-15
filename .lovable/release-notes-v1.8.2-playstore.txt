@@ -1,84 +1,101 @@
 <en-US>
 Playback widget: resume the last station after closing the app; more reliable Play/Pause controls.
-Favorites: A-Z sections open by default. Expand all / Collapse all buttons are available in all four sort modes.
+New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+Favorites: 4 collapsible sort modes (A-Z, Country, Genre, Premium By collection). A-Z opens by default; Expand all / Collapse all in every mode.
 </en-US>
 
 <en-GB>
 Playback widget: resume the last station after closing the app; more reliable Play/Pause controls.
-Favourites: A-Z sections open by default. Expand all / Collapse all buttons are available in all four sort modes.
+New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+Favourites: 4 collapsible sort modes (A-Z, Country, Genre, Premium By collection). A-Z opens by default; Expand all / Collapse all in every mode.
 </en-GB>
 
 <fr-FR>
 Widget Lecture : reprise de la dernière station après fermeture de l’app et commandes Lecture/Pause fiabilisées.
-Favoris : lettres A-Z ouvertes par défaut. Boutons « Tout ouvrir / Tout fermer » disponibles dans les quatre classements.
+Nouveau widget Réveil Premium : heure, jours, station et activation/désactivation depuis l’écran d’accueil.
+Favoris : 4 classements avec sections dépliables (A-Z, Pays, Genre, Par collection Premium). A-Z ouvert par défaut ; « Tout ouvrir / Tout fermer » dans chaque mode.
 </fr-FR>
 
 <de-DE>
 Wiedergabe-Widget: letzten Sender nach dem Schließen der App fortsetzen; zuverlässigere Wiedergabe/Pause.
-Favoriten: A-Z-Abschnitte sind standardmäßig geöffnet. „Alle öffnen / Alle schließen“ in allen vier Sortierungen verfügbar.
+Neues Premium-Wecker-Widget: Uhrzeit, Tage und Sender anzeigen und den Wecker auf dem Startbildschirm ein- oder ausschalten.
+Favoriten: 4 Sortierungen mit aufklappbaren Abschnitten (A-Z, Land, Genre, Nach Sammlung für Premium). A-Z standardmäßig geöffnet; „Alle öffnen / Alle schließen“ in jedem Modus.
 </de-DE>
 
 <es-ES>
 Widget de reproducción: reanuda la última emisora tras cerrar la app; controles de reproducción y pausa más fiables.
-Favoritos: secciones A-Z abiertas por defecto. Botones «Abrir todo / Cerrar todo» en los cuatro modos de ordenación.
+Nuevo widget de despertador Premium: hora, días, emisora e interruptor en la pantalla de inicio.
+Favoritos: 4 modos con secciones desplegables (A-Z, País, Género, Por colección Premium). A-Z abierto por defecto; «Abrir todo / Cerrar todo» en cada modo.
 </es-ES>
 
 <nl-NL>
 Afspeelwidget: hervat de laatste zender nadat de app is gesloten; betrouwbaardere afspeel- en pauzebediening.
-Favorieten: A-Z-secties staan standaard open. «Alles openen / Alles sluiten» is beschikbaar in alle vier sorteermodi.
+Nieuwe Premium-wekkerwidget: tijd, dagen, zender en aan/uit-schakelaar op je beginscherm.
+Favorieten: 4 sorteermodi met uitklapbare secties (A-Z, Land, Genre, Op collectie voor Premium). A-Z standaard open; «Alles openen / Alles sluiten» in elke modus.
 </nl-NL>
 
 <ja-JP>
 再生ウィジェット：アプリを閉じた後も最後の放送局を再開できるよう改善。再生・一時停止の操作を安定化。
-お気に入り：A-Zのセクションは初期状態で開きます。4つの並び替えすべてで「すべて開く／すべて閉じる」が使えます。
+新しいPremium目覚ましウィジェット：時刻・曜日・放送局の表示とオン／オフをホーム画面で行えます。
+お気に入り：折りたたみ可能な4つの並び替え（A-Z、国、ジャンル、Premium専用「コレクション別」）。A-Zは初期状態で開き、全モードで「すべて開く／すべて閉じる」が使えます。
 </ja-JP>
 
 <zh-CN>
 播放小部件：改善应用关闭后恢复上次电台的功能，提高播放／暂停操作的可靠性。
-收藏夹：A-Z 分组默认展开。四种排序模式均可使用“全部展开／全部折叠”按钮。
+全新高级版闹钟小部件：在主屏幕查看时间、日期和电台，并开启或关闭闹钟。
+收藏夹：4种可折叠分类模式（A-Z、国家、流派、高级版“按收藏集”）。A-Z默认展开，所有模式均支持“全部展开／全部折叠”。
 </zh-CN>
 
 <zh-TW>
 播放小工具：改善應用程式關閉後恢復上次電台的功能，提高播放／暫停操作的穩定性。
-我的最愛：A-Z 分組預設展開。四種排序模式皆可使用「全部展開／全部收合」按鈕。
+全新進階版鬧鐘小工具：在主畫面查看時間、日期和電台，並開啟或關閉鬧鐘。
+我的最愛：4種可折疊分類模式（A-Z、國家、流派、進階版「依收藏集」）。A-Z預設展開，所有模式皆支援「全部展開／全部收合」。
 </zh-TW>
 
 <ar>
 أداة التشغيل: استئناف آخر محطة بعد إغلاق التطبيق وتحسين موثوقية التشغيل والإيقاف المؤقت.
-المفضلة: الأقسام الأبجدية مفتوحة افتراضيًا. زرا «فتح الكل / طي الكل» متاحان في أوضاع الترتيب الأربعة.
+أداة المنبّه المميزة الجديدة: اعرض الوقت والأيام والمحطة وشغّل المنبّه أو أوقفه من الشاشة الرئيسية.
+المفضلة: 4 أوضاع بأقسام قابلة للطي (أبجديًا، البلد، النوع، وحسب المجموعة للمميز). الأقسام الأبجدية مفتوحة افتراضيًا؛ «فتح الكل / طي الكل» في كل وضع.
 </ar>
 
 <hi-IN>
 प्लेबैक विजेट: ऐप बंद करने के बाद अंतिम स्टेशन फिर से शुरू करें; प्ले/पॉज़ नियंत्रण अधिक विश्वसनीय।
-पसंदीदा: A-Z अनुभाग डिफ़ॉल्ट रूप से खुले हैं। सभी चार सॉर्ट मोड में «सभी खोलें / सभी बंद करें» बटन उपलब्ध हैं।
+नया प्रीमियम अलार्म विजेट: होम स्क्रीन से समय, दिन और स्टेशन देखें तथा अलार्म चालू या बंद करें।
+पसंदीदा: संक्षिप्त करने योग्य अनुभागों के साथ 4 सॉर्ट मोड (A-Z, देश, शैली, प्रीमियम संग्रह अनुसार)। A-Z डिफ़ॉल्ट रूप से खुला; हर मोड में «सभी खोलें / सभी बंद करें»।
 </hi-IN>
 
 <ru-RU>
 Виджет воспроизведения: возобновление последней станции после закрытия приложения; более надёжные кнопки воспроизведения и паузы.
-Избранное: разделы по алфавиту открыты по умолчанию. «Развернуть всё / Свернуть всё» доступны во всех четырёх режимах сортировки.
+Новый Premium-виджет будильника: время, дни, станция и включение/выключение на главном экране.
+Избранное: 4 режима со сворачиваемыми разделами (А-Я, страна, жанр, «По коллекциям» для Premium). Алфавитные разделы открыты по умолчанию; «Развернуть всё / Свернуть всё» в каждом режиме.
 </ru-RU>
 
 <pt-BR>
 Widget de reprodução: retome a última estação após fechar o app; controles de reprodução e pausa mais confiáveis.
-Favoritos: seções A-Z abertas por padrão. Botões «Expandir tudo / Recolher tudo» nos quatro modos de ordenação.
+Novo widget de despertador Premium: horário, dias, estação e ativação/desativação na tela inicial.
+Favoritos: 4 modos com seções expansíveis (A-Z, País, Gênero, Por coleção Premium). A-Z aberto por padrão; «Expandir tudo / Recolher tudo» em cada modo.
 </pt-BR>
 
 <sv-SE>
 Uppspelningswidget: återuppta den senaste stationen efter att appen stängts; pålitligare uppspelning och paus.
-Favoriter: alfabetiska sektioner är öppna som standard. «Öppna alla / Stäng alla» finns i alla fyra sorteringslägen.
+Ny Premium-widget för väckarklockan: tid, dagar, station och på/av direkt från hemskärmen.
+Favoriter: 4 lägen med utfällbara sektioner (A-Ö, Land, Genre, Efter samling för Premium). Alfabetiska sektioner öppna som standard; «Öppna alla / Stäng alla» i varje läge.
 </sv-SE>
 
 <uk>
 Віджет відтворення: відновлення останньої станції після закриття застосунку та надійніші кнопки відтворення й паузи.
-Обране: алфавітні розділи відкриті за замовчуванням. «Розгорнути все / Згорнути все» доступні в усіх чотирьох режимах сортування.
+Новий Premium-віджет будильника: час, дні, станція та вмикання/вимикання на головному екрані.
+Обране: 4 режими зі згортанням розділів (А-Я, країна, жанр, «За колекцією» для Premium). Алфавітні розділи відкриті за замовчуванням; «Розгорнути все / Згорнути все» в кожному режимі.
 </uk>
 
 <tr-TR>
 Oynatma widget’ı: uygulama kapatıldıktan sonra son istasyonu sürdürün; daha güvenilir oynatma/duraklatma kontrolleri.
-Favoriler: A-Z bölümleri varsayılan olarak açıktır. Dört sıralama modunda da «Tümünü aç / Tümünü kapat» düğmeleri bulunur.
+Yeni Premium alarm widget’ı: ana ekrandan saati, günleri ve istasyonu görün, alarmı açıp kapatın.
+Favoriler: katlanabilir bölümlerle 4 mod (A-Z, Ülke, Tür, Premium Koleksiyona göre). A-Z varsayılan olarak açık; her modda «Tümünü aç / Tümünü kapat».
 </tr-TR>
 
 <pl-PL>
 Widżet odtwarzania: wznowienie ostatniej stacji po zamknięciu aplikacji; pewniejsze przyciski odtwarzania i pauzy.
-Ulubione: sekcje alfabetyczne są domyślnie otwarte. «Rozwiń wszystko / Zwiń wszystko» dostępne we wszystkich czterech trybach sortowania.
+Nowy widżet budzika Premium: godzina, dni, stacja oraz włączanie/wyłączanie na ekranie głównym.
+Ulubione: 4 tryby ze zwijanymi sekcjami (A-Z, Kraj, Gatunek, Premium „Według kolekcji”). Sekcje alfabetyczne domyślnie otwarte; «Rozwiń wszystko / Zwiń wszystko» w każdym trybie.
 </pl-PL>

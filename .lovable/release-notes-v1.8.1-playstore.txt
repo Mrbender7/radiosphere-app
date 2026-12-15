@@ -1,84 +1,101 @@
 <en-US>
 Android widgets: the playback widget now shows the current station and controls playback, even after reopening the app.
 New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+Favorites: 4 sort modes with collapsible sections (A-Z, Country, Genre, and new Premium "By collection" sort).
 </en-US>
 
 <en-GB>
 Android widgets: the playback widget now shows the current station and controls playback, even after reopening the app.
 New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+Favorites: 4 sort modes with collapsible sections (A-Z, Country, Genre, and new Premium "By collection" sort).
 </en-GB>
 
 <fr-FR>
 Widgets Android : le widget Lecture affiche la station et contrôle la lecture, même après la réouverture de l’app.
 Nouveau widget Réveil Premium : heure, jours, station et activation/désactivation depuis l’écran d’accueil.
+Favoris : 4 classements avec sections dépliables (A-Z, Pays, Genre et nouveau tri « Par collection » Premium).
 </fr-FR>
 
 <de-DE>
 Android-Widgets: Das Wiedergabe-Widget zeigt den Sender und steuert die Wiedergabe, auch nach dem erneuten Öffnen der App.
 Neues Premium-Wecker-Widget: Uhrzeit, Tage und Sender anzeigen und den Wecker auf dem Startbildschirm ein- oder ausschalten.
+Favoriten: 4 Sortierungen mit aufklappbaren Abschnitten (A-Z, Land, Genre und neu „Nach Sammlung“ für Premium).
 </de-DE>
 
 <es-ES>
 Widgets de Android: el widget de reproducción muestra la emisora y controla la reproducción, incluso al volver a abrir la app.
 Nuevo widget de despertador Premium: hora, días, emisora e interruptor en la pantalla de inicio.
+Favoritos: 4 modos de orden con secciones desplegables (A-Z, País, Género y nuevo orden Premium "Por colección").
 </es-ES>
 
 <nl-NL>
 Android-widgets: de afspeelwidget toont de zender en bedient het afspelen, ook na het opnieuw openen van de app.
 Nieuwe Premium-wekkerwidget: tijd, dagen, zender en aan/uit-schakelaar op je beginscherm.
+Favorieten: 4 sorteermodi met uitklapbare secties (A-Z, Land, Genre en nieuw Premium "Op collectie").
 </nl-NL>
 
 <ja-JP>
 Androidウィジェット：再生ウィジェットで放送局の表示と再生操作が可能になり、アプリを開き直した後にも対応します。
 新しいPremium目覚ましウィジェット：時刻・曜日・放送局の表示とオン／オフをホーム画面で行えます。
+お気に入り：折りたたみ可能な4つの並び替え（A-Z、国、ジャンル、Premium専用「コレクション別」）。
 </ja-JP>
 
 <zh-CN>
 Android 小部件：播放小部件现在可显示电台并控制播放，重新打开应用后也可使用。
 全新高级版闹钟小部件：在主屏幕查看时间、日期和电台，并开启或关闭闹钟。
+收藏夹：4种可折叠分类模式（A-Z、国家、流派，以及全新高级版“按收藏集”分类）。
 </zh-CN>
 
 <zh-TW>
 Android 小工具：播放小工具現在可顯示電台並控制播放，重新開啟應用程式後也可使用。
 全新進階版鬧鐘小工具：在主畫面查看時間、日期和電台，並開啟或關閉鬧鐘。
+我的最愛：4種可折疊分類模式（A-Z、國家、流派，以及全新進階版「依收藏集」分類）。
 </zh-TW>
 
 <ar>
 أدوات Android: تعرض أداة التشغيل المحطة وتتحكم في التشغيل، حتى بعد إعادة فتح التطبيق.
 أداة المنبّه المميزة الجديدة: اعرض الوقت والأيام والمحطة وشغّل المنبّه أو أوقفه من الشاشة الرئيسية.
+المفضلة: 4 أوضاع للترتيب مع أقسام قابلة للطي (أبجديًا، حسب البلد، حسب النوع، والترتيب المميز "حسب المجموعة").
 </ar>
 
 <hi-IN>
 Android विजेट: प्लेबैक विजेट अब स्टेशन दिखाता है और ऐप फिर से खोलने पर भी प्लेबैक नियंत्रित करता है।
 नया प्रीमियम अलार्म विजेट: होम स्क्रीन से समय, दिन और स्टेशन देखें तथा अलार्म चालू या बंद करें।
+पसंदीदा: संक्षिप्त करने योग्य अनुभागों के साथ 4 सॉर्ट मोड (A-Z, देश, शैली और नया प्रीमियम "संग्रह अनुसार")।
 </hi-IN>
 
 <ru-RU>
 Виджеты Android: виджет воспроизведения показывает станцию и управляет воспроизведением, даже после повторного открытия приложения.
 Новый Premium-виджет будильника: время, дни, станция и включение/выключение на главном экране.
+Избранное: 4 режима сортировки со сворачиваемыми разделами (А-Я, по странам, жанрам и новая сортировка Premium «По коллекциям»).
 </ru-RU>
 
 <pt-BR>
 Widgets Android: o widget de reprodução mostra a estação e controla a reprodução, mesmo depois de reabrir o app.
 Novo widget de despertador Premium: horário, dias, estação e ativação/desativação na tela inicial.
+Favoritos: 4 modos de ordenação com seções expansíveis (A-Z, País, Gênero e nova ordenação Premium "Por coleção").
 </pt-BR>
 
 <sv-SE>
 Android-widgets: uppspelningswidgeten visar stationen och styr uppspelningen, även efter att appen öppnats igen.
 Ny Premium-widget för väckarklockan: tid, dagar, station och på/av direkt från hemskärmen.
+Favoriter: 4 sorteringslägen med utfällbara sektioner (A-Ö, Land, Genre och ny Premium "Efter samling").
 </sv-SE>
 
 <uk>
 Віджети Android: віджет відтворення показує станцію та керує відтворенням, навіть після повторного відкриття застосунку.
 Новий Premium-віджет будильника: час, дні, станція та вмикання/вимикання на головному екрані.
+Обране: 4 режими сортування зі згортанням розділів (А-Я, за країною, жанром і нове сортування Premium «За колекцією»).
 </uk>
 
 <tr-TR>
 Android widget’ları: oynatma widget’ı istasyonu gösterir ve uygulama yeniden açıldığında da oynatmayı kontrol eder.
 Yeni Premium alarm widget’ı: ana ekrandan saati, günleri ve istasyonu görün, alarmı açıp kapatın.
+Favoriler: katlanabilir bölümlerle 4 sıralama modu (A-Z, Ülke, Tür ve yeni Premium "Koleksiyona göre").
 </tr-TR>
 
 <pl-PL>
 Widżety Androida: widżet odtwarzania pokazuje stację i steruje odtwarzaniem, także po ponownym otwarciu aplikacji.
 Nowy widżet budzika Premium: godzina, dni, stacja oraz włączanie/wyłączanie na ekranie głównym.
+Ulubione: 4 tryby sortowania ze zwijanymi sekcjami (A-Z, Kraj, Gatunek oraz nowe sortowanie Premium „Według kolekcji”).
 </pl-PL>

@@ -40,6 +40,13 @@ public class RadioAutoPlugin extends Plugin {
         tvDevice = detectTv();
     }
 
+    @Override
+    protected void handleOnDestroy() {
+        // Do not leave a stale instance behind: a widget tap after the activity died must
+        // reopen the app instead of sending mediaToggle to a WebView that no longer exists.
+        if (activeInstance == this) activeInstance = null;
+    }
+
     /**
      * Google TV: called by MainActivity.dispatchKeyEvent for every OK press, before the WebView.
      * Some TV WebViews never pass OK on a text field to the page, so the page also gets it here.
@@ -187,6 +194,50 @@ public class RadioAutoPlugin extends Plugin {
     public void getCarState(PluginCall call) {
         com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
         ret.put("connected", RadioBrowserService.isAndroidAutoConnected());
+        call.resolve(ret);
+    }
+
+    /** MainActivity.onNewIntent: deliver a widget tap to an already running page. */
+    public static void onWidgetIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getStringExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
+        if (action == null || action.isEmpty()) return;
+        RadioAutoPlugin plugin = activeInstance;
+        // Too early: leave the extra on the activity so consumeWidgetAction() can read it.
+        if (plugin == null) return;
+        intent.removeExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
+        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
+        data.put("action", action);
+        plugin.notifyListenersExternal("widgetAction", data);
+    }
+
+    /**
+     * One-shot action left by a home-screen widget when the WebView had to be opened.
+     * Removing the extra immediately prevents a second playback after a rotation or resume.
+     */
+    @PluginMethod
+    public void consumeWidgetAction(PluginCall call) {
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
+        String action = "";
+        if (getActivity() != null) {
+            Intent launch = getActivity().getIntent();
+            action = launch.getStringExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
+            if (action == null) action = "";
+            if (!action.isEmpty()) launch.removeExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
+        }
+        ret.put("action", action);
+        if (RadioWidgetProvider.ACTION_TOGGLE_PLAYBACK.equals(action)) {
+            try {
+                String json = getPrefs().getString("last_station_json", "");
+                org.json.JSONObject station = new org.json.JSONObject(json);
+                ret.put("stationId", station.optString("id", ""));
+                ret.put("name", station.optString("name", ""));
+                ret.put("streamUrl", station.optString("streamUrl", ""));
+                ret.put("logo", station.optString("logo", ""));
+                ret.put("country", station.optString("country", ""));
+                ret.put("tags", station.optString("tags", ""));
+            } catch (Exception ignored) { }
+        }
         call.resolve(ret);
     }
 

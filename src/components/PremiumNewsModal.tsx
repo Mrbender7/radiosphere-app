@@ -7,8 +7,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { triggerInAppReview } from "@/plugins/InAppReviewPlugin";
 
 // New key per announced feature so every Premium member sees the window once more.
-const STORAGE_KEY = "radiosphere_premium_news_song_history_seen";
-const UPDATE_DATE = "29/11/2026";
+const STORAGE_KEY = "radiosphere_premium_news_alarm_widget_seen";
+const UPDATE_DATE = "15/12/2026";
 export const OPEN_PREMIUM_NEWS_EVENT = "open-premium-news";
 /** Asks Index to show the settings tab with the radio alarm card open */
 export const OPEN_ALARM_SETTINGS_EVENT = "open-alarm-settings";
@@ -92,16 +92,22 @@ export function PremiumNewsModal() {
 
 
         <div className="space-y-3 py-1">
-          {/* Radio alarm — newest first */}
+          {/* Alarm home-screen widget — newest first */}
           <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 space-y-2">
             <div className="flex items-start gap-3">
               <AlarmClock className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
-              <p className="text-sm leading-relaxed">{t("premiumNews.alarmMessage")}</p>
+              <p className="text-sm leading-relaxed">{t("premiumNews.widgetMessage")}</p>
             </div>
             <Button size="sm" variant="secondary" onClick={handleSetAlarm} className="w-full gap-1.5">
               <AlarmClock className="w-4 h-4" />
               {t("premiumNews.alarmButton")}
             </Button>
+          </div>
+
+          {/* Radio alarm */}
+          <div className="flex items-start gap-3 rounded-lg bg-accent/40 p-3">
+            <AlarmClock className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+            <p className="text-sm leading-relaxed">{t("premiumNews.alarmMessage")}</p>
           </div>
 
           {/* Song history */}

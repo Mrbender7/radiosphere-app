@@ -53,6 +53,38 @@ public class AlarmPlugin extends Plugin {
         }
         SharedPreferences.Editor ed = AlarmReceiver.prefs(ctx).edit();
         ed.putBoolean(AlarmReceiver.KEY_ENABLED, true);
+        writeSettings(call, ed, streamUrl);
+        ed.apply();
+
+        long triggerAt = AlarmReceiver.arm(ctx);
+        boolean scheduled = triggerAt > 0L;
+        if (!scheduled) {
+            // Android refused (permission "Alarms & reminders" missing): nothing is armed.
+            AlarmReceiver.prefs(ctx).edit().putBoolean(AlarmReceiver.KEY_ENABLED, false).apply();
+            AlarmWidgetProvider.updateWidgets(ctx);
+        }
+        JSObject ret = new JSObject();
+        ret.put("scheduled", scheduled);
+        ret.put("triggerAt", scheduled ? triggerAt : 0L);
+        call.resolve(ret);
+    }
+
+    /** Saves edits made while the alarm is off, without arming anything. */
+    @PluginMethod
+    public void saveSettings(PluginCall call) {
+        String streamUrl = call.getString("streamUrl", "");
+        if (streamUrl == null || streamUrl.isEmpty()) {
+            call.reject("streamUrl is required");
+            return;
+        }
+        SharedPreferences.Editor ed = AlarmReceiver.prefs(getContext()).edit();
+        writeSettings(call, ed, streamUrl);
+        ed.apply();
+        AlarmWidgetProvider.updateWidgets(getContext());
+        call.resolve();
+    }
+
+    private void writeSettings(PluginCall call, SharedPreferences.Editor ed, String streamUrl) {
         ed.putInt(AlarmReceiver.KEY_HOUR, call.getInt("hour", 7));
         ed.putInt(AlarmReceiver.KEY_MINUTE, call.getInt("minute", 0));
         ed.putString(AlarmReceiver.KEY_DAYS, call.getString("days", ""));
@@ -66,18 +98,30 @@ public class AlarmPlugin extends Plugin {
         ed.putString(AlarmReceiver.KEY_LABEL_STOP, call.getString("labelStop", "Stop"));
         ed.putString(AlarmReceiver.KEY_LABEL_SNOOZE, call.getString("labelSnooze", "Snooze"));
         ed.putString(AlarmReceiver.KEY_LABEL_FALLBACK, call.getString("labelFallback", "Radio unavailable"));
-        ed.apply();
+    }
 
-        long triggerAt = AlarmReceiver.arm(ctx);
-        boolean scheduled = triggerAt > 0L;
-        if (!scheduled) {
-            // Android refused (permission "Alarms & reminders" missing): nothing is armed.
-            AlarmReceiver.prefs(ctx).edit().putBoolean(AlarmReceiver.KEY_ENABLED, false).apply();
+    /** Keeps the home-screen widget's language and Premium lock in sync with the app. */
+    @PluginMethod
+    public void syncWidget(PluginCall call) {
+        Context ctx = getContext();
+        boolean premium = Boolean.TRUE.equals(call.getBoolean("premium", false));
+        SharedPreferences.Editor ed = AlarmReceiver.prefs(ctx).edit();
+        ed.putBoolean(AlarmReceiver.KEY_PREMIUM, premium);
+        ed.putString(AlarmReceiver.KEY_LABEL_TITLE, call.getString("labelTitle", "Radio alarm"));
+        ed.putString(AlarmReceiver.KEY_LABEL_ON, call.getString("labelOn", "On"));
+        ed.putString(AlarmReceiver.KEY_LABEL_OFF, call.getString("labelOff", "Off"));
+        ed.putString(AlarmReceiver.KEY_LABEL_ONCE, call.getString("labelOnce", "One time"));
+        ed.putString(AlarmReceiver.KEY_LABEL_EVERY_DAY, call.getString("labelEveryDay", "Every day"));
+        ed.putString(AlarmReceiver.KEY_LABEL_DAYS, call.getString("labelDays", "Mon,Tue,Wed,Thu,Fri,Sat,Sun"));
+        ed.apply();
+        // Premium lost: no native alarm may remain armed behind the app's back.
+        if (!premium) {
+            AlarmReceiver.cancelAll(ctx);
+            sendToService(AlarmService.ACTION_STOP);
+        } else {
+            AlarmWidgetProvider.updateWidgets(ctx);
         }
-        JSObject ret = new JSObject();
-        ret.put("scheduled", scheduled);
-        ret.put("triggerAt", scheduled ? triggerAt : 0L);
-        call.resolve(ret);
+        call.resolve();
     }
 
     @PluginMethod
@@ -95,6 +139,13 @@ public class AlarmPlugin extends Plugin {
         ret.put("ringing", AlarmService.isRinging());
         ret.put("fallback", AlarmService.isFallback());
         ret.put("triggerAt", prefs.getLong(AlarmReceiver.KEY_TRIGGER_AT, 0L));
+        ret.put("hour", prefs.getInt(AlarmReceiver.KEY_HOUR, 7));
+        ret.put("minute", prefs.getInt(AlarmReceiver.KEY_MINUTE, 0));
+        ret.put("days", prefs.getString(AlarmReceiver.KEY_DAYS, ""));
+        ret.put("stationId", prefs.getString(AlarmReceiver.KEY_STATION_ID, ""));
+        ret.put("name", prefs.getString(AlarmReceiver.KEY_NAME, ""));
+        ret.put("streamUrl", prefs.getString(AlarmReceiver.KEY_STREAM_URL, ""));
+        ret.put("logo", prefs.getString(AlarmReceiver.KEY_LOGO, ""));
         ret.put("canScheduleExact", AlarmReceiver.canScheduleExact(ctx));
         call.resolve(ret);
     }

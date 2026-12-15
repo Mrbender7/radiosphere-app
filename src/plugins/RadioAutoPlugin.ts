@@ -54,8 +54,12 @@ export interface RadioAutoPluginInterface {
   getCarState(): Promise<{ connected: boolean }>;
   /** v1.7.9: opens Podcast Sphere on a podcast, or its Google Play page when it cannot. */
   openPodcastSphere(options: { url: string }): Promise<{ opened: boolean }>;
+  /** v1.8.1: consumes the one-shot action left by an Android home-screen widget. */
+  consumeWidgetAction(): Promise<import('@/lib/widgetLaunch').WidgetLaunch>;
   addListener(event: 'nowPlaying', callback: (data: { raw: string; stationId: string; streamUrl: string }) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaToggle', callback: () => void): Promise<{ remove: () => void }>;
+  /** A widget opened the alarm card while the activity was already running. */
+  addListener(event: 'widgetAction', callback: (data: import('@/lib/widgetLaunch').WidgetLaunch) => void): Promise<{ remove: () => void }>;
   addListener(event: 'vehicleDisconnected', callback: (data: VehicleDisconnectedEvent) => void): Promise<{ remove: () => void }>;
   addListener(event: 'mediaCommand', callback: (data: { command: 'play' | 'pause' | 'next' | 'previous' | 'dismiss' }) => void): Promise<{ remove: () => void }>;
   /** Google TV: Android saw the remote's OK key, even when the page did not */
@@ -246,6 +250,16 @@ export async function setNativeNowPlayingEnabled(enabled: boolean): Promise<void
     await RadioAutoPlugin.setNowPlayingEnabled({ enabled });
   } catch (e) {
     console.log('[RadioAuto] setNowPlayingEnabled not available', e);
+  }
+}
+
+/** Reads and clears a pending Android widget action. Browser and older native builds are no-ops. */
+export async function consumeWidgetLaunch(): Promise<import('@/lib/widgetLaunch').WidgetLaunch> {
+  if (!isCapacitorAndroid()) return { action: "" };
+  try {
+    return await RadioAutoPlugin.consumeWidgetAction();
+  } catch {
+    return { action: "" };
   }
 }
 

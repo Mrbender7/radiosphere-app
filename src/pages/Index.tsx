@@ -31,7 +31,8 @@ import { useTvMode } from "@/hooks/useTvMode";
 import { useTvNavigation, closeTopTvLayer } from "@/hooks/useTvNavigation";
 import { TvSideNav } from "@/components/TvSideNav";
 import type { Language } from "@/i18n/translations";
-import { clearNativeAppData } from "@/plugins/RadioAutoPlugin";
+import { clearNativeAppData, consumeWidgetLaunch, RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
+import { runWidgetLaunch } from "@/lib/widgetLaunch";
 
 const ONBOARDING_KEY = "radiosphere_onboarded";
 function hasCompletedOnboarding(): boolean {
@@ -48,7 +49,7 @@ const Index = () => {
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showWelcome, setShowWelcome] = useState(!hasCompletedOnboarding());
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
-  const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
+  const { isFullScreen, closeFullScreen, currentStation, play, togglePlay } = usePlayer();
   const { setLanguage, t } = useTranslation();
   const tv = useTvMode();
   useTvNavigation(tv, t("tv.textEntryFailed"));
@@ -70,6 +71,33 @@ const Index = () => {
     window.addEventListener(OPEN_ALARM_SETTINGS_EVENT, handler);
     return () => window.removeEventListener(OPEN_ALARM_SETTINGS_EVENT, handler);
   }, []);
+
+  // Cold widget taps open the WebView with a one-shot native action. Waiting for onboarding
+  // avoids starting audio behind the welcome screen; consumeWidgetLaunch prevents replays.
+  useEffect(() => {
+    if (showWelcome) return;
+    const isNativeAndroid = !!(window as any).Capacitor?.isNativePlatform?.()
+      && (window as any).Capacitor?.getPlatform?.() === 'android';
+    if (!isNativeAndroid) return;
+    let cancelled = false;
+    let removeListener: (() => void) | undefined;
+    const dispatch = (launch: import('@/lib/widgetLaunch').WidgetLaunch) => {
+      if (cancelled) return;
+      void runWidgetLaunch(launch, {
+        playStation: play,
+        togglePlayback: togglePlay,
+        openAlarm: () => window.dispatchEvent(new Event(OPEN_ALARM_SETTINGS_EVENT)),
+      });
+    };
+    consumeWidgetLaunch().then(dispatch);
+    RadioAutoPlugin.addListener('widgetAction', dispatch)
+      .then(listener => {
+        if (cancelled) listener.remove();
+        else removeListener = () => listener.remove();
+      })
+      .catch(() => {});
+    return () => { cancelled = true; removeListener?.(); };
+  }, [showWelcome, play, togglePlay]);
 
   const handleTagClick = useCallback((tag: string) => {
     setSelectedGenre(tag);

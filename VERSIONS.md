@@ -2,9 +2,24 @@
 
 ---
 
-## v1.8.0 — Décembre 2026 — *Clavier des favoris à la demande*
+## v1.8.1 — Décembre 2026 — *Widgets Lecture et Réveil*
 
 **Statut :** En préparation — version confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **44**
+**Script :** `radiosphere_v1_8_1.ps1` (`radiosphere_v1_8_0.ps1` intact)
+
+- Widget Lecture réparé : nom, logo et état fournis par le service Android, bouton Lecture/Pause branché à chaud, ouverture et reprise de la dernière station à froid, ouverture de l'app au toucher du fond.
+- Nouveau widget Réveil Premium : heure, jours ou « une fois », station et interrupteur. Il réutilise `AlarmReceiver.arm()` / `cancelAll()`, sans nouvelle permission ni planification parallèle.
+- L'état Premium, la langue, les modifications de l'app, les réveils uniques, les redémarrages et changements d'heure resynchronisent le widget. L'app relit aussi une activation faite depuis l'écran d'accueil.
+- Annonce Premium renouvelée, textes dans les 16 langues de l'app et notes Play Store dans les 17 locales.
+- Page de bienvenue et fenêtre de mise à jour synchronisées sur **1.8.1**.
+- À valider sur téléphone après build : widgets à chaud et à froid, permission « Alarmes et rappels », Premium, redémarrage, Android Auto et TV.
+
+---
+
+## v1.8.0 — Décembre 2026 — *Clavier des favoris à la demande*
+
+**Statut :** Envoyée sur Google Play (confirmé par Franck)
 **Package :** `com.fhm.radiosphere` — VersionCode **43**
 **Script :** `radiosphere_v1_8_0.ps1` (`radiosphere_v1_7_9.ps1` intact)
 

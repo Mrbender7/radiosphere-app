@@ -41,6 +41,14 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KEY_LABEL_STOP = "label_stop";
     public static final String KEY_LABEL_SNOOZE = "label_snooze";
     public static final String KEY_LABEL_FALLBACK = "label_fallback";
+    public static final String KEY_LABEL_ON = "label_on";
+    public static final String KEY_LABEL_OFF = "label_off";
+    public static final String KEY_LABEL_ONCE = "label_once";
+    public static final String KEY_LABEL_EVERY_DAY = "label_every_day";
+    /** Short day labels in Monday-first order, supplied by the app's active language. */
+    public static final String KEY_LABEL_DAYS = "label_days";
+    /** Mirrored from PremiumContext through AlarmContext; the widget fails closed without it. */
+    public static final String KEY_PREMIUM = "premium";
     public static final String KEY_TRIGGER_AT = "trigger_at";
 
     public static final String ACTION_FIRE = "com.fhm.radiosphere.ALARM_FIRE";
@@ -62,6 +70,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (days == null || days.trim().isEmpty()) {
                 // One-shot alarm: it has now been used.
                 prefs.edit().putBoolean(KEY_ENABLED, false).putLong(KEY_TRIGGER_AT, 0L).apply();
+                AlarmWidgetProvider.updateWidgets(context);
             } else {
                 // Repeating alarm: arm the next occurrence right away.
                 arm(context);
@@ -126,6 +135,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         SharedPreferences prefs = prefs(context);
         if (!prefs.getBoolean(KEY_ENABLED, false)) {
             cancelPending(context, REQ_MAIN, false);
+            AlarmWidgetProvider.updateWidgets(context);
             return 0L;
         }
         long triggerAt = computeNext(
@@ -133,8 +143,12 @@ public class AlarmReceiver extends BroadcastReceiver {
             prefs.getInt(KEY_MINUTE, 0),
             prefs.getString(KEY_DAYS, ""),
             System.currentTimeMillis());
-        if (!setAlarm(context, triggerAt, REQ_MAIN, false)) return -1L;
+        if (!setAlarm(context, triggerAt, REQ_MAIN, false)) {
+            AlarmWidgetProvider.updateWidgets(context);
+            return -1L;
+        }
         prefs.edit().putLong(KEY_TRIGGER_AT, triggerAt).apply();
+        AlarmWidgetProvider.updateWidgets(context);
         Log.d(TAG, "Alarm armed for " + triggerAt);
         return triggerAt;
     }
@@ -149,6 +163,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         cancelPending(context, REQ_MAIN, false);
         cancelPending(context, REQ_SNOOZE, true);
         prefs(context).edit().putBoolean(KEY_ENABLED, false).putLong(KEY_TRIGGER_AT, 0L).apply();
+        AlarmWidgetProvider.updateWidgets(context);
     }
 
     public static void cancelSnooze(Context context) {

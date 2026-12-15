@@ -5,6 +5,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { AlarmPlugin, isNativeAlarmAvailable } from "@/plugins/AlarmPlugin";
 import { nextAlarmTime, fadeVolume } from "@/lib/alarmSchedule";
 import { isStationSafe } from "@/services/contentFilter";
+import { reconcileNativeAlarm } from "@/lib/alarmNativeSync";
 import type { RadioStation } from "@/types/radio";
 
 const STORAGE_KEY = "radiosphere_alarm_v1";
@@ -34,6 +35,16 @@ const DEFAULT_CONFIG: AlarmConfig = {
   fadeMinutes: 1,
   snoozeMinutes: 9,
 };
+
+function widgetDayLabels(language: string): string {
+  let formatter: Intl.DateTimeFormat;
+  try { formatter = new Intl.DateTimeFormat(language, { weekday: "short" }); }
+  catch { formatter = new Intl.DateTimeFormat("en", { weekday: "short" }); }
+  // 7 January 2024 is a Sunday; return Monday … Sunday for the native widget.
+  return [1, 2, 3, 4, 5, 6, 0]
+    .map(day => formatter.format(new Date(2024, 0, 7 + day)).replace(/\.$/, ""))
+    .join(",");
+}
 
 function loadConfig(): AlarmConfig {
   try {
@@ -100,32 +111,41 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── Native (Android) ────────────────────────────────────────────
+  const nativeOptions = useCallback((cfg: AlarmConfig) => {
+    const tr = tRef.current;
+    return {
+      hour: cfg.hour,
+      minute: cfg.minute,
+      days: cfg.days.join(","),
+      stationId: cfg.station?.id || "",
+      name: cfg.station?.name || "",
+      streamUrl: cfg.station?.streamUrl || "",
+      logo: cfg.station?.logo || "",
+      fadeSeconds: cfg.fadeMinutes * 60,
+      snoozeMinutes: cfg.snoozeMinutes,
+      labelTitle: tr("alarm.title"),
+      labelStop: tr("alarm.stop"),
+      labelSnooze: tr("alarm.snooze"),
+      labelFallback: tr("alarm.fallbackRinging"),
+    };
+  }, []);
+
   const scheduleNative = useCallback(async (cfg: AlarmConfig): Promise<boolean> => {
     if (!cfg.station) return false;
-    const tr = tRef.current;
     try {
-      const res = await AlarmPlugin.schedule({
-        hour: cfg.hour,
-        minute: cfg.minute,
-        days: cfg.days.join(","),
-        stationId: cfg.station.id,
-        name: cfg.station.name,
-        streamUrl: cfg.station.streamUrl,
-        logo: cfg.station.logo || "",
-        fadeSeconds: cfg.fadeMinutes * 60,
-        snoozeMinutes: cfg.snoozeMinutes,
-        labelTitle: tr("alarm.title"),
-        labelStop: tr("alarm.stop"),
-        labelSnooze: tr("alarm.snooze"),
-        labelFallback: tr("alarm.fallbackRinging"),
-      });
+      const res = await AlarmPlugin.schedule(nativeOptions(cfg));
       setNeedsPermission(!res.scheduled);
       return res.scheduled;
     } catch (e) {
       console.warn("[Alarm] schedule failed", e);
       return false;
     }
-  }, []);
+  }, [nativeOptions]);
+
+  const saveNativeSettings = useCallback(async (cfg: AlarmConfig) => {
+    if (!cfg.station) return;
+    try { await AlarmPlugin.saveSettings(nativeOptions(cfg)); } catch {}
+  }, [nativeOptions]);
 
   const refreshNativeState = useCallback(async () => {
     if (!isNative) return;
@@ -135,8 +155,9 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
       setIsFallback(state.ringing && state.fallback);
       setNeedsPermission(!state.canScheduleExact);
       const cfg = configRef.current;
-      // A one-shot alarm that already rang is switched off on the Android side.
-      if (cfg.enabled && !state.enabled) persist({ ...cfg, enabled: false });
+      // The widget and a one-shot alarm can change Android while this page was away.
+      const next = reconcileNativeAlarm(cfg, state);
+      if (next !== cfg) persist(next);
     } catch {}
   }, [isNative, persist]);
 
@@ -151,7 +172,7 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
       setIsFallback(data.ringing && data.fallback);
       // Never two sounds at once: the alarm takes over from the in-app player.
       if (data.ringing && playerRef.current.isPlaying) playerRef.current.togglePlay();
-      if (!data.ringing) refreshNativeState();
+      refreshNativeState();
     }).then(h => { handle = h; }).catch(() => {});
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
@@ -163,6 +184,20 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isNative && configRef.current.enabled) scheduleNative(configRef.current);
   }, [language, isNative, scheduleNative]);
+
+  // The home-screen widget uses the same language and the real Premium state.
+  useEffect(() => {
+    if (!isNative || isLoading) return;
+    AlarmPlugin.syncWidget({
+      premium: isPremium,
+      labelTitle: t("alarm.title"),
+      labelOn: t("alarm.on"),
+      labelOff: t("alarm.off"),
+      labelOnce: t("alarm.once"),
+      labelEveryDay: t("alarm.everyDay"),
+      labelDays: widgetDayLabels(language),
+    }).catch(() => {});
+  }, [isNative, isLoading, isPremium, language, t]);
 
   // ── Fallback when the platform has no native alarm (Windows, Linux, web) ──
   const webTargetRef = useRef<number | null>(null);
@@ -260,10 +295,14 @@ export function AlarmProvider({ children }: { children: ReactNode }) {
   const updateConfig = useCallback((patch: Partial<Omit<AlarmConfig, "enabled">>) => {
     const next = { ...configRef.current, ...patch };
     persist(next);
-    if (!next.enabled) return;
+    if (!next.enabled) {
+      // Keep the home-screen widget's future settings current without arming the alarm.
+      if (isNative) void saveNativeSettings(next);
+      return;
+    }
     if (isNative) scheduleNative(next);
     else armWeb(next);
-  }, [isNative, scheduleNative, armWeb, persist]);
+  }, [isNative, scheduleNative, saveNativeSettings, armWeb, persist]);
 
   // Premium lost: the alarm must not keep ringing.
   useEffect(() => {

@@ -379,6 +379,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.notify(AUTO_NOTIFICATION_ID, notification);
         }
+        RadioWidgetProvider.updateWidget(this, stationName, isPlaying, null);
     }
 
     /**
@@ -535,6 +536,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
         String action = intent.getAction();
         if (ACTION_STOP.equals(action)) {
+            RadioWidgetProvider.updateWidget(this,
+                currentStation != null ? currentStation.name : "Radio Sphere", false, cachedMirrorArtwork);
             if (foregroundStarted) {
                 stopForeground(true);
                 foregroundStarted = false;
@@ -781,6 +784,7 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.notify(AUTO_NOTIFICATION_ID, notification);
         }
+        RadioWidgetProvider.updateWidget(this, name, isPlaying, artwork);
     }
 
     /**
@@ -948,6 +952,8 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
 
     @Override
     public void onDestroy() {
+        RadioWidgetProvider.updateWidget(this,
+            currentStation != null ? currentStation.name : "Radio Sphere", false, cachedMirrorArtwork);
         activeInstance = null;
         if (androidAutoConnected) {
             androidAutoConnected = false;

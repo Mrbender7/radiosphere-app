@@ -23,6 +23,17 @@ export interface AlarmScheduleOptions {
   labelFallback: string;
 }
 
+export interface AlarmWidgetSyncOptions {
+  premium: boolean;
+  labelTitle: string;
+  labelOn: string;
+  labelOff: string;
+  labelOnce: string;
+  labelEveryDay: string;
+  /** Short labels in Monday-first order (Monday … Sunday). */
+  labelDays: string;
+}
+
 export interface AlarmNativeState {
   /** An alarm is armed on the Android side */
   enabled: boolean;
@@ -32,12 +43,22 @@ export interface AlarmNativeState {
   fallback: boolean;
   /** Epoch ms of the next ring, 0 when none */
   triggerAt: number;
+  hour: number;
+  minute: number;
+  days: string;
+  stationId: string;
+  name: string;
+  streamUrl: string;
+  logo: string;
   canScheduleExact: boolean;
 }
 
 export interface AlarmPluginInterface {
   schedule(options: AlarmScheduleOptions): Promise<{ scheduled: boolean; triggerAt: number }>;
+  /** Saves widget settings without enabling or scheduling the alarm. */
+  saveSettings(options: AlarmScheduleOptions): Promise<void>;
   cancel(): Promise<void>;
+  syncWidget(options: AlarmWidgetSyncOptions): Promise<void>;
   getState(): Promise<AlarmNativeState>;
   openExactAlarmSettings(): Promise<void>;
   stopRinging(): Promise<void>;

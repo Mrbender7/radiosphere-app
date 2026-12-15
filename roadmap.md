@@ -1,8 +1,13 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Widget Lecture : état, logo, Lecture/Pause et reprise à froid reconnectés au lecteur Android
+- [x] Widget Réveil Premium : heure, jours, station, activation/désactivation et synchronisation avec l’app
+- [x] Version 1.8.1 (44) : nouveau PS1, bienvenue, métadonnées, annonce Premium, notes 17 langues et documentation
+- [x] 207 tests, version et ouverture de la carte Réveil vérifiées dans l’aperçu, build web sans erreur
+- [ ] Validation des deux widgets sur téléphone après le build Windows de Franck : lecture à chaud/à froid, alarme, Premium, permission et redémarrage
 - [x] Favoris : focus initial sur la fenêtre, saisie et enregistrement vérifiés dans l’aperçu ; focus TV inchangé, 43 tests passent
-- [x] Version 1.8.0 (43) confirmée : nouveau PS1, bienvenue et métadonnées synchronisées, tests
+- [x] Version 1.8.0 (43) confirmée puis envoyée sur Google Play : nouveau PS1, bienvenue et métadonnées synchronisées, tests
 - [x] Capture BBC : animation MP4 de 5 secondes, cadrage conservé, enregistrée à côté de l’image et images contrôlées
 - [ ] Vérification du clavier réel sur téléphone Android — nécessite le build Windows de Franck
 

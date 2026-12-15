@@ -1,0 +1,84 @@
+<en-US>
+Android widgets: the playback widget now shows the current station and controls playback, even after reopening the app.
+New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+</en-US>
+
+<en-GB>
+Android widgets: the playback widget now shows the current station and controls playback, even after reopening the app.
+New Premium alarm widget: see the time, repeat days and station, and switch your alarm on or off from the home screen.
+</en-GB>
+
+<fr-FR>
+Widgets Android : le widget Lecture affiche la station et contrôle la lecture, même après la réouverture de l’app.
+Nouveau widget Réveil Premium : heure, jours, station et activation/désactivation depuis l’écran d’accueil.
+</fr-FR>
+
+<de-DE>
+Android-Widgets: Das Wiedergabe-Widget zeigt den Sender und steuert die Wiedergabe, auch nach dem erneuten Öffnen der App.
+Neues Premium-Wecker-Widget: Uhrzeit, Tage und Sender anzeigen und den Wecker auf dem Startbildschirm ein- oder ausschalten.
+</de-DE>
+
+<es-ES>
+Widgets de Android: el widget de reproducción muestra la emisora y controla la reproducción, incluso al volver a abrir la app.
+Nuevo widget de despertador Premium: hora, días, emisora e interruptor en la pantalla de inicio.
+</es-ES>
+
+<nl-NL>
+Android-widgets: de afspeelwidget toont de zender en bedient het afspelen, ook na het opnieuw openen van de app.
+Nieuwe Premium-wekkerwidget: tijd, dagen, zender en aan/uit-schakelaar op je beginscherm.
+</nl-NL>
+
+<ja-JP>
+Androidウィジェット：再生ウィジェットで放送局の表示と再生操作が可能になり、アプリを開き直した後にも対応します。
+新しいPremium目覚ましウィジェット：時刻・曜日・放送局の表示とオン／オフをホーム画面で行えます。
+</ja-JP>
+
+<zh-CN>
+Android 小部件：播放小部件现在可显示电台并控制播放，重新打开应用后也可使用。
+全新高级版闹钟小部件：在主屏幕查看时间、日期和电台，并开启或关闭闹钟。
+</zh-CN>
+
+<zh-TW>
+Android 小工具：播放小工具現在可顯示電台並控制播放，重新開啟應用程式後也可使用。
+全新進階版鬧鐘小工具：在主畫面查看時間、日期和電台，並開啟或關閉鬧鐘。
+</zh-TW>
+
+<ar>
+أدوات Android: تعرض أداة التشغيل المحطة وتتحكم في التشغيل، حتى بعد إعادة فتح التطبيق.
+أداة المنبّه المميزة الجديدة: اعرض الوقت والأيام والمحطة وشغّل المنبّه أو أوقفه من الشاشة الرئيسية.
+</ar>
+
+<hi-IN>
+Android विजेट: प्लेबैक विजेट अब स्टेशन दिखाता है और ऐप फिर से खोलने पर भी प्लेबैक नियंत्रित करता है।
+नया प्रीमियम अलार्म विजेट: होम स्क्रीन से समय, दिन और स्टेशन देखें तथा अलार्म चालू या बंद करें।
+</hi-IN>
+
+<ru-RU>
+Виджеты Android: виджет воспроизведения показывает станцию и управляет воспроизведением, даже после повторного открытия приложения.
+Новый Premium-виджет будильника: время, дни, станция и включение/выключение на главном экране.
+</ru-RU>
+
+<pt-BR>
+Widgets Android: o widget de reprodução mostra a estação e controla a reprodução, mesmo depois de reabrir o app.
+Novo widget de despertador Premium: horário, dias, estação e ativação/desativação na tela inicial.
+</pt-BR>
+
+<sv-SE>
+Android-widgets: uppspelningswidgeten visar stationen och styr uppspelningen, även efter att appen öppnats igen.
+Ny Premium-widget för väckarklockan: tid, dagar, station och på/av direkt från hemskärmen.
+</sv-SE>
+
+<uk>
+Віджети Android: віджет відтворення показує станцію та керує відтворенням, навіть після повторного відкриття застосунку.
+Новий Premium-віджет будильника: час, дні, станція та вмикання/вимикання на головному екрані.
+</uk>
+
+<tr-TR>
+Android widget’ları: oynatma widget’ı istasyonu gösterir ve uygulama yeniden açıldığında da oynatmayı kontrol eder.
+Yeni Premium alarm widget’ı: ana ekrandan saati, günleri ve istasyonu görün, alarmı açıp kapatın.
+</tr-TR>
+
+<pl-PL>
+Widżety Androida: widżet odtwarzania pokazuje stację i steruje odtwarzaniem, także po ponownym otwarciu aplikacji.
+Nowy widżet budzika Premium: godzina, dni, stacja oraz włączanie/wyłączanie na ekranie głównym.
+</pl-PL>

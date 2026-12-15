@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.0",
-  "releaseNotes": "Favoris : le clavier s'ouvre uniquement lorsque vous touchez le champ Collection. Menu Google TV simplifié avec retrait du logo décoratif.",
+  "latestVersion": "1.8.1",
+  "releaseNotes": "Widgets Android : lecture/pause et reprise de la dernière station, même app fermée. Nouveau widget Réveil Premium avec heure, jours, station et interrupteur.",
   "forceUpdate": false
 }

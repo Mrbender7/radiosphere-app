@@ -24,3 +24,5 @@
 - Never declare `ACCESS_FINE_LOCATION` (the `.ps1` strips it) — why: Play Minimum Scope Location policy.
 - Full-player decorative video: square CDN asset + matching poster in a fixed-size box, driven only by `isPlaying`, pause keeps its frame — why: it follows playback without changing layout or audio.
 - The current Android PS1 downloads the full-player CDN media into its clone's `public/player-animation` and rewrites pointer URLs before the web build — why: Capacitor localhost cannot serve Lovable's relative CDN endpoints.
+
+- Favorite section expansion stays in LibraryPage with a mode-default sentinel and explicit user overrides, so asynchronously loaded A-Z groups open without resetting manual actions.

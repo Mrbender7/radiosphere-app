@@ -52,10 +52,35 @@ function groupButton(title: string, expanded = false) {
 }
 
 describe("Library favourite groups", () => {
-  it("starts all four sorting modes with every section closed", () => {
-    renderLibrary([station("1", "Alpha FM")]);
+  it.each(["Name", "Country", "Genre", "Collection"])("opens and closes all sections in %s mode", sort => {
+    renderLibrary([
+      station("1", "Alpha FM"),
+      station("2", "Bravo FM", { country: "France", tags: ["jazz"], collectionName: undefined }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: `favorites.sort${sort}` }));
+    fireEvent.click(screen.getByRole("button", { name: "favorites.collapseAll" }));
     expect(screen.queryByText("Alpha FM")).not.toBeInTheDocument();
-    expect(groupButton("A")).toBeInTheDocument();
+    expect(screen.queryByText("Bravo FM")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "favorites.expandAll" }));
+    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
+    expect(screen.getByText("Bravo FM")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "favorites.collapseAll" }));
+    expect(screen.queryByText("Alpha FM")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bravo FM")).not.toBeInTheDocument();
+  });
+
+  it("opens A-Z sections when favourites arrive after mount", () => {
+    const view = renderLibrary([]);
+    view.rerender(<LibraryPage favorites={[station("1", "Alpha FM")]} isFavorite={() => true} onToggleFavorite={vi.fn()} />);
+    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
+    expect(groupButton("A", true)).toBeInTheDocument();
+  });
+
+
+  it("opens A-Z by default and closes other modes, including after switching back", () => {
+    renderLibrary([station("1", "Alpha FM")]);
+    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
+    expect(groupButton("A", true)).toBeInTheDocument();
 
     for (const [sortKey, title] of [
       ["favorites.sortCountry", "Belgium"],
@@ -66,20 +91,22 @@ describe("Library favourite groups", () => {
       expect(screen.queryByText("Alpha FM")).not.toBeInTheDocument();
       expect(groupButton(title)).toBeInTheDocument();
     }
+    fireEvent.click(screen.getByRole("button", { name: "favorites.sortName" }));
+    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
+    expect(groupButton("A", true)).toBeInTheDocument();
   });
 
   it("opens and closes each section independently", () => {
     renderLibrary([station("1", "Alpha FM"), station("2", "Bravo FM")]);
 
-    fireEvent.click(groupButton("A"));
-    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
-    expect(screen.queryByText("Bravo FM")).not.toBeInTheDocument();
-
-    fireEvent.click(groupButton("B"));
-    expect(screen.getByText("Bravo FM")).toBeInTheDocument();
     fireEvent.click(groupButton("A", true));
     expect(screen.queryByText("Alpha FM")).not.toBeInTheDocument();
     expect(screen.getByText("Bravo FM")).toBeInTheDocument();
+    fireEvent.click(groupButton("B", true));
+    expect(screen.queryByText("Bravo FM")).not.toBeInTheDocument();
+    fireEvent.click(groupButton("A"));
+    expect(screen.getByText("Alpha FM")).toBeInTheDocument();
+    expect(screen.queryByText("Bravo FM")).not.toBeInTheDocument();
   });
 
   it("shows the exact station count in a group header", () => {
@@ -94,7 +121,7 @@ describe("Library favourite groups", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /favorites.sortCollection/ }));
     expect(screen.getByText("Premium paywall open")).toBeInTheDocument();
-    expect(groupButton("A")).toBeInTheDocument();
+    expect(groupButton("A", true)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /favorites.expandGroup : Morning/ })).not.toBeInTheDocument();
   });
 

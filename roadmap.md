@@ -1,7 +1,8 @@
 # Roadmap
 
 ## Demandes actuelles
-- [x] Favoris : quatre classements (A-Z, pays, genre, collection Premium) avec sections dépliables, toutes refermées au changement de mode ; 220 tests et parcours téléphone/TV vérifiés
+- [x] Favoris : A-Z ouvert par défaut, commandes « Tout ouvrir / Tout fermer » pour les quatre classements ; aperçu mobile/TV et 225 tests validés
+- [x] Favoris : quatre classements (A-Z, pays, genre, collection Premium) avec sections dépliables (A-Z ouvert par défaut, autres modes refermés) ; 220 tests et parcours téléphone/TV vérifiés
 - [x] Widget Lecture : état, logo, Lecture/Pause et reprise à froid reconnectés au lecteur Android
 - [x] Widget Réveil Premium : heure, jours, station, activation/désactivation et synchronisation avec l’app
 - [x] Version 1.8.1 (44) : nouveau PS1, bienvenue, métadonnées, annonce Premium, notes 17 langues et documentation

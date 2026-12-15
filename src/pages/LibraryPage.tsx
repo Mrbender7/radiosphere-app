@@ -29,7 +29,8 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
   const savedScrollPos = useRef<number>(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sortMode, setSortMode] = useState<FavoriteSortMode>("name");
-  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
+  // null follows the mode default, including favourites loaded after mount.
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string> | null>(null);
   const [activeCollection, setActiveCollection] = useState<CollectionFilter>("all");
   const [editingStation, setEditingStation] = useState<RadioStation | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
@@ -70,8 +71,8 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       savedScrollPos.current = 0;
       return;
     }
-    if (!openGroups.has(destination.key)) {
-      setOpenGroups(previous => new Set(previous).add(destination.key));
+    if (!(openGroups?.has(destination.key) ?? sortMode === "name")) {
+      setOpenGroups(previous => new Set(previous ?? []).add(destination.key));
       return;
     }
 
@@ -88,7 +89,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       const r = row.getBoundingClientRect();
       if (r.top < box.top || r.bottom > box.bottom) row.scrollIntoView({ block: "center" });
     });
-  }, [editingStation, favoriteGroups, openGroups]);
+  }, [editingStation, favoriteGroups, openGroups, sortMode]);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -105,13 +106,13 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       return;
     }
     if (mode === sortMode) return;
-    setOpenGroups(new Set());
+    setOpenGroups(null);
     setSortMode(mode);
   };
 
   const toggleGroup = (key: string) => {
     setOpenGroups(previous => {
-      const next = new Set(previous);
+      const next = new Set(previous ?? (sortMode === "name" ? favoriteGroups.map(group => group.key) : []));
       if (next.has(key)) next.delete(key);
       else next.add(key);
       return next;
@@ -238,6 +239,25 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
               </button>
             ))}
           </div>
+
+          {favoriteGroups.length > 0 && (
+            <div className="flex justify-end gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => setOpenGroups(new Set(favoriteGroups.map(group => group.key)))}
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-muted-foreground bg-muted hover:bg-accent hover:text-foreground transition-colors"
+              >
+                {t("favorites.expandAll")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpenGroups(new Set())}
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-muted-foreground bg-muted hover:bg-accent hover:text-foreground transition-colors"
+              >
+                {t("favorites.collapseAll")}
+              </button>
+            </div>
+          )}
         </>
       )}
 
@@ -250,7 +270,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
       ) : (
         <div className="space-y-2">
           {favoriteGroups.map((group, index) => {
-            const isOpen = openGroups.has(group.key);
+            const isOpen = openGroups?.has(group.key) ?? sortMode === "name";
             const contentId = `favorite-group-${sortMode}-${index}`;
             return (
               <section key={group.key}>

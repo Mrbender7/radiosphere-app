@@ -48,14 +48,9 @@ public class RadioWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent != null && ACTION_TOGGLE.equals(intent.getAction())) {
-            RadioAutoPlugin plugin = RadioAutoPlugin.getActiveInstance();
-            if (plugin != null) {
-                plugin.notifyToggleFromNotification();
-            } else {
-                // A killed WebView cannot receive mediaToggle. Open it with a one-shot action;
-                // the page reads the persisted last station and starts it after mounting.
-                launchApp(context, ACTION_TOGGLE_PLAYBACK);
-            }
+            // Compatibility with a widget whose launcher still holds the old broadcast intent.
+            // Never infer page readiness from a surviving Java plugin instance.
+            launchApp(context, ACTION_TOGGLE_PLAYBACK);
             return;
         }
         super.onReceive(context, intent);
@@ -100,14 +95,16 @@ public class RadioWidgetProvider extends AppWidgetProvider {
         if (cachedArtwork != null) views.setImageViewBitmap(R.id.widget_background, cachedArtwork);
         else views.setImageViewResource(R.id.widget_background, R.drawable.station_placeholder);
 
-        Intent toggle = new Intent(context, RadioWidgetProvider.class).setAction(ACTION_TOGGLE);
-        PendingIntent togglePi = PendingIntent.getBroadcast(context, 1101, toggle,
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_play_pause, togglePi);
-
         Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (open != null) {
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            // Direct activity PendingIntent: no broadcast-to-activity trampoline on Android 12+.
+            // The same one-shot command works with a live, suspended or recreated WebView.
+            Intent toggle = new Intent(open);
+            toggle.putExtra(EXTRA_WIDGET_ACTION, ACTION_TOGGLE_PLAYBACK);
+            PendingIntent togglePi = PendingIntent.getActivity(context, 1101, toggle,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_play_pause, togglePi);
             PendingIntent openPi = PendingIntent.getActivity(context, 1102, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.widget_background, openPi);

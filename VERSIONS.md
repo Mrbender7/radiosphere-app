@@ -2,9 +2,24 @@
 
 ---
 
+## v1.8.2 — Décembre 2026 — *Reprise du widget Lecture et favoris*
+
+**Statut :** En préparation — incrémentation confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **45**
+**Script :** `radiosphere_v1_8_2.ps1` (`radiosphere_v1_8_1.ps1` intact)
+
+- Widget Lecture : bouton relié directement à l’activité Android ; action avec station complète conservée jusqu’à l’installation du lecteur, même après fermeture de l’app. À chaud, le bouton conserve la lecture/pause sans recharger la station déjà sélectionnée.
+- Dernière station sauvegardée dès la transmission au natif, sans attendre le service ; repli sur l’ancien état de lecture pour les installations existantes.
+- Favoris : sections A-Z ouvertes par défaut et commandes « Tout ouvrir / Tout fermer » dans les quatre classements.
+- Aucune permission supplémentaire, aucun réveil ou démarrage audio spontané. Réveil et navigation Google TV inchangés.
+- Bienvenue et mise à jour affichent **1.8.2** ; notes Google Play dans les 17 locales.
+- À confirmer sur téléphone : démarrage à froid et app suspendue, pause/reprise à chaud, Android 12+ ; AAB et code natif non compilés dans cet environnement.
+
+---
+
 ## v1.8.1 — Décembre 2026 — *Widgets Lecture et Réveil*
 
-**Statut :** En préparation — version confirmée par Franck
+**Statut :** Envoyée en tests internes sur Google Play (confirmé par Franck)
 **Package :** `com.fhm.radiosphere` — VersionCode **44**
 **Script :** `radiosphere_v1_8_1.ps1` (`radiosphere_v1_8_0.ps1` intact)
 

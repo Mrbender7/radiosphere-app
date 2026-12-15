@@ -1,0 +1,84 @@
+<en-US>
+Playback widget: resume the last station after closing the app; more reliable Play/Pause controls.
+Favorites: A-Z sections open by default. Expand all / Collapse all buttons are available in all four sort modes.
+</en-US>
+
+<en-GB>
+Playback widget: resume the last station after closing the app; more reliable Play/Pause controls.
+Favourites: A-Z sections open by default. Expand all / Collapse all buttons are available in all four sort modes.
+</en-GB>
+
+<fr-FR>
+Widget Lecture : reprise de la dernière station après fermeture de l’app et commandes Lecture/Pause fiabilisées.
+Favoris : lettres A-Z ouvertes par défaut. Boutons « Tout ouvrir / Tout fermer » disponibles dans les quatre classements.
+</fr-FR>
+
+<de-DE>
+Wiedergabe-Widget: letzten Sender nach dem Schließen der App fortsetzen; zuverlässigere Wiedergabe/Pause.
+Favoriten: A-Z-Abschnitte sind standardmäßig geöffnet. „Alle öffnen / Alle schließen“ in allen vier Sortierungen verfügbar.
+</de-DE>
+
+<es-ES>
+Widget de reproducción: reanuda la última emisora tras cerrar la app; controles de reproducción y pausa más fiables.
+Favoritos: secciones A-Z abiertas por defecto. Botones «Abrir todo / Cerrar todo» en los cuatro modos de ordenación.
+</es-ES>
+
+<nl-NL>
+Afspeelwidget: hervat de laatste zender nadat de app is gesloten; betrouwbaardere afspeel- en pauzebediening.
+Favorieten: A-Z-secties staan standaard open. «Alles openen / Alles sluiten» is beschikbaar in alle vier sorteermodi.
+</nl-NL>
+
+<ja-JP>
+再生ウィジェット：アプリを閉じた後も最後の放送局を再開できるよう改善。再生・一時停止の操作を安定化。
+お気に入り：A-Zのセクションは初期状態で開きます。4つの並び替えすべてで「すべて開く／すべて閉じる」が使えます。
+</ja-JP>
+
+<zh-CN>
+播放小部件：改善应用关闭后恢复上次电台的功能，提高播放／暂停操作的可靠性。
+收藏夹：A-Z 分组默认展开。四种排序模式均可使用“全部展开／全部折叠”按钮。
+</zh-CN>
+
+<zh-TW>
+播放小工具：改善應用程式關閉後恢復上次電台的功能，提高播放／暫停操作的穩定性。
+我的最愛：A-Z 分組預設展開。四種排序模式皆可使用「全部展開／全部收合」按鈕。
+</zh-TW>
+
+<ar>
+أداة التشغيل: استئناف آخر محطة بعد إغلاق التطبيق وتحسين موثوقية التشغيل والإيقاف المؤقت.
+المفضلة: الأقسام الأبجدية مفتوحة افتراضيًا. زرا «فتح الكل / طي الكل» متاحان في أوضاع الترتيب الأربعة.
+</ar>
+
+<hi-IN>
+प्लेबैक विजेट: ऐप बंद करने के बाद अंतिम स्टेशन फिर से शुरू करें; प्ले/पॉज़ नियंत्रण अधिक विश्वसनीय।
+पसंदीदा: A-Z अनुभाग डिफ़ॉल्ट रूप से खुले हैं। सभी चार सॉर्ट मोड में «सभी खोलें / सभी बंद करें» बटन उपलब्ध हैं।
+</hi-IN>
+
+<ru-RU>
+Виджет воспроизведения: возобновление последней станции после закрытия приложения; более надёжные кнопки воспроизведения и паузы.
+Избранное: разделы по алфавиту открыты по умолчанию. «Развернуть всё / Свернуть всё» доступны во всех четырёх режимах сортировки.
+</ru-RU>
+
+<pt-BR>
+Widget de reprodução: retome a última estação após fechar o app; controles de reprodução e pausa mais confiáveis.
+Favoritos: seções A-Z abertas por padrão. Botões «Expandir tudo / Recolher tudo» nos quatro modos de ordenação.
+</pt-BR>
+
+<sv-SE>
+Uppspelningswidget: återuppta den senaste stationen efter att appen stängts; pålitligare uppspelning och paus.
+Favoriter: alfabetiska sektioner är öppna som standard. «Öppna alla / Stäng alla» finns i alla fyra sorteringslägen.
+</sv-SE>
+
+<uk>
+Віджет відтворення: відновлення останньої станції після закриття застосунку та надійніші кнопки відтворення й паузи.
+Обране: алфавітні розділи відкриті за замовчуванням. «Розгорнути все / Згорнути все» доступні в усіх чотирьох режимах сортування.
+</uk>
+
+<tr-TR>
+Oynatma widget’ı: uygulama kapatıldıktan sonra son istasyonu sürdürün; daha güvenilir oynatma/duraklatma kontrolleri.
+Favoriler: A-Z bölümleri varsayılan olarak açıktır. Dört sıralama modunda da «Tümünü aç / Tümünü kapat» düğmeleri bulunur.
+</tr-TR>
+
+<pl-PL>
+Widżet odtwarzania: wznowienie ostatniej stacji po zamknięciu aplikacji; pewniejsze przyciski odtwarzania i pauzy.
+Ulubione: sekcje alfabetyczne są domyślnie otwarte. «Rozwiń wszystko / Zwiń wszystko» dostępne we wszystkich czterech trybach sortowania.
+</pl-PL>

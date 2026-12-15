@@ -206,9 +206,9 @@ public class RadioAutoPlugin extends Plugin {
         // Too early: leave the extra on the activity so consumeWidgetAction() can read it.
         if (plugin == null) return;
         intent.removeExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
-        com.getcapacitor.JSObject data = new com.getcapacitor.JSObject();
-        data.put("action", action);
-        plugin.notifyListenersExternal("widgetAction", data);
+        com.getcapacitor.JSObject data = plugin.widgetLaunchData(action);
+        // A plugin instance is not proof that the page has installed its listener yet.
+        plugin.notifyListeners("widgetAction", data, true);
     }
 
     /**
@@ -217,7 +217,6 @@ public class RadioAutoPlugin extends Plugin {
      */
     @PluginMethod
     public void consumeWidgetAction(PluginCall call) {
-        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
         String action = "";
         if (getActivity() != null) {
             Intent launch = getActivity().getIntent();
@@ -225,12 +224,22 @@ public class RadioAutoPlugin extends Plugin {
             if (action == null) action = "";
             if (!action.isEmpty()) launch.removeExtra(RadioWidgetProvider.EXTRA_WIDGET_ACTION);
         }
+        call.resolve(widgetLaunchData(action));
+    }
+
+    /** Identical station payload for cold consume and warm onNewIntent delivery. */
+    private com.getcapacitor.JSObject widgetLaunchData(String action) {
+        com.getcapacitor.JSObject ret = new com.getcapacitor.JSObject();
         ret.put("action", action);
         if (RadioWidgetProvider.ACTION_TOGGLE_PLAYBACK.equals(action)) {
             try {
                 String json = getPrefs().getString("last_station_json", "");
-                org.json.JSONObject station = new org.json.JSONObject(json);
-                ret.put("stationId", station.optString("id", ""));
+                org.json.JSONObject station = json.isEmpty() ? new org.json.JSONObject() : new org.json.JSONObject(json);
+                // Migration fallback for installations with only the old playback snapshot.
+                if (station.optString("streamUrl", "").isEmpty()) {
+                    station = new org.json.JSONObject(getPrefs().getString(KEY_PLAYBACK_STATE, "{}"));
+                }
+                ret.put("stationId", station.optString("id", station.optString("stationId", "")));
                 ret.put("name", station.optString("name", ""));
                 ret.put("streamUrl", station.optString("streamUrl", ""));
                 ret.put("logo", station.optString("logo", ""));
@@ -238,7 +247,7 @@ public class RadioAutoPlugin extends Plugin {
                 ret.put("tags", station.optString("tags", ""));
             } catch (Exception ignored) { }
         }
-        call.resolve(ret);
+        return ret;
     }
 
     /**
@@ -349,6 +358,23 @@ public class RadioAutoPlugin extends Plugin {
             + "\"country\":\"" + country.replace("\"", "\\\"") + "\""
             + "}";
         getPrefs().edit().putString(KEY_PLAYBACK_STATE, json).apply();
+
+        // Persist at the bridge boundary, not only after the asynchronous service update.
+        // JSONObject preserves quotes/backslashes in names and signed stream URLs.
+        if (!streamUrl.isEmpty() && !name.isEmpty()) {
+            try {
+                org.json.JSONObject station = new org.json.JSONObject();
+                station.put("id", stationId);
+                station.put("name", name);
+                station.put("logo", logo);
+                station.put("streamUrl", streamUrl);
+                station.put("country", country);
+                station.put("tags", tags);
+                getPrefs().edit().putString("last_station_json", station.toString()).apply();
+            } catch (org.json.JSONException e) {
+                android.util.Log.w("RadioSphereWidget", "Could not save the last station", e);
+            }
+        }
 
         // Start or update RadioBrowserService for unified notification
         Context ctx = getContext();

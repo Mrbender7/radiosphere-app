@@ -10,10 +10,11 @@ export interface WidgetLaunch {
   tags?: string;
 }
 
-interface WidgetLaunchHandlers {
+export interface WidgetLaunchHandlers {
   playStation: (station: RadioStation) => void | Promise<void>;
   togglePlayback: () => void;
   openAlarm: () => void;
+  currentStation?: RadioStation | null;
 }
 
 /** Applies an Android widget launch once; an empty action is deliberately a no-op. */
@@ -26,6 +27,10 @@ export async function runWidgetLaunch(
     return;
   }
   if (launch.action !== "toggle_playback") return;
+  if (handlers.currentStation && (!launch.streamUrl || handlers.currentStation.streamUrl === launch.streamUrl)) {
+    handlers.togglePlayback();
+    return;
+  }
   if (launch.streamUrl && launch.name) {
     await handlers.playStation({
       id: launch.stationId || launch.streamUrl,

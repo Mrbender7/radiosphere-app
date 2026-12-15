@@ -1,6 +1,10 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Corriger le relais à froid du widget Lecture sans réveil automatique ni nouvelle permission ; tests de reprise/pause et de montage validés
+- [x] Préparer la 1.8.2 (45), PS1, bienvenue et notes Google Play dans les 17 langues (maximum 259 caractères)
+- [x] 233 tests, syntaxe des deux fichiers Java, bienvenue 1.8.2 et favoris téléphone/TV vérifiés ; build web OK
+- [ ] Confirmer le démarrage à froid du widget Lecture sur Android avec la 1.8.2 — attend compilation et test du téléphone de Franck
 - [x] Favoris : A-Z ouvert par défaut, commandes « Tout ouvrir / Tout fermer » pour les quatre classements ; aperçu mobile/TV et 225 tests validés
 - [x] Favoris : quatre classements (A-Z, pays, genre, collection Premium) avec sections dépliables (A-Z ouvert par défaut, autres modes refermés) ; 220 tests et parcours téléphone/TV vérifiés
 - [x] Widget Lecture : état, logo, Lecture/Pause et reprise à froid reconnectés au lecteur Android

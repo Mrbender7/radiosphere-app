@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.1",
-  "releaseNotes": "Widgets Android : lecture/pause et reprise de la dernière station, même app fermée. Nouveau widget Réveil Premium avec heure, jours, station et interrupteur.",
+  "latestVersion": "1.8.2",
+  "releaseNotes": "Widget Lecture : reprise de la dernière station après fermeture de l’app. Favoris : lettres A-Z ouvertes par défaut et boutons Tout ouvrir / Tout fermer dans les quatre classements.",
   "forceUpdate": false
 }

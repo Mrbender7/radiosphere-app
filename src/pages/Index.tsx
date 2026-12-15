@@ -31,8 +31,8 @@ import { useTvMode } from "@/hooks/useTvMode";
 import { useTvNavigation, closeTopTvLayer } from "@/hooks/useTvNavigation";
 import { TvSideNav } from "@/components/TvSideNav";
 import type { Language } from "@/i18n/translations";
-import { clearNativeAppData, consumeWidgetLaunch, RadioAutoPlugin } from "@/plugins/RadioAutoPlugin";
-import { runWidgetLaunch } from "@/lib/widgetLaunch";
+import { clearNativeAppData } from "@/plugins/RadioAutoPlugin";
+import { useAndroidWidgetLaunch } from "@/hooks/useAndroidWidgetLaunch";
 
 const ONBOARDING_KEY = "radiosphere_onboarded";
 function hasCompletedOnboarding(): boolean {
@@ -74,30 +74,12 @@ const Index = () => {
 
   // Cold widget taps open the WebView with a one-shot native action. Waiting for onboarding
   // avoids starting audio behind the welcome screen; consumeWidgetLaunch prevents replays.
-  useEffect(() => {
-    if (showWelcome) return;
-    const isNativeAndroid = !!(window as any).Capacitor?.isNativePlatform?.()
-      && (window as any).Capacitor?.getPlatform?.() === 'android';
-    if (!isNativeAndroid) return;
-    let cancelled = false;
-    let removeListener: (() => void) | undefined;
-    const dispatch = (launch: import('@/lib/widgetLaunch').WidgetLaunch) => {
-      if (cancelled) return;
-      void runWidgetLaunch(launch, {
-        playStation: play,
-        togglePlayback: togglePlay,
-        openAlarm: () => window.dispatchEvent(new Event(OPEN_ALARM_SETTINGS_EVENT)),
-      });
-    };
-    consumeWidgetLaunch().then(dispatch);
-    RadioAutoPlugin.addListener('widgetAction', dispatch)
-      .then(listener => {
-        if (cancelled) listener.remove();
-        else removeListener = () => listener.remove();
-      })
-      .catch(() => {});
-    return () => { cancelled = true; removeListener?.(); };
-  }, [showWelcome, play, togglePlay]);
+  useAndroidWidgetLaunch(!showWelcome, {
+    playStation: play,
+    togglePlayback: togglePlay,
+    currentStation,
+    openAlarm: () => window.dispatchEvent(new Event(OPEN_ALARM_SETTINGS_EVENT)),
+  });
 
   const handleTagClick = useCallback((tag: string) => {
     setSelectedGenre(tag);

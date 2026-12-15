@@ -20,6 +20,20 @@ describe("Android widget launch actions", () => {
     expect(h.playStation).not.toHaveBeenCalled();
   });
 
+  it("pauses or resumes the loaded station instead of reloading it on a warm tap", async () => {
+    const h = { ...handlers(), currentStation: { streamUrl: "https://stream.example/bbc" } as import("@/types/radio").RadioStation };
+    await runWidgetLaunch({ action: "toggle_playback", name: "BBC", streamUrl: "https://stream.example/bbc" }, h);
+    expect(h.togglePlayback).toHaveBeenCalledOnce();
+    expect(h.playStation).not.toHaveBeenCalled();
+  });
+
+  it("loads the widget station when the page has another station loaded", async () => {
+    const h = { ...handlers(), currentStation: { streamUrl: "https://stream.example/other" } as import("@/types/radio").RadioStation };
+    await runWidgetLaunch({ action: "toggle_playback", name: "BBC", streamUrl: "https://stream.example/bbc" }, h);
+    expect(h.playStation).toHaveBeenCalledWith(expect.objectContaining({ name: "BBC", streamUrl: "https://stream.example/bbc" }));
+    expect(h.togglePlayback).not.toHaveBeenCalled();
+  });
+
   it("opens alarm settings without starting audio", async () => {
     const h = handlers();
     await runWidgetLaunch({ action: "open_alarm" }, h);

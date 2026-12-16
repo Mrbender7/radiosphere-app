@@ -17,7 +17,7 @@ import { TimebackMachine } from "@/components/TimebackMachine";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
-import stationPlaceholder from "@/assets/station-placeholder.webp";
+import { stationPlaceholder } from "@/lib/stationArtwork";
 import tbmLogo from "@/assets/tbm-logo.webp";
 
 const MARQUEE_SPEED = 40;

@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.2",
-  "releaseNotes": "Widget Lecture : reprise de la dernière station après fermeture de l’app. Favoris : lettres A-Z ouvertes par défaut et boutons Tout ouvrir / Tout fermer dans les quatre classements.",
+  "latestVersion": "1.8.3",
+  "releaseNotes": "Nouvel artwork simplifié pour les stations sans logo, sur téléphone, Google TV, Android Auto, notifications, widget et Chromecast.",
   "forceUpdate": false
 }

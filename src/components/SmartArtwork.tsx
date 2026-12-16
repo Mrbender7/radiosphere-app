@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import stationPlaceholder from "@/assets/station-placeholder.webp";
+import { stationPlaceholder } from "@/lib/stationArtwork";
 
 interface SmartArtworkProps {
   stationId?: string;

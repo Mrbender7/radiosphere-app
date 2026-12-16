@@ -866,7 +866,7 @@ docs/                        # Privacy policy, Cast receiver HTML
 | Composant | Rôle | Détails techniques |
 |-----------|------|--------------------|
 | **`StationCard.tsx`** | Carte de station | Deux modes : **normal** (carte carrée avec artwork, nom, pays, bouton favori) et **compact** (ligne horizontale avec artwork miniature). La carte active a un border `primary` et affiche l'`AudioVisualizer` au lieu du bouton play. |
-| **`SmartArtwork.tsx`** | Image de station | Composant image avec fallback automatique vers `station-placeholder.webp` si l'URL de logo est invalide ou en erreur. Gère le `onError` de l'`<img>`. |
+| **`SmartArtwork.tsx`** | Image de station | Depuis la 1.8.3, fallback vers la sphère simplifiée de `src/lib/stationArtwork.ts` (WebP CDN 640 px, version native JPEG 512 px) si le logo est absent ou en erreur. Le même visuel couvre Android Auto, les notifications, le widget et Chromecast. |
 | **`GenreAnimations.tsx`** | Map des images de genres | Export d'un objet `genreImageMap` associant chaque genre (rock, jazz, electronic, etc.) à son image importée depuis `src/assets/genres/`. 24 genres couverts. |
 
 #### Modales & Dialogues
@@ -944,7 +944,7 @@ assets/
 │   └── 60s.png, 70s.png, 80s.png, 90s.png
 ├── new-radio-logo.png           # Logo principal de l'app
 ├── radio-sphere-logo.png        # Logo alternatif
-├── station-placeholder.webp      # Placeholder pour stations sans artwork
+├── station-placeholder.webp.asset.json  # Pointeur CDN de la sphère simplifiée (v1.8.3)
 └── tbm-logo.webp                 # Logo TimeBack Machine
 ```
 

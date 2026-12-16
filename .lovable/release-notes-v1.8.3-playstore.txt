@@ -1,0 +1,101 @@
+<en-US>
+New simplified artwork for stations without a logo, across the app, Android Auto, widgets, notifications and Chromecast.
+Widgets: resume playback after closing the app; Premium alarm controls from the home screen.
+Favorites: 4 collapsible sort modes, with Expand all / Collapse all.
+</en-US>
+
+<en-GB>
+New simplified artwork for stations without a logo, across the app, Android Auto, widgets, notifications and Chromecast.
+Widgets: resume playback after closing the app; Premium alarm controls from the home screen.
+Favourites: 4 collapsible sort modes, with Expand all / Collapse all.
+</en-GB>
+
+<fr-FR>
+Nouvel artwork simplifié pour les stations sans logo : app, Android Auto, widgets, notifications et Chromecast.
+Widgets : reprise de la lecture après fermeture de l’app ; réveil Premium contrôlable depuis l’écran d’accueil.
+Favoris : 4 classements dépliables, avec « Tout ouvrir / Tout fermer ».
+</fr-FR>
+
+<de-DE>
+Neue, vereinfachte Grafik für Sender ohne Logo in App, Android Auto, Widgets, Benachrichtigungen und Chromecast.
+Widgets: Wiedergabe nach dem Schließen fortsetzen; Premium-Wecker auf dem Startbildschirm steuern.
+Favoriten: 4 aufklappbare Sortierungen mit „Alle öffnen / Alle schließen“.
+</de-DE>
+
+<es-ES>
+Nueva imagen simplificada para emisoras sin logo en la app, Android Auto, widgets, notificaciones y Chromecast.
+Widgets: reanuda la reproducción tras cerrar la app; controla el despertador Premium desde el inicio.
+Favoritos: 4 modos desplegables con «Abrir todo / Cerrar todo».
+</es-ES>
+
+<nl-NL>
+Nieuwe vereenvoudigde artwork voor zenders zonder logo in de app, Android Auto, widgets, meldingen en Chromecast.
+Widgets: hervat afspelen na het sluiten van de app; bedien de Premium-wekker vanaf je beginscherm.
+Favorieten: 4 uitklapbare sorteermodi met «Alles openen / Alles sluiten».
+</nl-NL>
+
+<ja-JP>
+ロゴのない放送局に新しいシンプルなアートワークを採用。アプリ、Android Auto、ウィジェット、通知、Chromecastに対応。
+ウィジェット：アプリ終了後の再生再開と、ホーム画面からのPremium目覚まし操作。
+お気に入り：4つの折りたたみ式並び替えと「すべて開く／すべて閉じる」。
+</ja-JP>
+
+<zh-CN>
+为无徽标电台推出全新简洁封面，适用于应用、Android Auto、小部件、通知和Chromecast。
+小部件：关闭应用后恢复播放，并在主屏幕控制高级版闹钟。
+收藏夹：4种可折叠分类模式，支持“全部展开／全部折叠”。
+</zh-CN>
+
+<zh-TW>
+為無標誌電台推出全新簡潔封面，適用於應用程式、Android Auto、小工具、通知和Chromecast。
+小工具：關閉應用程式後恢復播放，並在主畫面控制進階版鬧鐘。
+我的最愛：4種可折疊分類模式，支援「全部展開／全部收合」。
+</zh-TW>
+
+<ar>
+غلاف جديد مبسّط للمحطات بلا شعار في التطبيق وAndroid Auto والأدوات والإشعارات وChromecast.
+الأدوات: استئناف التشغيل بعد إغلاق التطبيق والتحكم في منبّه Premium من الشاشة الرئيسية.
+المفضلة: 4 أوضاع قابلة للطي مع «فتح الكل / طي الكل».
+</ar>
+
+<hi-IN>
+बिना लोगो वाले स्टेशनों के लिए नया सरल आर्टवर्क—ऐप, Android Auto, विजेट, सूचनाओं और Chromecast में।
+विजेट: ऐप बंद करने के बाद प्लेबैक फिर शुरू करें; होम स्क्रीन से प्रीमियम अलार्म नियंत्रित करें।
+पसंदीदा: 4 कोलैप्सिबल क्रम, «सभी खोलें / सभी बंद करें» के साथ।
+</hi-IN>
+
+<ru-RU>
+Новая упрощённая обложка для станций без логотипа: приложение, Android Auto, виджеты, уведомления и Chromecast.
+Виджеты: продолжение воспроизведения после закрытия и управление Premium-будильником с главного экрана.
+Избранное: 4 режима со сворачиваемыми разделами и командами «Развернуть всё / Свернуть всё».
+</ru-RU>
+
+<pt-BR>
+Nova arte simplificada para estações sem logo no app, Android Auto, widgets, notificações e Chromecast.
+Widgets: retome a reprodução após fechar o app e controle o despertador Premium na tela inicial.
+Favoritos: 4 modos expansíveis com «Expandir tudo / Recolher tudo».
+</pt-BR>
+
+<sv-SE>
+Ny förenklad bild för stationer utan logotyp i appen, Android Auto, widgetar, aviseringar och Chromecast.
+Widgetar: återuppta uppspelning efter att appen stängts och styr Premium-väckningen från hemskärmen.
+Favoriter: 4 utfällbara sorteringar med «Öppna alla / Stäng alla».
+</sv-SE>
+
+<uk>
+Нова спрощена обкладинка для станцій без логотипа: застосунок, Android Auto, віджети, сповіщення й Chromecast.
+Віджети: відновлення відтворення після закриття та керування Premium-будильником з головного екрана.
+Обране: 4 режими зі згортанням і «Розгорнути все / Згорнути все».
+</uk>
+
+<tr-TR>
+Logosuz istasyonlar için yeni sade kapak: uygulama, Android Auto, widget’lar, bildirimler ve Chromecast.
+Widget’lar: uygulamayı kapattıktan sonra oynatmayı sürdürün; Premium alarmı ana ekrandan yönetin.
+Favoriler: «Tümünü aç / Tümünü kapat» ile 4 katlanabilir sıralama.
+</tr-TR>
+
+<pl-PL>
+Nowa uproszczona grafika dla stacji bez logo: aplikacja, Android Auto, widżety, powiadomienia i Chromecast.
+Widżety: wznawianie odtwarzania po zamknięciu aplikacji i sterowanie budzikiem Premium z ekranu głównego.
+Ulubione: 4 zwijane sortowania z «Rozwiń wszystko / Zwiń wszystko».
+</pl-PL>

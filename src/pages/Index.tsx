@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { preloadImages } from "@/lib/preloadImages";
 import tbmLogo from "@/assets/tbm-logo.webp";
-import stationPlaceholder from "@/assets/station-placeholder.webp";
+import { stationPlaceholder } from "@/lib/stationArtwork";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";

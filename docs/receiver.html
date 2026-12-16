@@ -217,6 +217,7 @@
     // ─── Genre Animation SVGs (standalone, no React) ───────────────────
     const S = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
     const W = 'white';
+    const FALLBACK_ARTWORK_URL = 'https://radiosphere1.lovable.app/__l5e/assets-v1/8243e0be-c3b0-4a09-9572-69c56c1ed3c8/station-placeholder.webp';
 
     const GENRE_SVGS = {
       "60s": `<svg viewBox="0 0 80 80" fill="none" stroke="${W}" ${S}>
@@ -420,15 +421,19 @@
             tagsEl.textContent = '';
           }
 
-          // Station icon
+          // Station icon: use the same simplified artwork for missing or broken logos.
           const iconImg = document.getElementById('miniIconImg');
-          if (imageUrl) {
-            iconImg.src = imageUrl.replace('http://', 'https://');
-            iconImg.style.display = 'block';
-            iconImg.onerror = () => { iconImg.style.display = 'none'; };
-          } else {
-            iconImg.style.display = 'none';
-          }
+          iconImg.onerror = () => {
+            if (iconImg.src !== FALLBACK_ARTWORK_URL) {
+              iconImg.src = FALLBACK_ARTWORK_URL;
+              iconImg.style.display = 'block';
+            } else {
+              iconImg.onerror = null;
+              iconImg.style.display = 'none';
+            }
+          };
+          iconImg.src = imageUrl ? imageUrl.replace('http://', 'https://') : FALLBACK_ARTWORK_URL;
+          iconImg.style.display = 'block';
 
           // Genre animation
           const genre = detectGenre(tags);

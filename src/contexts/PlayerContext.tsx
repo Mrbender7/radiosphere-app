@@ -10,6 +10,7 @@ import { notifyNativePlaybackState, playStationNative } from "@/plugins/RadioAut
 import { playTarget } from "@/lib/carPlayback";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
+import { stationPlaceholderPublicUrl } from "@/lib/stationArtwork";
 
 // Note: The old Capawesome foreground service has been removed in v2.2.9.
 // Lock screen / notification controls are now handled by the native MediaPlaybackService
@@ -285,13 +286,17 @@ export function PlayerProvider({ children, onStationPlay, isFavorite, onRemoveFa
 
   const updateMediaSession = useCallback((station: RadioStation, playing: boolean) => {
     if (!('mediaSession' in navigator)) return;
-    // Use the app's own station placeholder when no logo — ensures the notification always shows a consistent image
-    const artworkUrl = station.logo ? station.logo.replace('http://', 'https://') : new URL('/android-chrome-512x512.png', window.location.origin).href;
+    // Use the simplified station artwork when no logo — including Windows/Linux notifications.
+    const artworkUrl = station.logo ? station.logo.replace('http://', 'https://') : stationPlaceholderPublicUrl;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: station.name,
       artist: "Radio Sphere",
       album: station.country || "Live",
-      artwork: [{ src: artworkUrl, sizes: '512x512', type: 'image/png' }],
+      artwork: [{
+        src: artworkUrl,
+        sizes: station.logo ? '512x512' : '640x640',
+        type: station.logo ? 'image/png' : 'image/webp',
+      }],
     });
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }, []);

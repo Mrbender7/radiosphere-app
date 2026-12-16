@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const script = readFileSync("radiosphere_v1_8_2.ps1", "utf8");
+const script = readFileSync("radiosphere_v1_8_3.ps1", "utf8");
 const playbackWidget = readFileSync("android-auto/RadioWidgetProvider.java", "utf8");
 const alarmWidget = readFileSync("android-auto/AlarmWidgetProvider.java", "utf8");
 const playbackService = readFileSync("android-auto/RadioBrowserService.java", "utf8");

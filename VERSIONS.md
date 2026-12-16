@@ -2,6 +2,22 @@
 
 ---
 
+## v1.8.3 — Décembre 2026 — *Nouvel artwork des stations sans logo*
+
+**Statut :** En préparation — incrémentation confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **46**
+**Script :** `radiosphere_v1_8_3.ps1` (`radiosphere_v1_8_2.ps1` intact)
+
+- Nouvelle sphère simplifiée, recadrée avec une fine marge noire, pour les stations sans artwork : cartes, mini-lecteur, plein écran, historique, TimeBack Machine et Google TV.
+- Même ressource native optimisée dans Android Auto, les notifications Android et le widget Lecture ; les logos réels et la lecture restent inchangés.
+- Chromecast Web et natif reçoivent une URL HTTPS publique du nouveau visuel ; le récepteur l’affiche aussi si le logo distant échoue. Le récepteur hébergé doit être reporté séparément dans RadioSphere SITE.
+- Notifications Windows/Linux : la sphère remplace l’icône générique de l’app lorsqu’une station n’a pas de logo.
+- Images allégées : WebP 640 × 640 (26 Ko) pour l’app et JPEG 512 × 512 (33 Ko) pour Android.
+- Bienvenue et mise à jour affichent **1.8.3** ; notes Google Play dans les 17 locales.
+- À confirmer après build : rendu Android Auto, notifications, widget et vraie session Chromecast après déploiement du récepteur.
+
+---
+
 ## v1.8.2 — Décembre 2026 — *Reprise du widget Lecture et favoris*
 
 **Statut :** En préparation — incrémentation confirmée par Franck

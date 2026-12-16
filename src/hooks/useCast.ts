@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { RadioStation } from "@/types/radio";
 import { registerPlugin } from "@capacitor/core";
 import { isTv } from "@/lib/tvMode";
+import { stationPlaceholderPublicUrl } from "@/lib/stationArtwork";
 
 // Custom receiver App ID for Radio Sphere
 const CAST_APP_ID = "65257ADB";
@@ -294,7 +295,7 @@ export function useCast() {
         getCastPlugin().loadMedia({
           streamUrl: station.streamUrl,
           title: station.name,
-          logo: station.logo || "",
+          logo: station.logo || stationPlaceholderPublicUrl,
           tags: (station.tags || []).join(","),
           stationId: station.id,
         }).catch((e) =>
@@ -315,7 +316,7 @@ export function useCast() {
 
           const logoUrl = station.logo
             ? station.logo.replace("http://", "https://")
-            : `${window.location.origin}/favicon.png`;
+            : stationPlaceholderPublicUrl;
           mediaInfo.metadata.images = [new chr.cast.Image(logoUrl)];
 
           mediaInfo.customData = {

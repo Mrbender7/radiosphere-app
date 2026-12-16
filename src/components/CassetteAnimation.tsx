@@ -1,4 +1,4 @@
-import stationPlaceholder from "@/assets/station-placeholder.webp";
+import { stationPlaceholder } from "@/lib/stationArtwork";
 
 interface CassetteAnimationProps {
   duration: number;

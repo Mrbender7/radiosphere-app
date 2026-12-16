@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://radiosphere.be"><img src="https://img.shields.io/badge/Site_Web-radiosphere.be-00D4FF?style=flat-square&logo=google-chrome&logoColor=white" alt="Site Web"></a>
   <a href="https://play.google.com/store/apps/details?id=com.fhm.radiosphere"><img src="https://img.shields.io/badge/Google_Play-com.fhm.radiosphere-34A853?style=flat-square&logo=google-play&logoColor=white" alt="Google Play"></a>
-  <img src="https://img.shields.io/badge/Version-1.8.2_(45)-blue?style=flat-square" alt="Version 1.8.2 (45)">
+  <img src="https://img.shields.io/badge/Version-1.8.3_(46)-blue?style=flat-square" alt="Version 1.8.3 (46)">
   <img src="https://img.shields.io/badge/Android-Target_SDK_35-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android SDK 35">
   <img src="https://img.shields.io/badge/Google_TV-Supporté-4285F4?style=flat-square&logo=android&logoColor=white" alt="Google TV">
   <img src="https://img.shields.io/badge/Capacitor-v8-119EFF?style=flat-square&logo=capacitor&logoColor=white" alt="Capacitor 8">

@@ -9,7 +9,7 @@ import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { useTvMode } from "@/hooks/useTvMode";
 import { EqualizerModal } from "@/components/EqualizerModal";
-import stationPlaceholder from "@/assets/station-placeholder.webp";
+import { stationPlaceholder } from "@/lib/stationArtwork";
 
 const MARQUEE_SPEED = 40; // pixels per second — constant speed
 

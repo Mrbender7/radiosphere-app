@@ -1,6 +1,10 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Remplacer l’artwork de secours par la sphère simplifiée recadrée : app, TV, Android Auto, notifications, widget, Chromecast et bureau ; aperçu et 238 tests validés
+- [x] Préparer la 1.8.3 (46) : nouveau PS1, bienvenue, métadonnées, notes 17 langues, documentation et vérifications
+- [ ] Confirmer les rendus Android Auto, notifications, widget et Chromecast réel — attend le build de Franck
+- [ ] Reporter le récepteur mis à jour dans RadioSphere SITE et le déployer sur radiosphere.be — projet distinct
 - [x] Corriger le relais à froid du widget Lecture sans réveil automatique ni nouvelle permission ; tests de reprise/pause et de montage validés
 - [x] Préparer la 1.8.2 (45), PS1, bienvenue et notes Google Play dans les 17 langues (maximum 259 caractères)
 - [x] 233 tests, syntaxe des deux fichiers Java, bienvenue 1.8.2 et favoris téléphone/TV vérifiés ; build web OK

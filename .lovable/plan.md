@@ -66,6 +66,8 @@ L’icône de l’application, la bannière TV, le logo de marque et le filigran
 
 - Créer un nouvel asset CDN pour l’image Web optimisée et faire pointer tous les imports de secours vers son `.asset.json` ; utiliser `.url` dans les composants.
 - Ajouter ce média à la boucle de téléchargement local du script Android, comme pour les autres médias CDN, avant `npm run build`.
+- Conserver séparément une adresse HTTPS publique du même asset pour les métadonnées Cast : une adresse locale Capacitor ne serait pas accessible au téléviseur.
+- Faire passer le secours Windows/Linux par `MediaMetadata`, et le secours Cast Web/natif par leurs métadonnées d’image respectives, sans toucher à la résolution du flux audio.
 - Remplacer `android-auto/res/drawable/station_placeholder.jpg` par une version recadrée et optimisée, sans renommer la ressource : les six utilisations natives existantes suivront automatiquement.
 - Aucun scan d’artwork, cache réseau supplémentaire, nouvelle permission ou changement des règles de lecture n’est nécessaire.
 

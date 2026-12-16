@@ -5,6 +5,7 @@ import { RadioStation } from "@/types/radio";
 import { StationCard } from "@/components/StationCard";
 import { FavoriteEditModal } from "@/components/FavoriteEditModal";
 import { PremiumPaywallModal } from "@/components/PremiumPaywallModal";
+import { HorizontalScrollGlow } from "@/components/HorizontalScrollGlow";
 import { Heart, ArrowUp, MoreVertical, Car, Lock, ChevronDown } from "lucide-react";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
@@ -175,7 +176,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
 
       {favorites.length > 0 && (
         <>
-          <div className="flex gap-2 mb-3 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-hide">
+          <HorizontalScrollGlow className="mb-3 pb-1">
             {sortOptions.map(option => (
               <button
                 key={option.id}
@@ -192,10 +193,10 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
                 {option.premium && !isPremium && <Lock className="w-3 h-3" aria-hidden="true" />}
               </button>
             ))}
-          </div>
+          </HorizontalScrollGlow>
 
           {/* Pills de filtrage par collection */}
-          <div className="flex gap-2 mb-4 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
+          <HorizontalScrollGlow className="mb-4 pb-2">
             <button
               onClick={() => setActiveCollection("all")}
               className={cn(
@@ -238,7 +239,7 @@ export function LibraryPage({ favorites, isFavorite, onToggleFavorite }: Library
                 {!isPremium && <Lock className="w-3 h-3" />}
               </button>
             ))}
-          </div>
+          </HorizontalScrollGlow>
 
           {favoriteGroups.length > 0 && (
             <div className="flex justify-end gap-2 mb-3">

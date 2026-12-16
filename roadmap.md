@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Ajouter un halo bleu-violet aux bords masqués des deux rangées de filtres des favoris, sans changer leur ligne unique ni leur balayage ; aperçu mobile/tablette/Premium/RTL/TV et 244 tests validés
+- [x] Fournir le prompt de report du nouvel artwork Chromecast dans RadioSphere SITE
 - [x] Remplacer l’artwork de secours par la sphère simplifiée recadrée : app, TV, Android Auto, notifications, widget, Chromecast et bureau ; aperçu et 238 tests validés
 - [x] Préparer la 1.8.3 (46) : nouveau PS1, bienvenue, métadonnées, notes 17 langues, documentation et vérifications
 - [ ] Confirmer les rendus Android Auto, notifications, widget et Chromecast réel — attend le build de Franck

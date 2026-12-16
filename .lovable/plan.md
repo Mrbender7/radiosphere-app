@@ -38,12 +38,20 @@ La nouvelle ressource native sera utilisée pour :
 
 Le widget utilisera la nouvelle image lorsqu’aucun logo de station n’est disponible, avec son fond sombre et son recadrage actuels. Le widget Réveil n’affiche pas cet artwork et reste inchangé.
 
-### Surfaces laissées inchangées pour le moment
+### Chromecast
 
-En attendant la réponse sur les autres écrans :
-- Chromecast continuera à masquer l’image lorsqu’elle est absente ou en erreur ;
-- les notifications Windows/Linux conserveront l’icône actuelle de l’application ;
-- l’icône de l’application, la bannière TV, le logo de marque et le filigrane transparent des pages ne seront pas remplacés.
+- Envoyer la nouvelle image au téléviseur lorsque la station n’a pas de logo, aussi bien depuis le Cast Web que depuis le Cast natif Android.
+- Remplacer l’ancienne favicon du parcours Web par le nouvel artwork et fournir au téléviseur une adresse HTTPS publique, lisible hors de l’application.
+- Dans le récepteur, afficher ce visuel si l’image est absente ou si le logo distant échoue, au lieu de laisser la vignette vide ; prévenir toute boucle si le secours lui-même ne charge pas.
+- Reporter aussi cette modification dans **RadioSphere SITE**, qui héberge le récepteur réellement utilisé sur `radiosphere.be` : changer uniquement l’application ne mettra pas à jour la page du téléviseur.
+
+### Notifications Windows/Linux
+
+Remplacer l’icône générique de l’application par la nouvelle sphère dans les métadonnées de lecture lorsque la station n’a pas de logo. Le titre, la station, les commandes et l’état Lecture/Pause restent inchangés.
+
+### Éléments de marque conservés
+
+L’icône de l’application, la bannière TV, le logo de marque et le filigrane transparent des pages ne seront pas remplacés.
 
 ## 3. Version, packaging et documentation
 

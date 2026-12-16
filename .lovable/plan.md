@@ -77,5 +77,7 @@ L’icône de l’application, la bannière TV, le logo de marque et le filigran
 - Ajouter un test vérifiant que toutes les références Web utilisent le nouvel asset et que le script 1.8.3 embarque les deux déclinaisons.
 - Vérifier dans l’aperçu une station sans logo et une station avec une adresse d’image volontairement invalide : petites cartes, mini-lecteur, plein écran, historique et cassette.
 - Capturer le rendu téléphone, tablette et Google TV, avec les thèmes standard et Premium, sans modifier la navigation TV.
+- Tester les métadonnées Windows/Linux et Cast Web/natif avec une station sans logo, puis simuler un logo en erreur dans le récepteur Chromecast.
 - Exécuter les tests ciblés puis la suite complète et vérifier le build Web et les 17 notes de version.
-- Après compilation par Franck, vérifier sur Android : notification, écran verrouillé, widget Lecture et Android Auto, notamment après passage d’une station avec logo à une station sans logo. Ces rendus natifs ne pourront pas être validés définitivement dans le sandbox.
+- Après compilation par Franck, vérifier sur Android : notification, écran verrouillé, widget Lecture, Android Auto et vraie session Chromecast, notamment après passage d’une station avec logo à une station sans logo. Ces rendus natifs ne pourront pas être validés définitivement dans le sandbox.
+- Déployer séparément le récepteur depuis RadioSphere SITE, puis vérifier son affichage sur le téléviseur ; cette étape ne sera pas accomplie par le build Android de Radio Sphere.

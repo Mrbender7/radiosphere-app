@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Archiver dans `archives/` tous les PS1 de version antérieurs à 1.8.2, sans modifier leur contenu ; conserver 1.8.2 et 1.8.3 à la racine
 - [x] Ajouter un halo bleu-violet aux bords masqués des deux rangées de filtres des favoris, sans changer leur ligne unique ni leur balayage ; aperçu mobile/tablette/Premium/RTL/TV et 244 tests validés
 - [x] Fournir le prompt de report du nouvel artwork Chromecast dans RadioSphere SITE
 - [x] Remplacer l’artwork de secours par la sphère simplifiée recadrée : app, TV, Android Auto, notifications, widget, Chromecast et bureau ; aperçu et 238 tests validés

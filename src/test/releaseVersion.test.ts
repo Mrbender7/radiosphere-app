@@ -20,7 +20,7 @@ describe("approved Play Store release", () => {
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
-    const previous = readFileSync("radiosphere_v1_6_1.ps1", "utf8");
+    const previous = readFileSync("archives/radiosphere_v1_6_1.ps1", "utf8");
     expect(previous).toMatch(/^\$VersionCode = 32$/m);
     expect(previous).not.toMatch(/LEANBACK_LAUNCHER/);
   });

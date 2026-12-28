@@ -3,6 +3,7 @@ import { useStreamBuffer } from "@/contexts/StreamBufferContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { CassetteAnimation } from "@/components/CassetteAnimation";
+import { TimebackStatus } from "@/components/TimebackStatus";
 import { ChevronDown, Play, Pause, Square, Circle, Rewind, FastForward, Radio } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useRef, useCallback } from "react";
@@ -27,7 +28,6 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
     isRecording,
     recordingDuration,
     isLive,
-    bufferAvailable,
     currentSeekOffsetSeconds,
     maxSeekSeconds,
     maxRecordingSeconds,
@@ -183,28 +183,10 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
           isRecording={isRecording}
         />
 
-        {/* Buffer status indicator */}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-          <span className={`w-2 h-2 rounded-full ${totalBuffer > 2 ? 'bg-green-500' : 'bg-yellow-500 animate-pulse'}`} />
-          {totalBuffer > 2
-            ? `Buffer: ${formatTime(totalBuffer)} / ${formatMaxTime(maxSeekSeconds)}`
-            : t("player.bufferLoading") || "Chargement du buffer..."
-          }
-          {!isPremium && <span className="text-amber-400 ml-1">(Standard)</span>}
-        </div>
-
-        {/* Debug info */}
-        <div className="tv:hidden w-full max-w-sm rounded-lg bg-accent/30 border border-border/50 px-3 py-2 space-y-1">
-          <p className="text-[10px] font-mono text-muted-foreground">
-            <span className="text-foreground/60">Status:</span> {bufferAvailable ? '✅ Active' : '❌ Inactive'} | 
-            <span className="text-foreground/60"> Live:</span> {isLive ? '🟢' : '🔴'} | 
-            <span className="text-foreground/60"> Seek:</span> {currentSeekOffsetSeconds}s
-          </p>
-          <p className="text-[10px] font-mono text-muted-foreground">
-            <span className="text-foreground/60">Buffer:</span> {formatTime(totalBuffer)} / 5:00 | 
-            <span className="text-foreground/60"> Rec:</span> {isRecording ? `🔴 ${formatTime(recordingDuration)}` : 'Off'}
-          </p>
-        </div>
+        <TimebackStatus isPlaying={isPlaying} isLive={isLive} isRecording={isRecording}
+          bufferSeconds={totalBuffer} seekSeconds={currentSeekOffsetSeconds}
+          maxSeekSeconds={maxSeekSeconds} recordingSeconds={recordingDuration}
+          maxRecordingSeconds={maxRecordingSeconds} isPremium={isPremium} t={t} />
 
 
         {/* Transport controls */}

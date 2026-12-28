@@ -2,9 +2,24 @@
 
 ---
 
-## v1.8.3 — Décembre 2026 — *Nouvel artwork des stations sans logo*
+## v1.8.4 — 28 décembre 2026 — *TimeBack Machine : cassette et statut*
 
 **Statut :** En préparation — incrémentation confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **47**
+**Script :** `radiosphere_v1_8_4.ps1` (1.8.2 et 1.8.3 conservés à la racine)
+
+- Nouvelle cassette détaillée graphite/cuivre : étiquette avec nom de station, bobines animées et logo dynamique.
+- Un seul bandeau grand public remplace les informations debug et leur doublon : direct, pause, différé, préparation et enregistrement.
+- Textes dans les 16 langues de l’app, durées affichées selon Standard/Premium, sans modifier la lecture ou les commandes.
+- Visuel WebP optimisé (249 Ko), inclus localement dans le script Android.
+- Bienvenue et mise à jour synchronisées sur **1.8.4** ; notes Google Play dans 17 locales.
+- Aperçu téléphone/tablette/TV/RTL et états vérifiés ; 244 tests réussis avant incrémentation. AAB et appareils Android réels à confirmer après compilation.
+
+---
+
+## v1.8.3 — Décembre 2026 — *Nouvel artwork des stations sans logo*
+
+**Statut :** En ligne — confirmé par Franck le 28 décembre 2026
 **Package :** `com.fhm.radiosphere` — VersionCode **46**
 **Script :** `radiosphere_v1_8_3.ps1` (`radiosphere_v1_8_2.ps1` intact)
 

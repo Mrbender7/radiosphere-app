@@ -1,0 +1,51 @@
+<en-US>
+TimeBack Machine gets a new detailed cassette and a clearer status panel. Animated reels, live station artwork and easy-to-read playback and recording information. Standard and Premium time limits remain unchanged.
+</en-US>
+<en-GB>
+TimeBack Machine gets a new detailed cassette and a clearer status panel. Animated reels, live station artwork and easy-to-read playback and recording information. Standard and Premium time limits remain unchanged.
+</en-GB>
+<fr-FR>
+TimeBack Machine : nouvelle cassette détaillée et bandeau de statut plus clair. Bobines animées, logo de station et informations de lecture et d’enregistrement faciles à lire. Les limites Standard et Premium restent inchangées.
+</fr-FR>
+<de-DE>
+TimeBack Machine mit neuer, detailreicher Kassette und übersichtlicher Statusanzeige. Animierte Spulen, Senderlogo und klare Wiedergabe- und Aufnahmeinfos. Die Zeitlimits von Standard und Premium bleiben unverändert.
+</de-DE>
+<es-ES>
+TimeBack Machine estrena una cassette detallada y un panel de estado más claro. Bobinas animadas, logo de la emisora e información de reproducción y grabación fácil de leer. Los límites Standard y Premium no cambian.
+</es-ES>
+<ar>
+تصميم جديد مفصل للكاسيت في TimeBack Machine ولوحة حالة أوضح. بكرات متحركة وشعار المحطة ومعلومات سهلة القراءة عن التشغيل والتسجيل. تبقى الحدود الزمنية لـ Standard وPremium دون تغيير.
+</ar>
+<zh-CN>
+TimeBack Machine 焕新：更精致的磁带外观和更清晰的状态面板。动态卷轴、电台标志，以及易读的播放和录音信息。Standard 和 Premium 的时长限制保持不变。
+</zh-CN>
+<zh-TW>
+TimeBack Machine 全新設計：更精緻的卡帶外觀與更清楚的狀態面板。動態捲軸、電台標誌，以及易讀的播放與錄音資訊。Standard 和 Premium 的時間限制維持不變。
+</zh-TW>
+<hi-IN>
+TimeBack Machine में नई विस्तृत कैसेट और अधिक स्पष्ट स्थिति पैनल। घूमती रीलें, स्टेशन लोगो और आसानी से पढ़ी जाने वाली प्लेबैक व रिकॉर्डिंग जानकारी। Standard और Premium की समय सीमाएँ नहीं बदली हैं।
+</hi-IN>
+<ja-JP>
+TimeBack Machine のカセットを精緻なデザインに刷新し、状態表示をわかりやすくしました。回転するリール、放送局ロゴ、見やすい再生・録音情報。Standard と Premium の時間制限は変わりません。
+</ja-JP>
+<nl-NL>
+TimeBack Machine heeft een nieuwe gedetailleerde cassette en een duidelijker statuspaneel. Bewegende spoelen, zenderlogo en goed leesbare afspeel- en opnamegegevens. De tijdslimieten van Standard en Premium blijven gelijk.
+</nl-NL>
+<pl-PL>
+TimeBack Machine z nową, szczegółową kasetą i czytelniejszym panelem stanu. Animowane szpule, logo stacji oraz przejrzyste informacje o odtwarzaniu i nagrywaniu. Limity czasu Standard i Premium pozostają bez zmian.
+</pl-PL>
+<pt-BR>
+TimeBack Machine ganha uma fita cassete detalhada e um painel de status mais claro. Bobinas animadas, logo da estação e informações de reprodução e gravação fáceis de ler. Os limites Standard e Premium não mudam.
+</pt-BR>
+<ru-RU>
+Новый детальный дизайн кассеты и понятная панель состояния TimeBack Machine. Вращающиеся катушки, логотип станции и удобная информация о воспроизведении и записи. Лимиты времени Standard и Premium не изменились.
+</ru-RU>
+<sv-SE>
+TimeBack Machine får en ny detaljrik kassett och en tydligare statuspanel. Animerade spolar, stationslogotyp och lättläst information om uppspelning och inspelning. Tidsgränserna för Standard och Premium är oförändrade.
+</sv-SE>
+<tr-TR>
+TimeBack Machine için ayrıntılı yeni kaset ve daha anlaşılır durum paneli. Hareketli makaralar, istasyon logosu ve kolay okunan oynatma ve kayıt bilgileri. Standard ve Premium süre sınırları değişmedi.
+</tr-TR>
+<uk>
+Новий деталізований дизайн касети та зрозуміла панель стану TimeBack Machine. Анімовані котушки, логотип станції та зручна інформація про відтворення й запис. Часові обмеження Standard і Premium не змінилися.
+</uk>

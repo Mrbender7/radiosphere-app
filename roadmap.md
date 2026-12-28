@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Préparer la 1.8.4 (47) : nouveau PS1, bienvenue et métadonnées vérifiées dans l’aperçu, notes 17 locales (227 caractères maximum), documentation, 244 tests réussis
 - [x] Refaire la cassette de la TimeBack Machine avec un visuel détaillé et un bandeau grand public ; aperçu téléphone/tablette/TV/RTL et états Standard/Premium vérifiés, 244 tests réussis, version inchangée
 - [x] 24 visuels Play Store en anglais sur le modèle Collection Sphere (6 téléphone, 6 tablette 7", 6 tablette 10", 6 Android TV), un ZIP par catégorie, avec des radios aux visuels soignés (DPark Main Stream, Radio Disney Paris…)
 - [x] Archiver dans `archives/` tous les PS1 de version antérieurs à 1.8.2, sans modifier leur contenu ; conserver 1.8.2 et 1.8.3 à la racine

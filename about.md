@@ -669,6 +669,11 @@ raw title -> SongTitleCleaner (Java) -> MediaSession title = song, artist = stat
 
 ## 11. TimeBack Machine (Stream Buffer)
 
+### Visual refresh — v1.8.4 (47)
+
+The cassette uses `src/assets/timeback-cassette-shell.webp.asset.json` (optimized 249 KB WebP), with live station label, logo and animated reels in `CassetteAnimation`. `TimebackStatus` replaces the debug panel with localized playback/recording status and actual Standard/Premium durations. Audio and transport logic are unchanged. `radiosphere_v1_8_4.ps1` bundles the cassette locally for Capacitor before the web build. Preview layouts and states were verified; native device validation still requires the Android build.
+
+
 **File**: `src/contexts/StreamBufferContext.tsx`
 
 ### How It Works

@@ -2,9 +2,21 @@
 
 ---
 
-## v1.8.4 — 28 décembre 2026 — *TimeBack Machine : cassette et statut*
+## v1.8.5 — 28 décembre 2026 — *TimeBack Machine : bobines continues et stabilité Android*
 
 **Statut :** En préparation — incrémentation confirmée par Franck
+**Package :** `com.fhm.radiosphere` — VersionCode **48**
+**Script :** `radiosphere_v1_8_5.ps1` (1.8.2, 1.8.3 et 1.8.4 conservés à la racine)
+
+- Les deux bobines de la cassette TimeBack Machine tournent désormais dès que la lecture est active (direct, retour arrière et plus vite en enregistrement), avec des durées stables sans à-coups et un arrêt sur place en pause.
+- Fin des flashs entre la TimeBack Machine et le lecteur plein écran sur Android : le lecteur sous-jacent et sa vidéo décorative sont mis en pause et masqués tant que la TimeBack Machine est ouverte, et l’ombre portée est isolée sur la coque statique.
+- Bienvenue et mise à jour synchronisées sur **1.8.5** ; notes Google Play dans 17 locales (`docs/release-notes/1.8.5.txt`).
+
+---
+
+## v1.8.4 — 28 décembre 2026 — *TimeBack Machine : cassette et statut*
+
+**Statut :** Publiée — confirmé par Franck le 28 décembre 2026
 **Package :** `com.fhm.radiosphere` — VersionCode **47**
 **Script :** `radiosphere_v1_8_4.ps1` (1.8.2 et 1.8.3 conservés à la racine)
 

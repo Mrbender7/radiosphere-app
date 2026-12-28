@@ -1,0 +1,51 @@
+<en-US>
+TimeBack Machine: both cassette reels now spin smoothly whenever radio is playing, and display flashes between TimeBack Machine and the full-screen player are fixed.
+</en-US>
+<en-GB>
+TimeBack Machine: both cassette reels now spin smoothly whenever radio is playing, and display flashes between TimeBack Machine and the full-screen player are fixed.
+</en-GB>
+<fr-FR>
+TimeBack Machine : les deux bobines de la cassette tournent désormais avec fluidité dès que la radio joue, et les flashs d’affichage avec le lecteur plein écran sont corrigés.
+</fr-FR>
+<de-DE>
+TimeBack Machine: Beide Kassettenrollen drehen sich nun flüssig während der Wiedergabe, und kurzes Aufblitzen zwischen TimeBack Machine und Vollbildplayer wurde behoben.
+</de-DE>
+<es-ES>
+TimeBack Machine: los dos carretes del casete giran ahora con fluidez mientras suena la radio, y se corrigen los parpadeos con el reproductor a pantalla completa.
+</es-ES>
+<ar>
+آلة العودة بالزمن: تدور بكرتا الكاسيت الآن بسلاسة أثناء تشغيل الراديو، وتم إصلاح الوميض بين آلة العودة بالزمن ومشغّل ملء الشاشة.
+</ar>
+<zh-CN>
+TimeBack Machine：收音机播放时磁带双卷轴现已顺畅转动，并修复了与全屏播放器之间的画面闪烁问题。
+</zh-CN>
+<zh-TW>
+TimeBack Machine：電台播放時卡帶雙捲軸現已流暢轉動，並修正與全螢幕播放器之間的畫面閃爍問題。
+</zh-TW>
+<hi-IN>
+TimeBack Machine: रेडियो चलते समय अब कैसेट की दोनों रील्स स्मूद घूमती हैं, और फुल-स्क्रीन प्लेयर के साथ स्क्रीन फ्लैश की समस्या ठीक कर दी गई है।
+</hi-IN>
+<ja-JP>
+TimeBack Machine：ラジオ再生中にカセットの両リールが滑らかに回転するようになり、フルスクリーンプレイヤーとの表示のちらつきを修正しました。
+</ja-JP>
+<nl-NL>
+TimeBack Machine: beide cassettespoelen draaien nu vloeiend zodra de radio speelt, en flitsen tussen TimeBack Machine en de volledige speler zijn opgelost.
+</nl-NL>
+<pl-PL>
+TimeBack Machine: obie szpulki kasety obracają się teraz płynnie podczas odtwarzania radia, a migotanie względem odtwarzacza pełnoekranowego zostało naprawione.
+</pl-PL>
+<pt-BR>
+TimeBack Machine: os dois carretéis da fita agora giram suavemente sempre que o rádio toca, e os flashes de tela com o player em tela cheia foram corrigidos.
+</pt-BR>
+<ru-RU>
+TimeBack Machine: обе катушки кассеты теперь плавно вращаются при воспроизведении радио, а мерцание с полноэкранным плеером устранено.
+</ru-RU>
+<sv-SE>
+TimeBack Machine: båda kassettspolarna snurrar nu jämnt när radion spelar, och skärmblinkningar mot helskärmsspelaren har åtgärdats.
+</sv-SE>
+<tr-TR>
+TimeBack Machine: radyo çalarken iki kaset makarası artık akıcı şekilde dönüyor ve tam ekran oynatıcıyla yaşanan ekran parlamaları giderildi.
+</tr-TR>
+<uk>
+TimeBack Machine: обидві котушки касети тепер плавно обертаються під час відтворення радіо, а мерехтіння з повноекранним плеєром усунуто.
+</uk>

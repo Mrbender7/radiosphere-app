@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.4",
-  "releaseNotes": "TimeBack Machine embellie : nouvelle cassette détaillée et bandeau de statut plus clair, avec les durées Standard et Premium.",
+  "latestVersion": "1.8.5",
+  "releaseNotes": "TimeBack Machine : rotation continue et fluide des bobines de la cassette et affichage stabilisé sans flash sur Android.",
   "forceUpdate": false
 }

@@ -673,6 +673,9 @@ raw title -> SongTitleCleaner (Java) -> MediaSession title = song, artist = stat
 
 The cassette uses `src/assets/timeback-cassette-shell.webp.asset.json` (optimized 249 KB WebP), with live station label, logo and animated reels in `CassetteAnimation`. `TimebackStatus` replaces the debug panel with localized playback/recording status and actual Standard/Premium durations. Audio and transport logic are unchanged. `radiosphere_v1_8_4.ps1` bundles the cassette locally for Capacitor before the web build. Preview layouts and states were verified; native device validation still requires the Android build.
 
+### Reel rotation & overlay stability — v1.8.5 (48)
+
+`CassetteAnimation` spins both reels smoothly whenever `isPlaying` is true (live, rewound and slightly faster while recording) with stable CSS durations and `animation-play-state: paused` on pause, while isolating `drop-shadow` on the static shell image. `FullScreenPlayer` hides its player layer and suspends `ShibaPlayerAnimation` while `TimebackMachine` is open to eliminate Android WebView compositing flashes. `radiosphere_v1_8_5.ps1` packages v1.8.5 (48).
 
 **File**: `src/contexts/StreamBufferContext.tsx`
 

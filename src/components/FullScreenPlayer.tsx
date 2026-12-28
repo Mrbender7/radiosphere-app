@@ -34,6 +34,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
 
   const [showTimeback, setShowTimeback] = useState(false);
+  const [skipPlayerEntryAnim, setSkipPlayerEntryAnim] = useState(false);
   const [showEqualizer, setShowEqualizer] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [lastRecording, setLastRecording] = useState<{ blob: Blob; fileName: string } | null>(null);
@@ -178,7 +179,12 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   };
 
   return (
-    <div data-tv-player className="fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto animate-in slide-in-from-bottom duration-300">
+    <>
+    <div
+      data-tv-player
+      aria-hidden={showTimeback}
+      className={`fixed inset-0 z-50 bg-black flex flex-col overflow-y-auto ${skipPlayerEntryAnim ? "" : "animate-in slide-in-from-bottom duration-300"} ${showTimeback ? "hidden" : ""}`}
+    >
       {/* Header */}
       <div data-tv-player-header className="relative flex items-start justify-between px-4 pb-2" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
         <button
@@ -329,7 +335,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
 
         {/* Shiba (centered full width) with volume slider absolutely on the right */}
         <div data-tv-player-shiba className="relative w-full">
-          <ShibaPlayerAnimation />
+          <ShibaPlayerAnimation suspended={showTimeback} />
 
           {/* Vertical volume slider — vertically centered on Shiba, on the right */}
           <div className="tv:hidden absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" style={{ height: '160px' }}>
@@ -359,7 +365,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
 
           <div className="relative">
             <button
-              onClick={() => setShowTimeback(true)}
+              onClick={() => { setSkipPlayerEntryAnim(true); setShowTimeback(true); }}
               className={`w-[4.5rem] h-[4.5rem] rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
                 bufferAvailable
                   ? "animate-tbm-glow"
@@ -387,6 +393,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
         </div>
 
       </div>
+    </div>
 
       {/* Timeback Machine overlay */}
       {showTimeback && (
@@ -425,6 +432,6 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -95,7 +95,7 @@
 }
 
 @layer components {
-  .timeback-cassette { filter: drop-shadow(0 12px 20px hsl(0 0% 0% / 0.6)); }
+  .timeback-cassette-shell { filter: drop-shadow(0 12px 20px hsl(0 0% 0% / 0.6)); }
   .timeback-cassette-label { color: hsl(var(--timeback-ink)); }
   .timeback-reel {
     background: repeating-conic-gradient(from 0deg, hsl(30 12% 18%) 0deg 2deg, hsl(30 10% 10%) 2deg 9deg);
@@ -120,6 +120,7 @@
 }
 .cassette-reel-spin {
   animation: cassette-spin 3s linear infinite;
+  will-change: transform;
 }
 
 /* REC blink */

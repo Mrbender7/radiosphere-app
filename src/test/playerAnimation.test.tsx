@@ -57,4 +57,18 @@ describe("full-player animation playback", () => {
     expect(play).toHaveBeenCalledTimes(2);
     expect(video.currentTime).toBe(1.25);
   });
+
+  it("pauses when suspended by an overlay and resumes when visible again", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    playback.isPlaying = true;
+    const { rerender } = render(<ShibaPlayerAnimation suspended={false} />);
+    expect(play).toHaveBeenCalledTimes(1);
+
+    rerender(<ShibaPlayerAnimation suspended={true} />);
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    rerender(<ShibaPlayerAnimation suspended={false} />);
+    expect(play).toHaveBeenCalledTimes(2);
+  });
 });

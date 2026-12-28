@@ -159,7 +159,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
   if (!currentStation) return null;
 
   return (
-    <div className="fixed inset-0 z-[55] bg-gradient-to-b from-[hsl(220,15%,6%)] via-[hsl(220,10%,8%)] to-[hsl(220,15%,4%)] flex flex-col animate-in slide-in-from-bottom duration-300 overflow-hidden">
+    <div className="fixed inset-0 z-[55] isolate bg-[hsl(220,15%,6%)] bg-gradient-to-b from-[hsl(220,15%,6%)] via-[hsl(220,10%,8%)] to-[hsl(220,15%,4%)] flex flex-col animate-in slide-in-from-bottom duration-300 overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-4" style={{ paddingTop: "max(env(safe-area-inset-top, 24px), 1.5rem)" }}>
         <button onClick={onClose} data-tv-close className="p-2 -ml-2">
@@ -179,7 +179,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
           stationName={currentStation.name}
           stationLogo={currentStation.logo}
           size="large"
-          isSpinning={isPlaying && (!isLive || isRecording)}
+          isSpinning={isPlaying}
           isRecording={isRecording}
         />
 

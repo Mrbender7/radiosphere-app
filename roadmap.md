@@ -3,7 +3,7 @@
 ## Demandes actuelles
 - [x] Séparer l’enregistrement du tampon glissant, préserver le début et proposer la sauvegarde après arrêt automatique ; 260 tests et sauvegarde web simulée validés, version inchangée
 - [ ] Confirmer un enregistrement long sur téléphone, écran éteint — attend compilation et essai de Franck
-- [ ] Choisir les nouvelles limites Premium — attend la réponse de Franck (actuellement 5 min / 30 min)
+- [x] Limites Premium confirmées par Franck : conserver 5 min de retour arrière / 30 min d’enregistrement, sans extension pour cette correction
 - [x] Fiche infos Radio Browser depuis le « i » du plein écran, modale égaliseur opaque standard/Premium, version 1.8.6 (49), 17 notes Google Play ; 254 tests, syntaxe PS1 et aperçu téléphone/bureau/TV validés
 - [ ] Confirmer la 1.8.6 sur Android réel (modales et Retour, égaliseur et nouveaux boutons) — attend compilation Windows et essai de Franck
 - [x] Nouveaux visuels Lecture/Pause et Égaliseur dans les deux lecteurs ; aucun contour noir ajouté, halos synchronisés même après démarrage décalé du buffer ; aperçu téléphone et 251 tests validés, version inchangée

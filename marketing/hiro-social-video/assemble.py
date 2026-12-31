@@ -141,7 +141,10 @@ def main() -> None:
     ap.add_argument("--clip", required=True, help="Spoken Hiro MP4 clip")
     ap.add_argument("--cues", required=True, help="JSON list of {start, end, text}")
     ap.add_argument("--endcard", required=True, help="Endcard PNG or MP4")
-    ap.add_argument("--endcard-seconds", type=float, default=3.0)
+    ap.add_argument("--endcard-seconds", type=float, default=0.0, help="0 = full outro video duration (or 3.0s for PNG)")
+    ap.add_argument("--clip-fade-out", type=float, default=0.25, help="Quick fade-out at end of Hiro clip before outro")
+    ap.add_argument("--outro-fade-in", type=float, default=0.35, help="Quick fade-in at start of outro")
+    ap.add_argument("--outro-fade-out", type=float, default=0.40, help="Quick fade-out at end of outro")
     ap.add_argument("--font", default="/tmp/fonts/Outfit.ttf")
     ap.add_argument("--out-mp4", required=True)
     ap.add_argument("--out-srt", required=True)
@@ -162,6 +165,11 @@ def main() -> None:
 
         # 2. Prepare 1080x1920 30fps Hiro segment (no audio yet)
         hiro_vid = str(tmp / "hiro_1080.mp4")
+        hiro_vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30"
+        if args.clip_fade_out > 0 and clip_dur > args.clip_fade_out:
+            fade_st = max(0.0, clip_dur - args.clip_fade_out)
+            hiro_vf += f",fade=t=out:st={fade_st:.3f}:d={args.clip_fade_out:.3f}"
+        hiro_vf += ",format=yuv420p"
         run(
             [
                 "ffmpeg",
@@ -172,7 +180,7 @@ def main() -> None:
                 args.clip,
                 "-an",
                 "-vf",
-                f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30,format=yuv420p",
+                hiro_vf,
                 "-c:v",
                 "libx264",
                 "-crf",
@@ -187,6 +195,13 @@ def main() -> None:
         end_vid = str(tmp / "endcard_1080.mp4")
         end_ext = Path(args.endcard).suffix.lower()
         if end_ext in (".png", ".jpg", ".jpeg", ".webp"):
+            end_dur = args.endcard_seconds if args.endcard_seconds > 0 else 3.0
+            end_vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30"
+            if args.outro_fade_in > 0:
+                end_vf += f",fade=t=in:st=0:d={args.outro_fade_in:.3f}"
+            if args.outro_fade_out > 0 and end_dur > args.outro_fade_out:
+                end_vf += f",fade=t=out:st={max(0.0, end_dur - args.outro_fade_out):.3f}:d={args.outro_fade_out:.3f}"
+            end_vf += ",format=yuv420p"
             run(
                 [
                     "ffmpeg",
@@ -196,11 +211,11 @@ def main() -> None:
                     "-loop",
                     "1",
                     "-t",
-                    f"{args.endcard_seconds:.3f}",
+                    f"{end_dur:.3f}",
                     "-i",
                     args.endcard,
                     "-vf",
-                    f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30,format=yuv420p",
+                    end_vf,
                     "-c:v",
                     "libx264",
                     "-crf",
@@ -211,24 +226,32 @@ def main() -> None:
                 ]
             )
         else:
-            # Use the last N seconds of the outro video so the final logo + badge hold cleanly
             outro_dur = probe_duration(args.endcard)
-            start_t = max(0.0, outro_dur - args.endcard_seconds)
+            if args.endcard_seconds > 0 and args.endcard_seconds < outro_dur:
+                start_t = max(0.0, outro_dur - args.endcard_seconds)
+                end_dur = args.endcard_seconds
+                trim_args = ["-ss", f"{start_t:.3f}", "-t", f"{end_dur:.3f}"]
+            else:
+                end_dur = outro_dur
+                trim_args = []
+            end_vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30"
+            if args.outro_fade_in > 0:
+                end_vf += f",fade=t=in:st=0:d={args.outro_fade_in:.3f}"
+            if args.outro_fade_out > 0 and end_dur > args.outro_fade_out:
+                end_vf += f",fade=t=out:st={max(0.0, end_dur - args.outro_fade_out):.3f}:d={args.outro_fade_out:.3f}"
+            end_vf += ",format=yuv420p"
             run(
                 [
                     "ffmpeg",
                     "-y",
                     "-v",
                     "error",
-                    "-ss",
-                    f"{start_t:.3f}",
-                    "-t",
-                    f"{args.endcard_seconds:.3f}",
+                    *trim_args,
                     "-i",
                     args.endcard,
                     "-an",
                     "-vf",
-                    f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps=30,format=yuv420p",
+                    end_vf,
                     "-c:v",
                     "libx264",
                     "-crf",
@@ -240,7 +263,7 @@ def main() -> None:
             )
 
         # 4. Concatenate Hiro + silent endcard, pad audio with silence for endcard
-        total_dur = clip_dur + args.endcard_seconds
+        total_dur = clip_dur + end_dur
         clean_mp4 = args.out_clean_mp4 or str(tmp / "clean_cut.mp4")
         Path(clean_mp4).parent.mkdir(parents=True, exist_ok=True)
         run(

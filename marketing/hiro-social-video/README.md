@@ -5,8 +5,8 @@ Kit réutilisable pour les annonces **Radio Sphere** sur Facebook, Instagram Ree
 ## Fichiers conservés tels quels
 - `hiro-studio-master.png` — Image maître de Hiro au bureau studio (sans sous-titres). Ne jamais modifier ses traits, son casque, son sweat, sa montre ni le décor.
 - `endcard-radio-sphere.png` — Carte de fin fixe (logo Radio Sphere + Hiro en signe V + badge Google Play).
-- `outro-radio-sphere.mp4` — Outro animée officielle (5 s, coupée à 3–5 s et rendue muette au montage).
-- `assemble.py` — Script d'assemblage (sous-titres PIL dans la zone de sécurité, normalisation voix `-14 LUFS`, carte de fin muette, export `.mp4` + `.srt` UTF-8).
+- `outro-radio-sphere.mp4` — Outro animée officielle complète (5 s, rendue muette au montage avec fondu rapide en entrée ~0,35 s et en sortie ~0,40 s).
+- `assemble.py` — Script d'assemblage (sous-titres PIL dans la zone de sécurité, normalisation voix `-14 LUFS`, outro complète muette avec fondus rapides début/fin, export `.mp4` + `.srt` UTF-8).
 
 ## Règles permanentes
 - **Voix officielle de Hiro** : ElevenLabs `Haseeb - Social Media & App` (`voice_id: DfyC3OvvfERKzYGchkdL`, modèle `eleven_multilingual_v2`).

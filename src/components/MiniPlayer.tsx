@@ -28,12 +28,14 @@ export function MiniPlayer() {
 
   useEffect(() => {
     const container = textContainerRef.current;
-    if (!container) return;
+    const measurer = measureRef.current;
+    if (!container || !measurer) return;
+    let active = true;
     const check = () => {
-      if (measureRef.current && container) {
-        const textWidth = measureRef.current.scrollWidth;
+      if (active) {
+        const textWidth = measurer.getBoundingClientRect().width;
         const containerWidth = container.clientWidth;
-        const overflow = textWidth > containerWidth;
+        const overflow = textWidth - containerWidth > 1;
         setNeedsMarquee(overflow);
         if (overflow) {
           setMarqueeDuration(textWidth / MARQUEE_SPEED);
@@ -42,8 +44,11 @@ export function MiniPlayer() {
     };
     const observer = new ResizeObserver(check);
     observer.observe(container);
+    observer.observe(measurer);
     check();
+    void document.fonts.ready.then(check);
     return () => {
+      active = false;
       observer.disconnect();
     };
   }, [currentStation?.name]);
@@ -54,6 +59,7 @@ export function MiniPlayer() {
 
   return (
     <div
+      data-testid="mini-player"
       className="fixed left-0 right-0 tv:start-[5.5rem] z-30 flex items-center gap-3 px-4 py-2 bg-secondary/80 backdrop-blur-lg border-t border-border cursor-pointer"
       style={{ bottom: tv ? 0 : 'calc(56px + max(env(safe-area-inset-bottom, 0px), 12px))' }}
       onClick={openFullScreen}
@@ -83,12 +89,12 @@ export function MiniPlayer() {
             }
           </p>
         </div>
-        <div className="text-xs text-muted-foreground flex items-center gap-1 min-w-0 h-4 overflow-hidden">
+        <div className="text-xs text-muted-foreground flex items-center gap-1 min-w-0 h-4 overflow-hidden whitespace-nowrap">
           {isCasting && (
             <>
-              <Cast className="w-3 h-3 text-primary" />
-              <span className="text-primary font-medium">{castDeviceName || 'Cast'}</span>
-              <span>•</span>
+              <Cast className="w-3 h-3 shrink-0 text-primary" />
+              <span className="text-primary font-medium truncate">{castDeviceName || 'Cast'}</span>
+              <span className="shrink-0">•</span>
             </>
           )}
           {song ? (
@@ -97,7 +103,11 @@ export function MiniPlayer() {
               <SongTitleMarquee text={song.display} />
             </span>
           ) : (
-            currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''
+            currentStation.tags.length > 0 ? (
+              <span data-testid="mini-player-tags" className="flex flex-1 min-w-0 items-center">
+                <SongTitleMarquee text={currentStation.tags.slice(0, 2).join(' • ')} />
+              </span>
+            ) : ''
           )}
         </div>
       </div>

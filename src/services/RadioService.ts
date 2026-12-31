@@ -430,3 +430,34 @@ export const radioBrowserProvider: RadioProvider = {
     }
   },
 };
+
+/** Fetch the live total station count from Radio Browser /json/stats across mirrors. */
+export async function fetchStationCount(externalSignal?: AbortSignal): Promise<number | null> {
+  const allMirrors = await getMirrors();
+  const available = allMirrors.filter(m => !isBlacklisted(m));
+  const pool = available.length > 0 ? available : allMirrors;
+  const mirrors = cachedWorkingMirror && pool.includes(cachedWorkingMirror)
+    ? [cachedWorkingMirror, ...pool.filter(m => m !== cachedWorkingMirror)]
+    : pool;
+
+  for (const mirror of mirrors.slice(0, Math.min(MAX_MIRROR_ATTEMPTS, mirrors.length))) {
+    if (externalSignal?.aborted) return null;
+    try {
+      const signal = createTimeoutSignal(externalSignal);
+      const res = await fetch(`${mirror}/json/stats`, {
+        headers: { "User-Agent": USER_AGENT },
+        signal,
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const count = typeof data?.stations === "number" ? Math.round(data.stations) : NaN;
+      if (Number.isFinite(count) && count > 0) {
+        cachedWorkingMirror = mirror;
+        return count;
+      }
+    } catch {
+      // Try next mirror silently
+    }
+  }
+  return null;
+}

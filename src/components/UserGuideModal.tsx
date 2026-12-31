@@ -4,6 +4,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { BookOpen, Home, Search, Heart, Settings, ChevronDown, Moon, Car, Cast, Crown, ShieldAlert, RefreshCw, Rewind, Wifi, Database, Globe, ExternalLink, FolderHeart, AlarmClock, Music2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requestAllPermissions } from "@/utils/permissions";
+import { formatStationCount, useStationCount } from "@/lib/stationCount";
 import shibaRoyal from "@/assets/shiba-royal.png";
 
 const SECTIONS = [
@@ -30,14 +31,15 @@ interface UserGuideModalProps {
 }
 
 export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const stationCount = useStationCount();
   const [open, setOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   const toggle = (id: string) => setOpenSection(prev => (prev === id ? null : id));
 
   const handleReRequestPermissions = async () => {
-    await requestAllPermissions();
+    await requestAllPermissions({ notify: true });
   };
 
   return (
@@ -86,7 +88,9 @@ export function UserGuideModal({ onReopenWelcome }: UserGuideModalProps) {
                   )}
                 >
                   <p className="text-xs text-muted-foreground leading-relaxed px-3.5 pb-2">
-                    {t(contentKey)}
+                    {isRadioSource
+                      ? t(contentKey).replace("{count}", formatStationCount(stationCount, language))
+                      : t(contentKey)}
                   </p>
                   {isPermissions && isOpen && (
                     <div className="flex flex-col gap-2 px-3.5 pb-3.5">

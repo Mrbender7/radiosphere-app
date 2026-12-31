@@ -3,7 +3,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 import { ChevronRight } from "lucide-react";
-import podcastSphereLogo from "@/assets/podcastsphere-logo.png";
+import podcastSphereLogo from "@/assets/podcast-sphere-transparent.png.asset.json";
 
 interface OtherAppsModalProps {
   open: boolean;
@@ -14,7 +14,7 @@ const APPS = [
   {
     id: "podcastsphere",
     name: "Podcast Sphere",
-    logo: podcastSphereLogo,
+    logo: podcastSphereLogo.url,
     url: "https://play.google.com/store/apps/details?id=com.fhm.podcastsphere",
   },
 ];
@@ -51,7 +51,7 @@ export function OtherAppsModal({ open, onOpenChange }: OtherAppsModalProps) {
               <img
                 src={app.logo}
                 alt={app.name}
-                className="w-14 h-14 rounded-xl object-cover shrink-0 shadow-md"
+                className="w-14 h-14 object-contain shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-foreground truncate">{app.name}</p>

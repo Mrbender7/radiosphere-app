@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+import radioSphereLogo from "@/assets/welcome-radio-sphere.png.asset.json";
 import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, ExternalLink } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { requestAllPermissions } from "@/utils/permissions";
+import { formatStationCount, useStationCount } from "@/lib/stationCount";
 import { isTv } from "@/lib/tvMode";
 import { useTvMode } from "@/hooks/useTvMode";
 import type { Language } from "@/i18n/translations";
@@ -28,6 +29,7 @@ const FEATURE_KEYS = ["welcome.stations", "welcome.search", "welcome.favExport",
 export function WelcomePage({ onComplete }: WelcomePageProps) {
   const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLanguage);
   const t = (key: string) => translations[selectedLang][key] ?? key;
+  const stationCount = useStationCount();
   const isRtl = isRTL(selectedLang);
   const tv = useTvMode();
 
@@ -42,7 +44,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
 
   const handleContinue = async () => {
     // A television has no notification shade to ask about
-    if (!isTv()) await requestAllPermissions();
+    if (!isTv()) await requestAllPermissions({ notify: false });
     onComplete(selectedLang);
   };
 
@@ -52,9 +54,9 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
       <div className="relative mb-6">
         <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl scale-150 animate-pulse" />
         <img
-          src={radioSphereLogo}
+          src={radioSphereLogo.url}
           alt="Radio Sphere"
-          className="w-24 h-24 rounded-2xl relative z-10 mix-blend-screen animate-logo-glow"
+          className="w-24 h-24 object-contain relative z-10 animate-logo-glow"
         />
       </div>
 
@@ -70,6 +72,9 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
       <div className="tv:hidden grid grid-cols-2 gap-3 w-full max-w-xs mb-10">
         {FEATURE_KEYS.map((key, i) => {
           const Icon = FEATURE_ICONS[i];
+          const label = key === "welcome.stations"
+            ? t(key).replace("{count}", formatStationCount(stationCount, selectedLang))
+            : t(key);
           return (
             <div
               key={key}
@@ -77,7 +82,7 @@ export function WelcomePage({ onComplete }: WelcomePageProps) {
             >
               <Icon className="w-4 h-4 text-primary shrink-0" />
               <span className="text-xs font-medium text-foreground text-start leading-tight">
-                {t(key)}
+                {label}
               </span>
             </div>
           );

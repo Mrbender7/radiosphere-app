@@ -5,7 +5,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 // Premium context no longer needed here - TBM accessible to all
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
+import { ChevronDown, Heart, Loader2, Share2, Cast, Radio, Download, Music2, History, Lock } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
 import { usePodcastMatch } from "@/hooks/usePodcastMatch";
 import { PodcastSphereButton } from "@/components/PodcastSphereLink";
@@ -17,6 +17,9 @@ import { TimebackMachine } from "@/components/TimebackMachine";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import { toast } from "sonner";
 import { stationPlaceholder } from "@/lib/stationArtwork";
+import playButtonAsset from "@/assets/player-play.webp.asset.json";
+import pauseButtonAsset from "@/assets/player-pause.png.asset.json";
+import equalizerButtonAsset from "@/assets/player-equalizer.png.asset.json";
 import tbmButtonAsset from "@/assets/timeback-button-transparent.png.asset.json";
 
 const MARQUEE_SPEED = 40;
@@ -37,6 +40,16 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   const [showEqualizer, setShowEqualizer] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [lastRecording, setLastRecording] = useState<{ blob: Blob; fileName: string } | null>(null);
+
+  const controlsRef = useRef<HTMLDivElement>(null);
+  // A shared document clock keeps both halos in phase even if buffering starts later.
+  useEffect(() => {
+    controlsRef.current?.getAnimations({ subtree: true }).forEach(animation => {
+      if (animation instanceof CSSAnimation && animation.animationName === "player-control-breathe") {
+        animation.startTime = 0;
+      }
+    });
+  }, [isFullScreen, isPlaying, bufferAvailable, showTimeback]);
 
   // Marquee
   const textContainerRef = useRef<HTMLDivElement>(null);
@@ -338,40 +351,34 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
         </div>
 
         {/* Controls: Play/Pause + TBM + EQ, with matching button sizes */}
-        <div data-testid="full-player-controls" className="flex items-center justify-center gap-8 w-full">
+        <div ref={controlsRef} data-testid="full-player-controls" className="flex items-center justify-center gap-8 w-full">
           <button
             onClick={togglePlay}
             data-tv-autofocus
-            className={`w-16 h-16 shrink-0 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+            aria-label={t(isPlaying ? "player.pause" : "player.play")}
+            className={`player-image-button w-16 h-16 shrink-0 rounded-full flex items-center justify-center active:scale-95 ${isPlaying ? "player-control-active" : ""}`}
           >
-            {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
+            <img src={isPlaying ? pauseButtonAsset.url : playButtonAsset.url} alt="" className="player-button-image" />
+            {isBuffering && <Loader2 className="absolute w-7 h-7 animate-spin text-white" />}
           </button>
 
           <div className="relative shrink-0">
             <button
               onClick={() => { setSkipPlayerEntryAnim(true); setShowTimeback(true); }}
-              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
-                bufferAvailable
-                  ? "animate-tbm-glow"
-                  : "animate-tbm-glow-idle"
-              }`}
-              style={{
-                boxShadow: bufferAvailable
-                  ? undefined
-                  : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
-              }}
+              aria-label="Timeback Machine"
+              className={`player-image-button w-16 h-16 rounded-full flex items-center justify-center active:scale-95 ${bufferAvailable ? "player-control-active" : "player-control-idle"}`}
             >
-              <img src={tbmButtonAsset.url} alt="Timeback Machine" className="w-full h-full object-contain rounded-full" />
+              <img src={tbmButtonAsset.url} alt="Timeback Machine" className="player-button-image" />
             </button>
           </div>
 
           {isPremium && (
             <button
               onClick={() => setShowEqualizer(true)}
-              className="w-16 h-16 shrink-0 rounded-full bg-accent flex items-center justify-center text-foreground active:scale-95 transition-all border border-white/10"
+              className="player-image-button player-control-idle w-16 h-16 shrink-0 rounded-full flex items-center justify-center active:scale-95"
               aria-label={t("equalizer.title")}
             >
-              <SlidersHorizontal className="w-7 h-7" />
+              <img src={equalizerButtonAsset.url} alt="" className="player-button-image" />
             </button>
           )}
         </div>

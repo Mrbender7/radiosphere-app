@@ -25,6 +25,8 @@ export const LANGUAGE_OPTIONS: { value: Language; flag: string; label: string }[
 
 const translations: Record<Language, Record<string, string>> = {
   fr: {
+    "player.play": "Lecture",
+    "player.pause": "Pause",
     "nav.home": "Accueil",
     "nav.search": "Recherche",
     "nav.favorites": "Favoris",
@@ -403,6 +405,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Pas maintenant",
   },
   en: {
+    "player.play": "Play",
+    "player.pause": "Pause",
     "nav.home": "Home",
     "nav.search": "Search",
     "nav.favorites": "Favorites",
@@ -781,6 +785,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Not now",
   },
   es: {
+    "player.play": "Reproducir",
+    "player.pause": "Pausar",
     "nav.home": "Inicio",
     "nav.search": "Buscar",
     "nav.favorites": "Favoritos",
@@ -1159,6 +1165,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Ahora no",
   },
   de: {
+    "player.play": "Wiedergabe",
+    "player.pause": "Pause",
     "nav.home": "Startseite",
     "nav.search": "Suche",
     "nav.favorites": "Favoriten",
@@ -1537,6 +1545,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Nicht jetzt",
   },
   ja: {
+    "player.play": "再生",
+    "player.pause": "一時停止",
     "nav.home": "ホーム",
     "nav.search": "検索",
     "nav.favorites": "お気に入り",
@@ -1915,6 +1925,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "あとで",
   },
   nl: {
+    "player.play": "Afspelen",
+    "player.pause": "Pauzeren",
     "nav.home": "Home",
     "nav.search": "Zoeken",
     "nav.favorites": "Favorieten",
@@ -2292,6 +2304,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Niet nu",
   },
   "zh-CN": {
+    "player.play": "播放",
+    "player.pause": "暂停",
     "nav.home": "首页",
     "nav.search": "搜索",
     "nav.favorites": "收藏",
@@ -2669,6 +2683,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "暂时不用",
   },
   "zh-TW": {
+    "player.play": "播放",
+    "player.pause": "暫停",
     "nav.home": "首頁",
     "nav.search": "搜尋",
     "nav.favorites": "收藏",
@@ -3046,6 +3062,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "暫時不用",
   },
   ar: {
+    "player.play": "تشغيل",
+    "player.pause": "إيقاف مؤقت",
     "nav.home": "الرئيسية",
     "nav.search": "بحث",
     "nav.favorites": "المفضلة",
@@ -3423,6 +3441,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "ليس الآن",
   },
   hi: {
+    "player.play": "चलाएँ",
+    "player.pause": "रोकें",
     "nav.home": "होम",
     "nav.search": "खोज",
     "nav.favorites": "पसंदीदा",
@@ -3800,6 +3820,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "अभी नहीं",
   },
   ru: {
+    "player.play": "Воспроизвести",
+    "player.pause": "Пауза",
     "nav.home": "Главная",
     "nav.search": "Поиск",
     "nav.favorites": "Избранное",
@@ -4177,6 +4199,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Не сейчас",
   },
   "pt-BR": {
+    "player.play": "Reproduzir",
+    "player.pause": "Pausar",
     "nav.home": "Início",
     "nav.search": "Buscar",
     "nav.favorites": "Favoritos",
@@ -4554,6 +4578,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Agora não",
   },
   sv: {
+    "player.play": "Spela",
+    "player.pause": "Pausa",
     "nav.home": "Hem",
     "nav.search": "Sök",
     "nav.favorites": "Favoriter",
@@ -4931,6 +4957,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Inte nu",
   },
   uk: {
+    "player.play": "Відтворити",
+    "player.pause": "Пауза",
     "nav.home": "Головна",
     "nav.search": "Пошук",
     "nav.favorites": "Обране",
@@ -5308,6 +5336,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Не зараз",
   },
   tr: {
+    "player.play": "Oynat",
+    "player.pause": "Duraklat",
     "nav.home": "Ana Sayfa",
     "nav.search": "Arama",
     "nav.favorites": "Favoriler",
@@ -5685,6 +5715,8 @@ const translations: Record<Language, Record<string, string>> = {
     "feedback5h.laterButton": "Şimdi değil",
   },
   pl: {
+    "player.play": "Odtwórz",
+    "player.pause": "Pauza",
     "nav.home": "Strona główna",
     "nav.search": "Szukaj",
     "nav.favorites": "Ulubione",

@@ -5,7 +5,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 // Premium context no longer needed here - TBM accessible to all
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
+import { Play, Pause, ChevronDown, Heart, Loader2, Share2, Cast, Radio, Download, SlidersHorizontal, Music2, History, Lock } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
 import { usePodcastMatch } from "@/hooks/usePodcastMatch";
 import { PodcastSphereButton } from "@/components/PodcastSphereLink";
@@ -15,7 +15,6 @@ import { CastButton } from "@/components/CastButton";
 import { ShibaPlayerAnimation } from "@/components/ShibaPlayerAnimation";
 import { TimebackMachine } from "@/components/TimebackMachine";
 import { EqualizerModal } from "@/components/EqualizerModal";
-import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { stationPlaceholder } from "@/lib/stationArtwork";
 import tbmLogo from "@/assets/tbm-logo.webp";
@@ -23,7 +22,7 @@ import tbmLogo from "@/assets/tbm-logo.webp";
 const MARQUEE_SPEED = 40;
 
 export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (tag: string) => void; onOpenHistory?: () => void }) {
-  const { currentStation, isPlaying, isBuffering, togglePlay, volume, setVolume, isFullScreen, closeFullScreen, isCasting, castDeviceName } = usePlayer();
+  const { currentStation, isPlaying, isBuffering, togglePlay, isFullScreen, closeFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
   const { isPremium } = usePremium();
@@ -333,22 +332,9 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           </div>
         )}
 
-        {/* Shiba (centered full width) with volume slider absolutely on the right */}
+        {/* Shiba (centered full width) */}
         <div data-tv-player-shiba className="relative w-full">
           <ShibaPlayerAnimation suspended={showTimeback} />
-
-          {/* Vertical volume slider — vertically centered on Shiba, on the right */}
-          <div className="tv:hidden absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2" style={{ height: '160px' }}>
-            <Volume2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-            <Slider
-              value={[volume * 100]}
-              onValueChange={([v]) => setVolume(v / 100)}
-              max={100}
-              step={1}
-              orientation="vertical"
-              className="h-full [&_[role=slider]]:bg-gradient-to-b [&_[role=slider]]:from-[hsl(220,90%,60%)] [&_[role=slider]]:to-[hsl(280,80%,60%)] [&_[role=slider]]:border-0 [&_.absolute]:bg-gradient-to-b [&_.absolute]:from-[hsl(220,90%,60%)] [&_.absolute]:to-[hsl(280,80%,60%)]"
-            />
-          </div>
         </div>
 
         {/* Controls: EQ + TBM + Play/Pause centered on the page */}

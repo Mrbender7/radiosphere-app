@@ -616,12 +616,12 @@ AlarmCard -> AlarmContext -> AlarmPlugin.schedule() -> AlarmManager.setAlarmCloc
 - **Windows / Linux / web**: no native alarm; a timer in `AlarmContext` rings through the normal player while the app stays open (stated in the card).
 - **Announcement**: `PremiumNewsModal` (storage key `radiosphere_premium_news_alarm_widget_seen`) shows the home-screen widget first, with a button that opens Settings on the alarm card (`OPEN_ALARM_SETTINGS_EVENT`).
 
-### Simplified station artwork (v1.8.3)
+### Simplified station artwork (v1.8.3, round transparent sphere since v1.8.5)
 
 **Files**: `src/lib/stationArtwork.ts`, `src/assets/station-placeholder.webp.asset.json`, `android-auto/res/drawable/station_placeholder.jpg`, `public/cast-receiver.html`, plus the current `.ps1`.
 
-- One tightly cropped 640 × 640 WebP (about 26 KB) is shared by station cards, both players, song history, the TimeBack cassette and preload. Real station logos still take priority; the fallback covers missing logos and image errors.
-- A real optimized 512 × 512 JPEG (about 33 KB) keeps the existing native resource name, so Android Auto, Android notifications, the lock screen and the playback widget all use the same sphere.
+- One 1200 × 1200 WebP with a transparent surround (about 94 KB) is shared by station cards, both players, song history, the TimeBack cassette and preload. Real station logos still take priority; the fallback covers missing logos and image errors.
+- A real optimized 800 × 800 JPEG (about 62 KB), composited on the app's dark background because JPEG carries no alpha, keeps the existing native resource name, so Android Auto, Android notifications, the lock screen and the playback widget all use the same sphere.
 - `stationPlaceholderPublicUrl` supplies an absolute HTTPS URL to Web/native Cast and desktop MediaSession notifications. The Android media bundler stores this public URL as `publicUrl` before rewriting the in-app pointer to `/player-animation/station-placeholder.webp`.
 - The Cast receiver falls back on missing or broken artwork and disables its error handler if the fallback itself fails. The production receiver at `radiosphere.be` is hosted by RadioSphere SITE and must be deployed there separately.
 
@@ -1134,7 +1134,7 @@ assets/
 │   └── 60s.png, 70s.png, 80s.png, 90s.png
 ├── new-radio-logo.png           # Logo principal de l'app
 ├── radio-sphere-logo.png        # Logo alternatif
-├── station-placeholder.webp.asset.json  # Pointeur CDN de la sphère simplifiée (v1.8.3)
+├── station-placeholder.webp.asset.json  # Pointeur CDN de la sphère ronde transparente (v1.8.5)
 └── tbm-logo.webp                 # Logo TimeBack Machine
 ```
 

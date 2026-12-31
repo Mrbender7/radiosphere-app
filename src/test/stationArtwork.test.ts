@@ -13,7 +13,7 @@ const webConsumers = [
 
 describe("simplified station artwork", () => {
   it("uses the CDN-backed artwork in every Web fallback surface", () => {
-    expect(stationPlaceholder).toBe("/__l5e/assets-v1/8243e0be-c3b0-4a09-9572-69c56c1ed3c8/station-placeholder.webp");
+    expect(stationPlaceholder).toBe("/__l5e/assets-v1/163bd022-fd50-40c4-85b0-bb48730b38fc/station-placeholder.webp");
     for (const file of webConsumers) {
       const source = readFileSync(file, "utf8");
       expect(source).toContain('@/lib/stationArtwork');
@@ -22,7 +22,7 @@ describe("simplified station artwork", () => {
   });
 
   it("gives Cast and desktop notifications a public HTTPS image, never the app icon", () => {
-    expect(stationPlaceholderPublicUrl).toBe("https://radiosphere1.lovable.app/__l5e/assets-v1/8243e0be-c3b0-4a09-9572-69c56c1ed3c8/station-placeholder.webp");
+    expect(stationPlaceholderPublicUrl).toBe("https://radiosphere1.lovable.app/__l5e/assets-v1/163bd022-fd50-40c4-85b0-bb48730b38fc/station-placeholder.webp");
     const cast = readFileSync("src/hooks/useCast.ts", "utf8");
     expect(cast.match(/stationPlaceholderPublicUrl/g)).toHaveLength(3);
     expect(cast).not.toContain("/favicon.png");

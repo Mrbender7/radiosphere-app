@@ -952,7 +952,7 @@ assets/
 │   └── 60s.png, 70s.png, 80s.png, 90s.png
 ├── new-radio-logo.png           # Logo principal de l'app
 ├── radio-sphere-logo.png        # Logo alternatif
-├── station-placeholder.webp.asset.json  # Pointeur CDN de la sphère simplifiée (v1.8.3)
+├── station-placeholder.webp.asset.json  # Pointeur CDN de la sphère ronde transparente (v1.8.5)
 └── tbm-logo.webp                 # Logo TimeBack Machine
 ```
 

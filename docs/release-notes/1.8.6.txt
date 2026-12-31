@@ -1,0 +1,51 @@
+<en-US>
+New station information panel with Radio Browser details. The equalizer now opens in a solid, centered modal. Refreshed Play/Pause and equalizer buttons, synchronized TimeBack Machine glow, cleaner full-screen player and improved mini-player scrolling. Updated logos and live station count.
+</en-US>
+<en-GB>
+New station information panel with Radio Browser details. The equaliser now opens in a solid, centred modal. Refreshed Play/Pause and equaliser buttons, synchronised TimeBack Machine glow, cleaner full-screen player and improved mini-player scrolling. Updated logos and live station count.
+</en-GB>
+<fr-FR>
+Nouvelle fiche station avec les informations Radio Browser. L’égaliseur s’ouvre désormais dans une modale centrée et opaque. Nouveaux boutons Lecture/Pause et Égaliseur, halos TimeBack Machine synchronisés, lecteur plein écran épuré et défilement du mini-lecteur amélioré. Logos actualisés et nombre de stations à jour.
+</fr-FR>
+<de-DE>
+Neue Senderinfo mit Radio-Browser-Daten. Der Equalizer öffnet sich jetzt in einem zentrierten, undurchsichtigen Dialog. Neue Wiedergabe-/Pause- und Equalizer-Tasten, synchronisiertes TimeBack-Machine-Leuchten, aufgeräumter Vollbildplayer und besserer Mini-Player-Lauftext. Aktualisierte Logos und Senderzahl.
+</de-DE>
+<es-ES>
+Nueva ficha de emisora con datos de Radio Browser. El ecualizador se abre en un diálogo centrado y opaco. Nuevos botones de reproducción/pausa y ecualizador, brillo sincronizado de TimeBack Machine, reproductor completo más limpio y mejor desplazamiento del minirreproductor. Logotipos y número de emisoras actualizados.
+</es-ES>
+<ar>
+لوحة جديدة لمعلومات المحطة من Radio Browser. يفتح المعادل الآن في نافذة وسطية غير شفافة. أزرار تشغيل وإيقاف مؤقت ومعادل جديدة، وتوهج TimeBack Machine متزامن، ومشغّل ملء الشاشة أكثر ترتيبًا وتحسين تمرير المشغّل المصغّر. تحديث الشعارات وعدد المحطات.
+</ar>
+<zh-CN>
+新增电台资料面板，显示Radio Browser信息。均衡器现在以居中、不透明的弹窗打开。更新播放/暂停和均衡器按钮，同步TimeBack Machine光效，精简全屏播放器并改善迷你播放器文字滚动。更新标志和电台数量。
+</zh-CN>
+<zh-TW>
+新增電台資料面板，顯示Radio Browser資訊。等化器現在以置中、不透明的視窗開啟。更新播放/暫停和等化器按鈕，同步TimeBack Machine光效，簡化全螢幕播放器並改善迷你播放器文字捲動。更新標誌和電台數量。
+</zh-TW>
+<hi-IN>
+Radio Browser की जानकारी वाला नया स्टेशन पैनल। इक्वलाइज़र अब केंद्रित, अपारदर्शी विंडो में खुलता है। नए प्ले/पॉज़ और इक्वलाइज़र बटन, TimeBack Machine की समकालिक चमक, साफ़ फुल-स्क्रीन प्लेयर और बेहतर मिनी-प्लेयर स्क्रॉलिंग। लोगो और स्टेशन संख्या अपडेट किए गए।
+</hi-IN>
+<ja-JP>
+Radio Browserのデータを表示する放送局情報パネルを追加。イコライザーは中央の不透明なダイアログで開きます。再生/一時停止とイコライザーのボタンを刷新し、TimeBack Machineの光を同期。全画面プレイヤーを整理し、ミニプレイヤーの文字スクロールを改善。ロゴと放送局数を更新。
+</ja-JP>
+<nl-NL>
+Nieuw informatiepaneel met Radio Browser-stationgegevens. De equalizer opent nu in een gecentreerd, ondoorzichtig venster. Nieuwe afspeel-/pauze- en equalizerknoppen, gesynchroniseerde TimeBack Machine-gloed, een rustiger volledige speler en verbeterde mini-spelertekst. Bijgewerkte logo’s en stationaantal.
+</nl-NL>
+<pl-PL>
+Nowy panel informacji o stacji z danymi Radio Browser. Korektor otwiera się w wyśrodkowanym, nieprzezroczystym oknie. Nowe przyciski odtwarzania/pauzy i korektora, zsynchronizowana poświata TimeBack Machine, uproszczony pełny odtwarzacz i lepsze przewijanie tekstu mini-odtwarzacza. Zaktualizowane logo i liczba stacji.
+</pl-PL>
+<pt-BR>
+Novo painel da estação com dados do Radio Browser. O equalizador agora abre em uma janela centralizada e opaca. Novos botões de reproduzir/pausar e equalizador, brilho sincronizado do TimeBack Machine, player completo mais limpo e melhor rolagem do miniplayer. Logos e número de estações atualizados.
+</pt-BR>
+<ru-RU>
+Новая панель станции с данными Radio Browser. Эквалайзер теперь открывается в непрозрачном окне по центру. Новые кнопки воспроизведения/паузы и эквалайзера, синхронное свечение TimeBack Machine, упрощённый полноэкранный плеер и улучшенная прокрутка мини-плеера. Обновлены логотипы и число станций.
+</ru-RU>
+<sv-SE>
+Ny stationspanel med uppgifter från Radio Browser. Equalizern öppnas nu i en centrerad, ogenomskinlig dialog. Nya uppspelnings-/paus- och equalizerknappar, synkroniserat TimeBack Machine-sken, renare helskärmsspelare och bättre textrullning i minispelaren. Uppdaterade logotyper och stationsantal.
+</sv-SE>
+<tr-TR>
+Radio Browser verileriyle yeni istasyon bilgi paneli. Ekolayzır artık ortalanmış, opak bir pencerede açılır. Yeni oynat/duraklat ve ekolayzır düğmeleri, senkronize TimeBack Machine ışığı, daha sade tam ekran oynatıcı ve geliştirilmiş mini oynatıcı kaydırması. Logolar ve istasyon sayısı güncellendi.
+</tr-TR>
+<uk>
+Нова панель станції з даними Radio Browser. Еквалайзер тепер відкривається в непрозорому вікні по центру. Нові кнопки відтворення/паузи й еквалайзера, синхронне сяйво TimeBack Machine, спрощений повноекранний плеєр і покращене прокручування мініплеєра. Оновлено логотипи та кількість станцій.
+</uk>

@@ -2,11 +2,26 @@
 
 ---
 
+## v1.8.6 — 31 décembre 2026 — *Informations station et lecteurs harmonisés*
+
+**Statut :** En préparation — incrémentation explicitement confirmée par Franck ; 1.8.5 encore en cours d’approbation
+**Package :** `com.fhm.radiosphere` — VersionCode **49**
+**Script :** `radiosphere_v1_8_6.ps1` — seul script de version à la racine ; 1.8.5 archivé sans modification
+
+- Bouton « i » en haut à gauche de l’artwork du lecteur plein écran : fiche Radio Browser chargée à la demande par UUID, données regroupées en présentation, qualité audio, activité/contrôles et détails techniques ; repli explicite sur les infos connues en cas de panne.
+- Égaliseur centré en modale opaque, y compris avec le thème Premium ; contrôles, fermeture et réglages conservés.
+- Visuels transparents Lecture/Pause, TimeBack et Égaliseur, trois commandes plein écran de même taille, Lecture en premier et halos synchronisés même quand le buffer démarre plus tard.
+- Barre de volume du plein écran retirée, badge Direct centré entre artwork et titre, genres du mini-lecteur sur une ligne avec défilement avant lecture et en pause.
+- Compteur exact Radio Browser en bienvenue et guide, logos bienvenue / Podcast Sphere / stations sans artwork actualisés, alerte permissions évitée dans l’aperçu web.
+- Médias inclus localement dans le script Android ; bienvenue et métadonnées 1.8.6 ; notes Google Play dans 17 locales.
+
+---
+
 ## v1.8.5 — 28 décembre 2026 — *TimeBack Machine : bobines continues et stabilité Android*
 
-**Statut :** En préparation — incrémentation confirmée par Franck
+**Statut :** En cours d’approbation Google Play — confirmé par Franck le 31 décembre 2026
 **Package :** `com.fhm.radiosphere` — VersionCode **48**
-**Script :** `radiosphere_v1_8_5.ps1` — seul script à la racine ; tous les précédents sont dans `archives/`
+**Script :** `archives/radiosphere_v1_8_5.ps1` — conservé sans modification
 
 - Les deux bobines de la cassette TimeBack Machine tournent désormais dès que la lecture est active (direct, retour arrière et plus vite en enregistrement), avec des durées stables sans à-coups et un arrêt sur place en pause.
 - Fin des flashs entre la TimeBack Machine et le lecteur plein écran sur Android : le lecteur sous-jacent et sa vidéo décorative sont mis en pause et masqués tant que la TimeBack Machine est ouverte, et l’ombre portée est isolée sur la coque statique.

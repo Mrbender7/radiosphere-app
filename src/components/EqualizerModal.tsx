@@ -1,7 +1,7 @@
 import { useEqualizer } from "@/contexts/EqualizerContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { useTheme } from "@/contexts/ThemeContext";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,6 @@ interface EqualizerModalProps {
 export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
   const { t } = useTranslation();
   const { isPremium } = usePremium();
-  const { premiumTheme } = useTheme();
   const {
     isEnabled,
     isAvailable,
@@ -38,40 +37,24 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end justify-center"
-      onClick={onClose}
-      aria-modal="true"
-      role="dialog"
-    >
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <div
-        className={cn(
-          "relative w-full max-w-md mx-4 rounded-t-3xl p-6 pb-[max(env(safe-area-inset-bottom,16px),1.5rem)] animate-in slide-in-from-bottom duration-300",
-          "bg-card border-t border-border shadow-2xl",
-          premiumTheme && "premium-glass border-white/10"
-        )}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Handle bar */}
-        <div className="w-12 h-1.5 rounded-full bg-muted mx-auto mb-5" />
-
+    <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
+      <DialogContent className="equalizer-panel z-[60] w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl p-5 sm:rounded-3xl gap-0 [&>button]:hidden">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
             <div
               className={cn(
                 "w-9 h-9 rounded-full flex items-center justify-center",
-                "bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] text-white"
+                "bg-gradient-to-r from-primary to-primary/70 text-primary-foreground"
               )}
             >
               <SlidersHorizontal className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-heading font-bold text-foreground">
+              <DialogTitle className="text-base font-heading font-bold text-foreground">
                 {t("equalizer.title")}
-              </h3>
-              <p className="text-[10px] text-muted-foreground">{t("equalizer.subtitle")}</p>
+              </DialogTitle>
+              <DialogDescription className="text-[10px] text-muted-foreground">{t("equalizer.subtitle")}</DialogDescription>
             </div>
           </div>
           <button
@@ -84,16 +67,10 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
           </button>
         </div>
 
-        {/* Premium lock overlay */}
         {!isPremium && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-t-3xl bg-background/85 backdrop-blur-sm">
-            <span className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-widest -rotate-12 border-4 border-amber-400 px-4 py-2 rounded-xl text-amber-400 bg-background/80 select-none shadow-lg shadow-amber-500/30">
-              <Crown className="w-4 h-4" />
-              Premium
-            </span>
-            <p className="mt-10 text-xs text-muted-foreground px-8 text-center">
-              {t("equalizer.premiumOnly")}
-            </p>
+          <div className="mb-5 rounded-xl border border-primary/30 bg-primary/10 p-4 text-center">
+            <Crown className="w-5 h-5 text-primary mx-auto mb-2" />
+            <p className="text-sm text-foreground">{t("equalizer.premiumOnly")}</p>
           </div>
         )}
 
@@ -122,7 +99,7 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
         <div className="flex items-stretch justify-between gap-2 h-56 mb-5 px-1">
           {bands.map((band) => {
             const value = gains[band] ?? 0;
-            const disabled = !isEnabled || !isAvailable;
+            const disabled = !isPremium || !isEnabled || !isAvailable;
             return (
               <div key={band} className="flex-1 flex flex-col items-center gap-2">
                 <div className="flex-1 w-full flex justify-center">
@@ -137,8 +114,8 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
                     className={cn(
                       "h-full",
                       disabled && "opacity-50",
-                      "[&_[role=slider]]:bg-gradient-to-b [&_[role=slider]]:from-[hsl(220,90%,60%)] [&_[role=slider]]:to-[hsl(280,80%,60%)] [&_[role=slider]]:border-0",
-                      "[&_.absolute]:bg-gradient-to-b [&_.absolute]:from-[hsl(220,90%,60%)] [&_.absolute]:to-[hsl(280,80%,60%)]"
+                      "[&_[role=slider]]:bg-gradient-to-b [&_[role=slider]]:from-primary [&_[role=slider]]:to-primary/70 [&_[role=slider]]:border-0",
+                      "[&_.absolute]:bg-gradient-to-b [&_.absolute]:from-primary [&_.absolute]:to-primary/70"
                     )}
                   />
                 </div>
@@ -148,7 +125,7 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
                 <span
                   className={cn(
                     "text-[9px] font-semibold tabular-nums w-full text-center",
-                    value > 0 ? "text-green-400" : value < 0 ? "text-amber-400" : "text-muted-foreground"
+                    value > 0 ? "text-primary" : value < 0 ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   {value > 0 ? `+${value}` : value}dB
@@ -163,13 +140,13 @@ export function EqualizerModal({ open, onClose }: EqualizerModalProps) {
           variant="outline"
           size="sm"
           onClick={reset}
-          disabled={!isEnabled || !isAvailable}
+          disabled={!isPremium || !isEnabled || !isAvailable}
           className="w-full rounded-xl text-xs gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           {t("equalizer.reset")}
         </Button>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -130,7 +130,12 @@ const Index = () => {
     isHome: activeTab === "home",
     isFullScreen,
     exitOnSingleBack: tv,
-    onBackFirst: tv ? closeTopTvLayer : undefined,
+    onBackFirst: () => {
+      const modal = document.querySelector<HTMLElement>('.station-info-panel[data-state="open"], .equalizer-panel[data-state="open"]');
+      const close = modal?.querySelector<HTMLButtonElement>('[data-tv-close]');
+      if (close) { close.click(); return true; }
+      return tv ? closeTopTvLayer() : false;
+    },
   });
 
   if (showWelcome) {

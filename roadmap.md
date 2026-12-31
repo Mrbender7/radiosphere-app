@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Fiche infos Radio Browser depuis le « i » du plein écran, modale égaliseur opaque standard/Premium, version 1.8.6 (49), 17 notes Google Play ; 254 tests, syntaxe PS1 et aperçu téléphone/bureau/TV validés
+- [ ] Confirmer la 1.8.6 sur Android réel (modales et Retour, égaliseur et nouveaux boutons) — attend compilation Windows et essai de Franck
 - [x] Nouveaux visuels Lecture/Pause et Égaliseur dans les deux lecteurs ; aucun contour noir ajouté, halos synchronisés même après démarrage décalé du buffer ; aperçu téléphone et 251 tests validés, version inchangée
 - [x] Remplacer le logo des stations sans artwork par la sphère ronde à bords transparents : app, TV, Android Auto, notifications, widget, Chromecast et bureau ; aperçu et tests validés, version inchangée
 - [x] Contrôler et nettoyer `radiosphere_v1_8_5.ps1` (historique retiré, conservé dans `VERSIONS.md`), archiver 1.8.2 à 1.8.4 : seul le script actif reste à la racine, règle vérifiée par un test ; version inchangée

@@ -2,15 +2,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
-  const script = readFileSync("radiosphere_v1_8_5.ps1", "utf8");
+  const script = readFileSync("radiosphere_v1_8_6.ps1", "utf8");
 
-  it("uses the approved next version name 1.8.5 in the build and update metadata", () => {
+  it("uses the approved next version name 1.8.6 in the build and update metadata", () => {
     const versionName = /^\$VersionName = "([^"]+)"$/m.exec(script)?.[1];
     const metadata = JSON.parse(readFileSync("public/version.json", "utf8"));
-    expect(versionName).toBe("1.8.5");
-    expect(metadata.latestVersion).toBe("1.8.5");
+    expect(versionName).toBe("1.8.6");
+    expect(metadata.latestVersion).toBe("1.8.6");
     const updateModal = readFileSync("src/components/UpdateModal.tsx", "utf8");
-    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.8.5");
+    expect(/const CURRENT_APP_VERSION = "([^"]+)"/.exec(updateModal)?.[1]).toBe("1.8.6");
   });
 
   it("shows the same version on the welcome page as in the update window", () => {
@@ -21,8 +21,8 @@ describe("approved Play Store release", () => {
 
   it("keeps only the active build script at the project root, older ones in archives", () => {
     const rootScripts = readdirSync(".").filter((name) => /^radiosphere_v.*\.ps1$/.test(name));
-    expect(rootScripts).toEqual(["radiosphere_v1_8_5.ps1"]);
-    for (const previous of ["radiosphere_v1_8_2.ps1", "radiosphere_v1_8_3.ps1", "radiosphere_v1_8_4.ps1"]) {
+    expect(rootScripts).toEqual(["radiosphere_v1_8_6.ps1"]);
+    for (const previous of ["radiosphere_v1_8_2.ps1", "radiosphere_v1_8_3.ps1", "radiosphere_v1_8_4.ps1", "radiosphere_v1_8_5.ps1"]) {
       expect(readdirSync("archives")).toContain(previous);
     }
   });
@@ -30,7 +30,7 @@ describe("approved Play Store release", () => {
   it("leaves the version history to VERSIONS.md, not the script header", () => {
     const header = script.slice(0, script.indexOf("$VersionCode = "));
     expect(header).toContain("VERSIONS.md");
-    expect(header.match(/\bv?\d+\.\d+\.\d+\b/g)).toEqual(["1.8.5"]);
+    expect(header.match(/\bv?\d+\.\d+\.\d+\b/g)).toEqual(["1.8.6"]);
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {
@@ -55,9 +55,9 @@ describe("approved Play Store release", () => {
     expect(plugin).not.toMatch(/ACCESS_FINE_LOCATION/);
   });
 
-  it("uses the approved next Google Play version code 48", () => {
+  it("uses the approved next Google Play version code 49", () => {
     const code = /^\$VersionCode = (\d+)$/m.exec(script)?.[1];
-    expect(Number(code)).toBe(48);
+    expect(Number(code)).toBe(49);
   });
 
   it("bundles the full-player CDN video and poster locally before the Android web build", () => {

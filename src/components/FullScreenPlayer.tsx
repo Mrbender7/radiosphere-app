@@ -5,7 +5,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { usePremium } from "@/contexts/PremiumContext";
 // Premium context no longer needed here - TBM accessible to all
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { ChevronDown, Heart, Loader2, Share2, Cast, Radio, Download, Music2, History, Lock } from "lucide-react";
+import { Info, ChevronDown, Heart, Loader2, Share2, Cast, Radio, Download, Music2, History, Lock } from "lucide-react";
 import { useNowPlaying } from "@/contexts/NowPlayingContext";
 import { usePodcastMatch } from "@/hooks/usePodcastMatch";
 import { PodcastSphereButton } from "@/components/PodcastSphereLink";
@@ -20,6 +20,7 @@ import { stationPlaceholder } from "@/lib/stationArtwork";
 import playButtonAsset from "@/assets/player-play.webp.asset.json";
 import pauseButtonAsset from "@/assets/player-pause.png.asset.json";
 import equalizerButtonAsset from "@/assets/player-equalizer.png.asset.json";
+import { StationInfoModal } from "@/components/StationInfoModal";
 import tbmButtonAsset from "@/assets/timeback-button-transparent.png.asset.json";
 
 const MARQUEE_SPEED = 40;
@@ -37,6 +38,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
 
   const [showTimeback, setShowTimeback] = useState(false);
   const [skipPlayerEntryAnim, setSkipPlayerEntryAnim] = useState(false);
+  const [showStationInfo, setShowStationInfo] = useState(false);
   const [showEqualizer, setShowEqualizer] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [lastRecording, setLastRecording] = useState<{ blob: Blob; fileName: string } | null>(null);
@@ -260,6 +262,11 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
             )}
           </div>
           <button
+            onClick={() => setShowStationInfo(true)}
+            aria-label={t("stationInfo.title")}
+            className="absolute top-2 left-2 w-8 h-8 rounded-full bg-background/80 border border-primary/30 text-primary flex items-center justify-center shadow-lg"
+          ><Info className="w-4 h-4" /></button>
+          <button
             onClick={() => toggleFavorite(currentStation)}
             aria-label="Favorite"
             className="absolute bottom-2 right-2 p-2 rounded-full bg-background/70 backdrop-blur-sm hover:bg-background/90 transition-colors"
@@ -393,6 +400,8 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           onRecordingResult={handleRecordingResult}
         />
       )}
+
+      <StationInfoModal station={currentStation} open={showStationInfo} onClose={() => setShowStationInfo(false)} />
 
       {/* Equalizer modal */}
       <EqualizerModal open={showEqualizer} onClose={() => setShowEqualizer(false)} />

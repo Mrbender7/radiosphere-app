@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.5",
-  "releaseNotes": "TimeBack Machine : rotation continue et fluide des bobines de la cassette et affichage stabilisé sans flash sur Android.",
+  "latestVersion": "1.8.6",
+  "releaseNotes": "Nouvelle fiche infos station Radio Browser, égaliseur en modale opaque, nouveaux boutons et halos synchronisés, lecteur et logos harmonisés.",
   "forceUpdate": false
 }

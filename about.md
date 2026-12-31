@@ -2257,3 +2257,7 @@ Avant de builder l'APK :
 | 8 | SharedPreferences avec les mêmes clés | Données croisées entre apps si installées sur le même appareil | 2h |
 | 9 | Oublier le silent audio loop | Audio coupé après 30s-2min en background | 1-2h |
 | 10 | Ne pas adapter le browse tree AA | Crash ou arbre vide dans Android Auto | 2-3h |
+
+### Station details & opaque equalizer — v1.8.6 (49)
+
+`StationInfoModal` uses an on-demand TanStack Query and `fetchStationDetails` with existing Radio Browser mirror failover, fetching the full UUID record. All returned fields remain available in four readable sections; network failure retains known station details with an explicit notice. `EqualizerModal` now uses Radix Dialog with a solid theme-token surface, excluding Premium glass transparency. Playback logic and equalizer gains are unchanged. Active Android packaging: `radiosphere_v1_8_6.ps1`; 1.8.5 is archived unchanged.

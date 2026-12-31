@@ -461,3 +461,10 @@ export async function fetchStationCount(externalSignal?: AbortSignal): Promise<n
   }
   return null;
 }
+
+/** Load the full public record on demand; never include another station's data. */
+export async function fetchStationDetails(id: string, signal?: AbortSignal): Promise<Record<string, unknown> | null> {
+  if (!id) return null;
+  const records = await fetchWithMirrors(`stations/byuuid/${encodeURIComponent(id)}`, undefined, signal);
+  return records.find(record => record.stationuuid === id) ?? null;
+}

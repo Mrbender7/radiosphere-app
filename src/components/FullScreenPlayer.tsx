@@ -337,22 +337,20 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
           <ShibaPlayerAnimation suspended={showTimeback} />
         </div>
 
-        {/* Controls: EQ + TBM + Play/Pause centered on the page */}
-        <div className="flex items-center justify-center gap-8 w-full">
-          {isPremium && (
-            <button
-              onClick={() => setShowEqualizer(true)}
-              className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-foreground active:scale-95 transition-all border border-white/10"
-              aria-label={t("equalizer.title")}
-            >
-              <SlidersHorizontal className="w-5 h-5" />
-            </button>
-          )}
+        {/* Controls: Play/Pause + TBM + EQ, with matching button sizes */}
+        <div data-testid="full-player-controls" className="flex items-center justify-center gap-8 w-full">
+          <button
+            onClick={togglePlay}
+            data-tv-autofocus
+            className={`w-16 h-16 shrink-0 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+          >
+            {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
+          </button>
 
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => { setSkipPlayerEntryAnim(true); setShowTimeback(true); }}
-              className={`w-[4.5rem] h-[4.5rem] rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
+              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
                 bufferAvailable
                   ? "animate-tbm-glow"
                   : "animate-tbm-glow-idle"
@@ -369,13 +367,15 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
             </button>
           </div>
 
-          <button
-            onClick={togglePlay}
-            data-tv-autofocus
-            className={`w-16 h-16 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
-          >
-            {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
-          </button>
+          {isPremium && (
+            <button
+              onClick={() => setShowEqualizer(true)}
+              className="w-16 h-16 shrink-0 rounded-full bg-accent flex items-center justify-center text-foreground active:scale-95 transition-all border border-white/10"
+              aria-label={t("equalizer.title")}
+            >
+              <SlidersHorizontal className="w-7 h-7" />
+            </button>
+          )}
         </div>
 
       </div>

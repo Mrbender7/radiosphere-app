@@ -66,7 +66,7 @@ describe("approved Play Store release", () => {
     expect(bundleStart).toBeGreaterThan(0);
     expect(buildStart).toBeGreaterThan(bundleStart);
     const bundle = script.slice(bundleStart, buildStart);
-    expect(bundle).toContain('"radio-listening-loop.webm", "radio-listening-poster.webp", "radio-sphere-transparent.png", "welcome-radio-sphere.png", "podcast-sphere-transparent.png", "station-placeholder.webp", "timeback-cassette-shell.webp"');
+    expect(bundle).toContain('"radio-listening-loop.webm", "radio-listening-poster.webp", "radio-sphere-transparent.png", "welcome-radio-sphere.png", "podcast-sphere-transparent.png", "station-placeholder.webp", "timeback-cassette-shell.webp", "timeback-button-transparent.png"');
     expect(bundle).toContain('$Pointer.url = "/player-animation/$MediaName"');
     expect(bundle).toContain('-ne [long]$Pointer.size');
     expect(bundle).toContain('exit 1');

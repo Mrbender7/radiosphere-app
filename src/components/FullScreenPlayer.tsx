@@ -17,7 +17,7 @@ import { TimebackMachine } from "@/components/TimebackMachine";
 import { EqualizerModal } from "@/components/EqualizerModal";
 import { toast } from "sonner";
 import { stationPlaceholder } from "@/lib/stationArtwork";
-import tbmLogo from "@/assets/tbm-logo.webp";
+import tbmButtonAsset from "@/assets/timeback-button-transparent.png.asset.json";
 
 const MARQUEE_SPEED = 40;
 
@@ -356,14 +356,12 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
                   : "animate-tbm-glow-idle"
               }`}
               style={{
-                background: 'hsl(0,0%,2%)',
-                border: '2px solid hsla(0,0%,10%,0.5)',
                 boxShadow: bufferAvailable
                   ? undefined
                   : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
               }}
             >
-              <img src={tbmLogo} alt="Timeback Machine" className="w-full h-full object-cover rounded-full scale-125" />
+              <img src={tbmButtonAsset.url} alt="Timeback Machine" className="w-full h-full object-contain rounded-full" />
             </button>
           </div>
 

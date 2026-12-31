@@ -1,0 +1,21 @@
+{
+  "locale": "en-US",
+  "appLanguage": "en",
+  "brand": "RADIO SPHERE",
+  "featuredStation": "kexp",
+  "alarmStation": "radio-paradise",
+  "nowPlaying": "Khruangbin - Maria También",
+  "searchQuery": "jazz",
+  "podcast": { "title": "KEXP Song of the Day", "author": "KEXP" },
+  "slides": {
+    "discover":   { "kicker": "DISCOVER", "line1": "The world's radio.", "line2": "One beautiful app.", "sub": "Live FM and web stations from every country, free to listen." },
+    "now-playing": { "kicker": "LISTEN", "line1": "Every station, live.", "line2": "Every song, named.", "sub": "See the song playing right now, with Hiro keeping the beat." },
+    "timeback-machine": { "kicker": "REWIND", "line1": "Missed that song?", "line2": "Rewind live radio.", "sub": "The TimeBack Machine takes you back in the live stream." },
+    "station-info": { "kicker": "EXPLORE", "line1": "Know your station.", "line2": "Catch the replays.", "sub": "Station details in one tap, and a link to its podcasts." },
+    "favorites":  { "kicker": "ORGANIZE", "line1": "Your favorites.", "line2": "Your collections.", "sub": "Sort by name, country, genre or your own collections." },
+    "radio-alarm": { "kicker": "WAKE UP", "line1": "Wake up to", "line2": "your favorite radio.", "sub": "Radio alarm and sleep timer, included with Premium." },
+    "tv-discover": { "kicker": "BIG SCREEN", "line1": "World radio,", "line2": "on your TV.", "sub": "Made for Google TV and Android TV. Just use your remote." },
+    "search":     { "kicker": "EXPLORE", "line1": "Thousands of stations.", "line2": "Found in seconds.", "sub": "Search by name, country, genre or language." },
+    "song-history": { "kicker": "REMEMBER", "line1": "Loved that song?", "line2": "It's in your history.", "sub": "Every title you heard, saved for later with Premium." }
+  }
+}

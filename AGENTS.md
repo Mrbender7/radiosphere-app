@@ -28,3 +28,5 @@
 - Favorite section expansion stays in LibraryPage with a mode-default sentinel and explicit user overrides, so asynchronously loaded A-Z groups open without resetting manual actions.
 
 - Recording retention is independent of the rolling rewind buffer; completed automatic recordings remain available until the full player consumes them, with a bounded byte budget — why: rewind eviction must never erase the recording start or discard the file at its deadline.
+
+- Play Store visuals are rebuilt by `scripts/store-screenshots/build.py <lang>` from the running app with mocked demo stations (`stations.json`, `captions/<lang>.json`, `forbidden.txt`); it never changes app code and writes only under `/tmp/shots` — why: one repeatable template for every update and language, with the content rules enforced by the build.

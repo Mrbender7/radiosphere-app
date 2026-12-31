@@ -1,0 +1,19 @@
+# One word or phrase per line, case-insensitive. The build stops if any of them
+# appears in the demo data or in the texts read from the captured screens.
+disney
+dpark
+d-park
+mickey
+anime
+pixar
+alan menken
+whole new world
+128k
+192k
+256k
+320k
+kbps)
+mp3)
+aac)
+The United States Of America
+The United Kingdom Of Great Britain

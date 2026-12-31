@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Lecteur radio mondial moderne, fluide et immersif pour Android, Google TV & Web</strong><br>
-  <em>Accès direct à plus de 50 000 stations internationales via radio-browser.info, sans intermédiaire, avec reprise intelligente et intégrations connectées.</em>
+  <em>Accès direct à plus de 70 000 stations internationales via radio-browser.info, sans intermédiaire, avec reprise intelligente et intégrations connectées.</em>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 **Radio Sphere** est une application audio pensée pour voyager à travers les ondes du monde entier avec une fidélité acoustique optimale et une ergonomie soignée. Faisant partie intégrante de l'écosystème **Sphere** (aux côtés de [Podcast Sphere](https://podcast.radiosphere.be)), l'application privilégie la décentralisation et le respect de l'auditeur :
 
-- 🌐 **Catalogue mondial** : Plus de 50 000 fréquences et webradios alimentées par la communauté [radio-browser.info](https://www.radio-browser.info/) (avec résolution dynamique des miroirs et bascule automatique).
+- 🌐 **Catalogue mondial** : Plus de 70 000 fréquences et webradios alimentées par la communauté [radio-browser.info](https://www.radio-browser.info/) (avec résolution dynamique des miroirs et bascule automatique).
 - 📡 **Connexion directe** : Connexion directe aux flux de streaming des radios (Icecast, Shoutcast, HLS) sans transcodage propriétaire.
 - 🛡️ **Vie privée absolue** : Aucun compte requis, aucune inscription obligatoire, aucun tracking publicitaire. Tous vos favoris, collections et réglages sont stockés localement sur votre appareil.
 - 📻 **Continuité de diffusion** : Gestion fine de la reconnexion automatique en cas de micro-coupure réseau et alerte intelligente sur les flux défaillants.

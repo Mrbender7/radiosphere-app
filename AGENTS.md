@@ -30,3 +30,5 @@
 - Recording retention is independent of the rolling rewind buffer; completed automatic recordings remain available until the full player consumes them, with a bounded byte budget — why: rewind eviction must never erase the recording start or discard the file at its deadline.
 
 - Play Store visuals are rebuilt by `scripts/store-screenshots/build.py <lang>` from the running app with mocked demo stations (`stations.json`, `captions/<lang>.json`, `forbidden.txt`); it never changes app code and writes only under `/tmp/shots` — why: one repeatable template for every update and language, with the content rules enforced by the build.
+
+- Vertical 9:16 Hiro social videos use the reusable kit in `marketing/hiro-social-video/` (`hiro-studio-master.png`, `endcard-radio-sphere.png`, `outro-radio-sphere.mp4`, `assemble.py`) with voice-only audio and strict safe-zone captions — why: keeps Hiro's character/studio consistent across updates and lets the owner mix royalty-free music locally.

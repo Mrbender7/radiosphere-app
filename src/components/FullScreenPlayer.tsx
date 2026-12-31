@@ -265,7 +265,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
       )}
 
       {/* LIVE badge — centered */}
-      <div data-tv-player-live className="flex items-center justify-center py-1">
+      <div data-tv-player-live className="flex items-center justify-center mt-4 mb-3">
         <div className={`flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${
           isPlaying
             ? "text-green-400 live-pulse"

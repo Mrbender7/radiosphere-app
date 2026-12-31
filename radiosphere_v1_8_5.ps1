@@ -1,215 +1,36 @@
 # radiosphere_v1_8_5.ps1
-# v1.8.5 -- TimeBack Machine : rotation continue des bobines et correction des flashs
-#   - Bobines animees en continu des la lecture, vitesse stable, arret sur place en pause.
-#   - Lecteur plein ecran et video masques pendant TimeBack Machine (fin des flashs Android).
-#   - Bienvenue et mise a jour : 1.8.5 (48).
-# v1.8.4 -- TimeBack Machine : nouvelle cassette et statut grand public
-#   - Cassette detaillee graphite/cuivre, etiquette et bobines dynamiques.
-#   - Bandeau traduit en 16 langues, durees Standard/Premium respectees.
-#   - Cassette WebP incluse localement dans Android. Bienvenue : 1.8.4 (47).
-# v1.8.3 -- Nouvel artwork simplifie pour les stations sans logo
-#   - Sphere recadree : app, TV, Android Auto, notifications, widget et Chromecast.
-#   - Media Web inclus localement, URL publique conservee pour le recepteur Cast.
-#   - Bienvenue : 1.8.3 (46).
-# v1.8.2 -- Reprise fiable du widget Lecture apres fermeture de l app
-#   - PendingIntent direct vers l activite, action retenue jusqu au montage du lecteur.
-#   - Derniere station sauvegardee dans le pont natif, reprise a froid et pause a chaud.
-#   - Favoris : A-Z ouvert par defaut, commandes Tout ouvrir / Tout fermer.
-#   - Aucune nouvelle permission ni reveil automatique. Bienvenue : 1.8.2 (45).
-# v1.8.1 -- Widgets Android Lecture et Reveil Premium
-#   - Widget Lecture : etat et logo alimentes par RadioBrowserService, bouton actif a chaud,
-#     ouverture et reprise de la derniere station quand l'app etait fermee, clic sur le fond.
-#   - Nouveau widget Reveil : heure, jours, station, activation/desactivation native,
-#     synchronisation Premium/langue/app, aucune nouvelle permission d'alarme.
-#   - RadioWidgetProvider.java et AlarmWidgetProvider.java copies depuis android-auto/.
-#   - Version bienvenue et mise a jour : 1.8.1 (44).
-# v1.8.0 -- Clavier des favoris uniquement sur toucher du champ Collection
-#   - Focus initial sur la fenetre hors TV ; navigation et clavier TV inchanges.
-#   - Inclut le retrait du logo decoratif du menu TV.
-#   - Version bienvenue et mise a jour : 1.8.1 (44).
-# v1.7.9 -- Passerelle Podcast Sphere et position conservee dans les favoris
-# Notes v1.7.9 :
-#   - Favoris (trois points) et lecteur plein ecran : "Un replay / podcast existe pour cette station",
-#     recherche iTunes a la demande (cache 7 jours), ouverture de Podcast Sphere ou de sa fiche Google Play
-#     (RadioAutoPlugin.openPodcastSphere). Masque sur Google TV, absent d Android Auto. Aucune permission ajoutee.
-#   - La liste des favoris ne remonte plus en haut a la fermeture de "Modifier le favori".
-#   - La page de bienvenue affiche le numero de version courant.
-# v1.7.8 -- Android Auto : reprise au demarrage de la voiture et commandes au volant
-# Notes v1.7.8 (Android Auto uniquement ; telephone, Google TV, reveil et Chromecast inchanges) :
-#   - "Lecture" demandee par la voiture charge vraiment la derniere station (plus de bouton
-#     sur pause sans son) ; l'etat passe par "chargement" puis "lecture" quand le son sort.
-#   - Rien ne demarre sans demande de la voiture ou de l'utilisateur (regle MA-1 conservee).
-#   - Des que la voiture est connectee, lecture / pause / suivant / precedent sont traites
-#     par le lecteur natif, app ouverte ou non (shouldForwardToJs, miroir de src/lib/carPlayback.ts).
-#   - Suivant / precedent des le premier ecran : favorites cochees pour Android Auto, sinon recents.
-#   - La station ecoutee sur le telephone est memorisee comme derniere station pour la voiture.
-#   - Son refuse (appel en cours) ou flux mort : le bouton revient sur "lecture".
-#   - Une station choisie sur le telephone pendant que la voiture est connectee sort par la voiture.
-#   - Natif : RadioBrowserService.java et RadioAutoPlugin.java modifies (deja copies), aucun manifest.
-#   - Journal : adb logcat -s RadioSphereAA (chaque decision forward/native).
-#   - A TESTER en voiture ou avec le Desktop Head Unit : code natif non compile avant ce build.
-# v1.7.7 -- Google TV : aucun message technique lors de l'ouverture du clavier
-# Notes v1.7.7 (TV uniquement, telephone inchange) :
-#   - Messages KB_CLOSED et erreurs de diagnostic retires de l'ecran.
-#   - Ouverture/deverrouillage/reselection inchanges ; logs [TV-KB] conserves.
-#   - Le premier demarrage du clavier peut depasser 1 seconde sans etre une erreur.
-# v1.7.6 -- Localisation precise retiree (regle Google Play du 27/01/2027) + egaliseur eteint au lancement
-# Notes v1.7.6 (telephone et TV) :
-#   - ACCESS_FINE_LOCATION n'est plus declaree et est retiree du manifest fusionne (tools:node="remove").
-#     Chromecast : NEARBY_WIFI_DEVICES seul sur Android 13+, ACCESS_COARSE_LOCATION (maxSdkVersion 32)
-#     sur Android 12 et moins. CastPlugin.java modifie (deja copie par ce script).
-#   - Egaliseur toujours eteint a l'ouverture de l'app, reglages de bandes conserves
-#     (regle startupSettings dans src/lib/equalizerActivation.ts) : plus de message d'erreur au lancement.
-#   - A TESTER : Chromecast sur un telephone Android 13+ (les appareils doivent toujours apparaitre).
-# v1.7.5 -- Google TV : clavier de saisie fiabilise (test interne)
-# Notes v1.7.5 (TV uniquement, telephone inchange) :
-#   - Clavier habituel du televiseur (celui de la WebView), plus de fenetre de saisie Android :
-#     une zone de texte reste en lecture seule tant que la telecommande ne fait que passer
-#     dessus (le clavier ne surgit plus seul) ; OK la deverrouille et ouvre le clavier ;
-#     valider ou quitter la zone la reverrouille. Regle : src/lib/tvTextEntry.ts (okAction).
-#   - OK reconnu de deux facons : par la page (Enter, Select, codes 13 et 23) et par Android
-#     (MainActivity.dispatchKeyEvent -> RadioAutoPlugin.onRemoteOk -> evenement "tvOk").
-#     La touche n'est jamais consommee : la navigation reste identique.
-#   - Le clavier n'est plus redemande a Android : le journal montrait que cette demande
-#     (showKeyboard, retiree) refermait 10 a 40 ms plus tard le clavier ouvert par la WebView.
-#   - Verification 1 s apres OK (RadioAutoPlugin.getKeyboardState) : diagnostic console uniquement
-#     depuis la v1.7.7, aucun message a l'ecran. Journal : lignes [TV-KB] et RadioSphereTvKb.
-#   - Natif : RadioAutoPlugin.java modifie (promptText et showKeyboard retires, deja copie) + patch MainActivity ;
-#     aucun changement de manifest.
-# v1.7.4 -- Animation carree du plein ecran (test interne)
-# Video et image fixe incluses dans le build Android ; lecture/pause synchronisee.
-# Correctif clavier TV de la 1.7.3 conserve.
-# v1.7.3 -- Google TV : fenetre de saisie Android pour les zones de texte
-# Notes v1.7.3 (TV uniquement, telephone inchange) :
-#   - Saisie TV : OK sur une zone de texte ouvre une fenetre de saisie Android avec le clavier
-#     du televiseur (RadioAutoPlugin.promptText) ; le texte valide est recopie dans le champ.
-#     Le clavier de la WebView ne s'ouvrait pas sur le Peaq PGS4000 (showKeyboard retire).
-#   - Natif : RadioAutoPlugin.java modifie (deja copie), aucun changement de manifest.
-# v1.7.2 -- Google TV : clavier, coeur, mini-lecteur et categories a la telecommande
-# Notes v1.7.2 (TV uniquement, telephone inchange) :
-#   - Clavier TV : OK sur une zone de texte demande le clavier directement a Android
-#     (RadioAutoPlugin.showKeyboard), la WebView ne l'ouvrait pas seule.
-#   - Listes (recherche, favoris) : fleche droite = coeur / trois points de la station,
-#     fleche gauche = retour sur la station, haut / bas = station voisine.
-#   - Mini-lecteur : fleche droite en bout de ligne = mini-lecteur ; haut ou gauche = retour
-#     a l'element d'origine.
-#   - Accueil : les categories (Explorer par genre) sont selectionnables.
-#   - Natif : une methode ajoutee dans RadioAutoPlugin.java, aucun changement de manifest.
-# v1.7.1 -- Google TV : finitions apres le premier test sur televiseur
-# Notes v1.7.1 (TV uniquement, telephone inchange) :
-#   - Clavier TV : une zone de texte selectionnee reste clavier ferme ; OK ouvre le clavier.
-#   - Mini-lecteur TV : plus de boutons lecture / favori / egaliseur ; OK ouvre le plein ecran.
-#   - Surbrillance : cadre du mini-lecteur dessine vers l'interieur, marge de defilement
-#     autour de l'element selectionne (plus de cadre coupe en bas d'ecran).
-#   - Telecommande : le contenu de la page passe avant le mini-lecteur (bouton
-#     "Plus de stations" atteignable quand une radio joue).
-#   - Economiseur d'ecran : sur TV l'app ne garde plus l'ecran allume pendant la lecture.
-#   - AUCUN changement natif ni de manifest par rapport a la 1.7.0.
-# v1.7.0 -- Google TV / Android TV + correctif du titre court qui clignotait
-# Notes v1.7.0:
-#   - GOOGLE TV : le meme AAB s'installe sur telephone et sur television.
-#       * Manifest : uses-feature leanback / touchscreen / location / gps / wifi /
-#         bluetooth / microphone en required="false" (sinon Google Play masque l'app
-#         sur les TV), categorie LEANBACK_LAUNCHER sur MainActivity,
-#         android:banner="@drawable/tv_banner".
-#       * Banniere : android-auto/res/drawable-xhdpi/tv_banner.png (320x180) copiee
-#         dans res/drawable-xhdpi/.
-#       * Detection : RadioAutoPlugin.getDeviceInfo() -> src/lib/tvMode.ts (classe "tv"
-#         sur <html>). Tout le comportement TV depend de cet interrupteur ; sur
-#         telephone rien ne change.
-#       * AUCUNE nouvelle permission.
-#       * Controle en console : lignes "[OK] TV : ..." a chaque etape.
-#   - Correctif : titre de chanson court qui clignotait dans le lecteur plein ecran.
-#   - RETOUR ARRIERE : radiosphere_v1_6_1.ps1 est intact et rebatit la version telephone
-#     precedente (repere git f611aa1).
-# v1.6.1 -- Titres defilants et en-tete des reglages
-# Notes v1.6.1:
-#   - Defilement des chansons longues dans les deux lecteurs (40 px/s).
-#   - Radio Sphere sur une ligne dans les reglages ; sous-titre aligne aux cartes.
-#   - Android Auto : titre nettoye transmis, animation geree par le vehicule.
-#   - Verifier la synchronisation GitHub avant lancement (ce script clone le depot).
-# Notes v1.6.0 (cumulatives):
-#   - TITRE EN COURS + HISTORIQUE DES CHANSONS : voir le detail plus bas.
-# Notes v1.5.6 (cumulatives) :
-#   - Nom de l'application harmonise en "Radio Sphere" dans les 17 langues : titre de
-#     l'ecran d'accueil, nom sous l'icone du telephone, page Premium, Android Auto,
-#     partage, permissions, guide utilisateur, enregistreur, notifications, Chromecast
-#     et titre de la page web. radiosphere.be ne reste que pour le site web et
-#     l'adresse info@radiosphere.be.
-#   - Detection de la langue de l'appareil centralisee (src/i18n/detectLanguage.ts) :
-#     appliquee des le premier lancement, gere les variantes regionales (fr-CA, pt-PT,
-#     zh-HK...) et retombe sur l'anglais si la langue n'est pas supportee.
-#   - Notes cumulatives v1.5.5 : obscurcissement R8 reellement active + mapping.txt.
-#   - REVEIL RADIO PREMIUM (v1.5.6) :
-#       * 4 fichiers natifs copies depuis android-auto/ : AlarmPlugin.java,
-#         AlarmReceiver.java, AlarmService.java, AlarmBootReceiver.java.
-#       * Manifest : permissions SCHEDULE_EXACT_ALARM + RECEIVE_BOOT_COMPLETED,
-#         service AlarmService (foregroundServiceType mediaPlayback), receivers
-#         AlarmReceiver et AlarmBootReceiver.
-#       * MainActivity : registerPlugin(AlarmPlugin.class).
-#       * Volontairement PAS de USE_EXACT_ALARM ni USE_FULL_SCREEN_INTENT (reservees
-#         par Google Play aux apps horloge/appel -> risque de refus).
-#       * Controle en console : lignes "[OK] Reveil : ..." a chaque etape.
-#   - TITRE EN COURS + HISTORIQUE DES CHANSONS (v1.6.0) :
-#       * 2 fichiers natifs copies depuis android-auto/ : IcyMetadataReader.java
-#         (lecture du titre envoye par la station) et SongTitleCleaner.java
-#         (regle de nettoyage, miroir de src/lib/songTitle.ts).
-#       * RadioBrowserService.java / RadioAutoPlugin.java mis a jour (deja copies) :
-#         titre de la chanson dans la notification, l'ecran de verrouillage et
-#         Android Auto ; evenement "nowPlaying" vers l'app.
-#       * Aucune permission, aucun service ni plugin supplementaire.
-#       * Controle en console : lignes "[OK] Titre : ..." .
-# Notes v1.5.5:
-#   - Correction du patch build.gradle : minifyEnabled / shrinkResources / proguardFiles
-#     sont desormais reellement injectes dans le bloc release existant de Capacitor
-#     (l'ancienne condition "notmatch buildTypes" ne s'appliquait jamais -> AAB non
-#     obfusque, avertissement Google Play "Obscurcissement 1 %").
-#   - proguard-rules.pro complet et regenere a chaque build (Capacitor, WebView/JS,
-#     ExoPlayer/Media3, Cast, Billing, In-App Review, Gson, enums, Parcelable).
-#   - Verification affichee en console de l'etat final de l'obscurcissement.
-#   - Rappel de recuperation du mapping.txt pour la Play Console en fin de script.
-# Notes cumulees v1.5.4:
-#   - Pare-feu contenu renforce : ajout de 13 UUID Radio Browser specifiques (Yemen,
-#     Indonesie) bloques chirurgicalement + mots-cles arabes (21 September, Al Jihad,
-#     Al Manar, Al Aqsa). Regle nameByCountry pour "Sam FM" / "Samaa FM" (YE uniquement)
-#     evitant les faux positifs UK / Inde.
-#   - Purge du cache des decouvertes hebdomadaires et filetre final natif Android Auto.
-#   - Script d'audit scripts/scan-radiobrowser.py pour verification periodique.
-#   - Suite de tests portee a 85 cas (variantes + faux positifs + UUID).
-# Notes cumulees v1.5.3:
-#   - Theme premium "Obsidian Aurora" : fond auroral, surfaces en verre, bordures
-#     lumineuses, animations fluides et splash screen de presentation.
-#   - Cartes "Explorer par genre" retravaillees avec un effet gloss/brillance
-#     en theme premium tout en conservant les degrades colores en theme standard.
-#   - Egaliseur graphique 8 bandes (60 Hz - 12 kHz) reserve aux membres premium,
-#     avec detection CORS automatique et rechargement du flux si necessaire.
-#   - Teinte violette subtile sur le watermark d'accueil en theme premium.
-#   - Toggle dans les reglages pour basculer entre theme standard et premium
-#     (visible uniquement par les membres premium).
-# Notes cumulees v1.5.2:
-#   - Filtrage de contenu multi-scripts (terrorisme / extremisme violent).
-# Notes cumulees v1.5.1:
-#   - Chromecast : receiver personnalise RadioSphere reactive (App ID 65257ADB) cote web et natif.
-# Notes cumulees v1.5.0:
-#   - i18n : ajout de l'Ukrainien (uk), du Suedois (sv), du Turc (tr) et du Polonais (pl).
-#     Total : 16 langues supportees.
-#   - RAPPEL : creer les fiches Play Store en UK / SV / TR / PL avant publication.
-# Notes cumulees v1.4.5: Feedback modales + UI Hiro.
-# Notes cumulees v1.4.4: Fix cold boot Android Auto + queue Skip favoris.
-# Notes cumulees v1.4.0: Android Auto + Widget + Cast + Billing + In-App Review.
-
+# Radio Sphere -- Build Android complet (telephone, Android Auto, Google TV / Android TV)
+# Version 1.8.5 (VersionCode 48)
+#
+# Ce fichier ne decrit que le build courant.
+# Historique detaille de toutes les versions : VERSIONS.md (racine du depot).
+# Anciens scripts : dossier archives/ (lecture seule, ne jamais les relancer ni les modifier).
 #
 # USAGE :
-#   .\radiosphere_v1_7_7.ps1                 -> Build complet (clone + sync + injection icones + ouvre Android Studio)
+#   .\radiosphere_v1_8_5.ps1   -> Build complet (clone + build web + projet Android + icones + ouvre Android Studio)
+#
+# ETAPES :
+#   1.  Clone du depot GitHub et configuration Capacitor
+#   2.  Dependances (Capacitor fige sur $CapacitorMajor), medias CDN inclus localement, build web
+#   3.  Ressources Android : icones de notification, banniere TV, XML Android Auto / reseau, widgets
+#   4.  Manifest : permissions, Google TV, services, widgets, reveil radio, App Links
+#   5.  Gradle : dependances natives, version, obscurcissement R8 + proguard-rules.pro
+#   6.  Fichiers Java : copies depuis android-auto/ + plugins generes (Billing, In-App Review, Cast)
+#   7.  Patch de MainActivity (plugins, canal de notification, touche OK de la telecommande, widget)
+#   8.  Synchronisation Capacitor, injection des icones, ouverture d'Android Studio, liste de tests
+#
+# REGLES A NE PAS CASSER :
+#   - Jamais ACCESS_FINE_LOCATION, USE_EXACT_ALARM ni USE_FULL_SCREEN_INTENT (regles Google Play).
+#   - Google TV : chaque uses-feature reste en required="false" (sinon l'app disparait des TV).
+#   - Un nouveau fichier natif = sa copie ici + son entree manifest + son registerPlugin.
 #
 # ICONES : place tes icones validees dans docs/ICONES_APP/ du repo GitHub
 # (meme arborescence que android/app/src/main/res/ : mipmap-*, drawable, values, etc.).
 # Le script les copie automatiquement avant l'ouverture d'Android Studio,
-# ecrasant le contenu de android/app/src/main/res/. Plus besoin d'Image Asset Studio.
+# en ecrasant le contenu de android/app/src/main/res/.
 # =====================================================================
-# GOOGLE PLAY VERSION — Incrementer $VersionCode a chaque envoi sur le Play Store
+# GOOGLE PLAY VERSION -- Incrementer $VersionCode a chaque envoi sur le Play Store
 # =====================================================================
-
 
 $VersionCode = 48
 $VersionName = "1.8.5"
@@ -223,6 +44,7 @@ Write-Host ">>> Lancement du Build v1.8.5 (48) - TimeBack Machine : bobines et s
 
 if (Test-Path $ProjectFolder) { Remove-Item -Recurse -Force $ProjectFolder }
 git clone $RepoUrl $ProjectFolder
+if ($LASTEXITCODE -ne 0 -or !(Test-Path $ProjectFolder)) { Write-Host "ERREUR: clonage du depot impossible. Build arrete." -ForegroundColor Red; exit 1 }
 cd $ProjectFolder
 [System.Environment]::CurrentDirectory = (Get-Location).Path
 
@@ -290,8 +112,8 @@ export default InAppReviewPlugin;
 [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "src/plugins/InAppReviewPlugin.ts"), $InAppReviewTs, $UTF8NoBOM)
 
 Write-Host ">>> Installation des dependances et build..." -ForegroundColor Yellow
-# Capacitor reste sur la version majeure du projet : sans numero, npm prend la derniere
-# (Capacitor 9 depuis le 30/11/2026), incompatible avec @capacitor/core 8 -> pas de projet Gradle.
+# Capacitor reste sur la version majeure du projet : sans numero, npm prend la derniere,
+# incompatible avec @capacitor/core du projet -> pas de projet Gradle.
 $Cap = "^$CapacitorMajor.0.0"
 npm install --legacy-peer-deps
 if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: npm install a echoue. Build arrete." -ForegroundColor Red; exit 1 }
@@ -341,7 +163,7 @@ Write-Host ">>> Generation des icones de notification (fallback)..." -Foreground
 $sizes = @{ "mdpi"=24; "hdpi"=36; "xhdpi"=48; "xxhdpi"=72; "xxxhdpi"=96 }
 foreach ($density in $sizes.Keys) {
     $dir = "android/app/src/main/res/drawable-$density"
-    if (!(Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force }
+    if (!(Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $src = "android/app/src/main/res/mipmap-$density/ic_launcher_foreground.png"
     if (!(Test-Path $src)) {
         $src = "android/app/src/main/res/mipmap-$density/ic_launcher.png"
@@ -355,14 +177,14 @@ foreach ($density in $sizes.Keys) {
 }
 
 $DrawablePath = "android/app/src/main/res/drawable"
-if (!(Test-Path $DrawablePath)) { New-Item -ItemType Directory -Path $DrawablePath -Force }
+if (!(Test-Path $DrawablePath)) { New-Item -ItemType Directory -Path $DrawablePath -Force | Out-Null }
 $FallbackSrc = "android/app/src/main/res/mipmap-mdpi/ic_launcher.png"
 if (Test-Path $FallbackSrc) {
     Copy-Item $FallbackSrc "$DrawablePath/ic_notification.png" -Force
     Write-Host "    Fallback drawable/ic_notification.png OK" -ForegroundColor DarkGray
 }
 
-# Copy station_placeholder.jpg for default artwork
+# Artwork par defaut des stations sans logo (notification, Android Auto, widget)
 $PlaceholderSrc = "android-auto/res/drawable/station_placeholder.jpg"
 if (Test-Path $PlaceholderSrc) {
     Copy-Item $PlaceholderSrc "$DrawablePath/station_placeholder.jpg" -Force
@@ -414,9 +236,9 @@ $NetSecContent = @'
 [System.IO.File]::WriteAllText((Join-Path (Get-Location).Path "$XmlDir/network_security_config.xml"), $NetSecContent, $UTF8NoBOM)
 
 # ===================================================================
-# 3d. Generation du design et metadonnees du Widget (NOUVEAU)
+# 3d. Generation des layouts et metadonnees des widgets (Lecture + Reveil)
 # ===================================================================
-Write-Host ">>> Generation du layout du Widget (5x1)..." -ForegroundColor Yellow
+Write-Host ">>> Generation des layouts des widgets (Lecture + Reveil)..." -ForegroundColor Yellow
 $LayoutDir = "android/app/src/main/res/layout"
 if (!(Test-Path $LayoutDir)) { New-Item -ItemType Directory -Path $LayoutDir -Force | Out-Null }
 
@@ -569,7 +391,7 @@ $AlarmWidgetInfo = @'
 
 
 # ===================================================================
-# 4. MANIFEST -- Permissions + Services + Android Auto + Cast + Widget
+# 4. MANIFEST -- Permissions + Google TV + Services + Android Auto + Cast + Widgets + Reveil
 # ===================================================================
 $ManifestPath = "android/app/src/main/AndroidManifest.xml"
 if (Test-Path $ManifestPath) {
@@ -824,21 +646,6 @@ dependencies {
         Write-Host "    WARN: $UpdateModalPath introuvable" -ForegroundColor Red
     }
 
-    # --- Sync WelcomePage version footer (Radio Sphere vX.Y.Z) ---
-    $WelcomePagePath = "src/pages/WelcomePage.tsx"
-    if (Test-Path $WelcomePagePath) {
-        $WelcomeContent = Get-Content $WelcomePagePath -Raw -Encoding UTF8
-        $NewWelcomeContent = $WelcomeContent -replace '((Radio Sphere|RadioSphere\.be) v)\d+\.\d+\.\d+', "`${1}$VersionName"
-        if ($NewWelcomeContent -ne $WelcomeContent) {
-            [System.IO.File]::WriteAllText((Resolve-Path $WelcomePagePath), $NewWelcomeContent, $UTF8NoBOM)
-            Write-Host "    OK: WelcomePage footer = v$VersionName" -ForegroundColor Green
-        } else {
-            Write-Host "    INFO: WelcomePage footer deja a jour" -ForegroundColor DarkYellow
-        }
-    } else {
-        Write-Host "    WARN: $WelcomePagePath introuvable" -ForegroundColor Red
-    }
-
     $VersionJsonPath = "public/version.json"
     if (Test-Path $VersionJsonPath) {
         $VersionJsonContent = @"
@@ -854,10 +661,9 @@ dependencies {
         Write-Host "    WARN: $VersionJsonPath introuvable" -ForegroundColor Red
     }
 
-    # --- ProGuard / R8 : activation REELLE (fix v1.5.5) ---
-    # BUG v1.5.4 : la condition etait "if ($GradleContent -notmatch 'buildTypes')".
-    # Capacitor genere deja un bloc buildTypes { release { ... } } SANS minifyEnabled,
-    # donc rien n'etait injecte et l'AAB sortait non obfusque (Google Play : 1 %).
+    # --- ProGuard / R8 ---
+    # Capacitor genere deja un bloc buildTypes { release { ... } } SANS minifyEnabled :
+    # il faut donc patcher ce bloc existant, sinon l'AAB sort non obfusque.
     Write-Host ">>> Gradle: Activation R8 + ProGuard (obscurcissement + mapping.txt)..." -ForegroundColor Yellow
 
     $ProguardLine = "proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'"
@@ -1067,7 +873,7 @@ $CastPluginJava = [System.IO.File]::ReadAllText((Join-Path (Get-Location).Path $
 $CastPluginJava = $CastPluginJava -replace '^package\s+[\w.]+;', "package $ActualPackage;"
 [System.IO.File]::WriteAllText((Join-Path $PackageDir "CastPlugin.java"), $CastPluginJava, $UTF8NoBOM)
 
-# --- Reveil radio Premium : 4 fichiers natifs (copie depuis android-auto/) ---
+# --- Reveil radio Premium et son widget : 5 fichiers natifs (copie depuis android-auto/) ---
 Write-Host ">>> Copie des fichiers du reveil radio depuis android-auto/..." -ForegroundColor Yellow
 foreach ($AlarmFile in @("AlarmPlugin.java", "AlarmReceiver.java", "AlarmService.java", "AlarmBootReceiver.java", "AlarmWidgetProvider.java")) {
     $AlarmSrc = "android-auto/$AlarmFile"
@@ -1254,7 +1060,7 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
 $BillingPluginJava = $BillingPluginJava -replace '__PACKAGE__', $ActualPackage
 [System.IO.File]::WriteAllText((Join-Path $PackageDir "BillingPlugin.java"), $BillingPluginJava, $UTF8NoBOM)
 
-# --- RadioBrowserService.java (copie depuis android-auto/ pour rester en phase avec les correctifs) ---
+# --- RadioBrowserService.java (copie depuis android-auto/) ---
 Write-Host ">>> Copie RadioBrowserService.java depuis android-auto/..." -ForegroundColor Yellow
 $RbsSrc = "android-auto/RadioBrowserService.java"
 if (!(Test-Path $RbsSrc)) { Write-Host "    ERREUR: $RbsSrc introuvable" -ForegroundColor Red; exit 1 }
@@ -1446,6 +1252,7 @@ if ($MainAct) {
 # 8. Sync final et Ouverture
 # ===================================================================
 npx cap sync
+if ($LASTEXITCODE -ne 0) { Write-Host "ERREUR: npx cap sync a echoue. Build arrete." -ForegroundColor Red; exit 1 }
 
 # ===================================================================
 # Injection automatique des icones validees depuis docs/ICONES_APP/
@@ -1535,41 +1342,52 @@ Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ">>> GOOGLE TV - TESTS A FAIRE" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  A. TELEPHONE D'ABORD (nouvelle animation du plein ecran) :"
+Write-Host "  A. TELEPHONE D'ABORD (rien ne doit avoir change) :"
 Write-Host "     lecture, mini lecteur, plein ecran, Chromecast, Android Auto, reveil, achat Premium,"
-Write-Host "     barre du bas, touche Retour. Titre court : plus de clignotement en plein ecran."
+Write-Host "     barre du bas, touche Retour."
 Write-Host "  B. EMULATEUR GOOGLE TV (Android Studio > Device Manager > TV > Google TV 1080p) :"
 Write-Host "     1. La banniere Radio Sphere apparait sur l'ecran d'accueil de la TV."
 Write-Host "     2. Menu vertical a gauche, pas de barre du bas, halo bleu-violet sur la selection."
 Write-Host "     3. Tout parcourir aux fleches + OK : Accueil, Recherche (clavier TV), Favoris, Reglages."
 Write-Host "     4. Lecteur plein ecran en paysage ; TimeBack, egaliseur, historique ; Retour ferme chaque fenetre."
 Write-Host "     5. Retour sur l'accueil : fenetre de confirmation de sortie."
-Write-Host "     6. Absents sur TV : Chromecast, reveil, import/export, partage, Android Auto."
+Write-Host "     6. Absents sur TV : Chromecast, reveil, import/export, partage, Android Auto, replay / podcast."
 Write-Host "     (Les titres de chansons ne s'affichent pas dans l'emulateur : c'est normal.)"
-Write-Host "  C. VRAIE TV / BOITIER GOOGLE TV : son, titres en direct, touche Lecture/Pause de la"
-Write-Host "     telecommande, retour a l'ecran d'accueil TV pendant la lecture, achat Premium, veille."
-Write-Host "     v1.7.1 : clavier ferme tant qu'on n'appuie pas sur OK dans une zone de texte,"
-Write-Host "     economiseur d'ecran de la TV qui demarre pendant la lecture (le son doit continuer),"
-Write-Host "     bouton Plus de stations atteignable avec le mini-lecteur affiche."
-Write-Host "     v1.7.3 : OK sur une zone de texte ouvre une fenetre de saisie avec le clavier de la TV ;"
-Write-Host "     valider recopie le texte dans le champ, Retour ferme sans rien changer."
-Write-Host "     v1.7.2 : fleche droite sur une station"
-Write-Host "     = coeur (puis trois points en favoris), encore a droite = mini-lecteur, haut ou gauche"
-Write-Host "     = retour ; categories de l'accueil selectionnables."
-Write-Host "     v1.7.4 : animation carree ; pause fige l'image, lecture reprend."
-Write-Host "     v1.7.5 (Peaq PGS4000) : OK sur la recherche, le filtre genre et les champs des favoris"
-Write-Host "     ouvre le clavier du televiseur ; aucun message technique depuis la v1.7.7."
-Write-Host "     v1.7.6 : Chromecast sur un telephone Android 13+ (les appareils doivent apparaitre sans"
-Write-Host "     autorisation de localisation) ; egaliseur eteint a chaque ouverture, bandes conservees ;"
-Write-Host "     dans Play Console, l'AAB ne doit plus lister la localisation precise."
-Write-Host "     v1.7.7 : premiere ouverture du clavier sans message technique, meme si elle prend plus de 1 s."
-Write-Host "     v1.7.9 : trois points d'un favori (ex. France Inter) -> encart replay / podcast ; le bouton ouvre"
-Write-Host "     Podcast Sphere ou sa fiche Google Play ; la liste des favoris ne remonte plus en haut."
-Write-Host "     v1.7.8 (voiture ou Desktop Head Unit) : au demarrage, lecture lance la derniere station ;"
-Write-Host "     pause puis lecture fonctionnent ; suivant/precedent au volant des le premier ecran ;"
-Write-Host "     en cas de souci : adb logcat -s RadioSphereAA."
+Write-Host "  C. VRAIE TV / BOITIER GOOGLE TV (ex. Peaq PGS4000) :"
+Write-Host "     1. Son, titres en direct, touche Lecture/Pause de la telecommande, retour a l'ecran"
+Write-Host "        d'accueil TV pendant la lecture, achat Premium, veille."
+Write-Host "     2. Clavier : ferme tant qu'on n'appuie pas sur OK dans une zone de texte ; OK sur la"
+Write-Host "        recherche, le filtre genre et les champs des favoris ouvre le clavier du televiseur,"
+Write-Host "        sans message technique, meme si la premiere ouverture prend plus de 1 s."
+Write-Host "     3. Economiseur d'ecran de la TV qui demarre pendant la lecture (le son doit continuer)."
+Write-Host "     4. Fleche droite sur une station = coeur (puis trois points en favoris), encore a droite"
+Write-Host "        = mini-lecteur, haut ou gauche = retour ; categories de l'accueil selectionnables ;"
+Write-Host "        bouton Plus de stations atteignable avec le mini-lecteur affiche."
 Write-Host "  D. PLAY CONSOLE : Configuration avancee > Facteurs de forme > ajouter Android TV,"
 Write-Host "     banniere TV 1280x720 + capture 1920x1080, test interne d'abord."
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> TELEPHONE - AUTRES POINTS A VERIFIER" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "  1. TimeBack Machine : les deux bobines tournent des que la radio joue (plus vite en"
+Write-Host "     enregistrement), s'arretent sur place en pause ; aucun flash en revenant au plein ecran."
+Write-Host "  2. Plein ecran : animation carree ; pause fige l'image, lecture reprend ; titre court immobile."
+Write-Host "  3. Chromecast sur Android 13+ : les appareils apparaissent sans autorisation de localisation ;"
+Write-Host "     dans Play Console, l'AAB ne doit pas lister la localisation precise."
+Write-Host "  4. Egaliseur eteint a chaque ouverture de l'app, bandes conservees."
+Write-Host "  5. Trois points d'un favori (ex. France Inter) -> encart replay / podcast ; le bouton ouvre"
+Write-Host "     Podcast Sphere ou sa fiche Google Play ; la liste des favoris ne remonte pas en haut."
+Write-Host "  6. Widget Lecture : pause a chaud, reprise de la derniere station app fermee, logo a jour."
+Write-Host "     Widget Reveil (Premium) : heure, jours, station, activation / desactivation."
+Write-Host "  7. Stations sans logo : meme sphere dans l'app, la notification, le widget et Chromecast."
+Write-Host ""
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host ">>> ANDROID AUTO - TESTS A FAIRE (voiture ou Desktop Head Unit)" -ForegroundColor Cyan
+Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "  1. Au demarrage, rien ne joue seul ; Lecture lance vraiment la derniere station."
+Write-Host "  2. Pause puis lecture fonctionnent ; suivant / precedent au volant des le premier ecran."
+Write-Host "  3. Une station choisie sur le telephone pendant la connexion sort par la voiture."
+Write-Host "  4. En cas de souci : adb logcat -s RadioSphereAA."
 Write-Host ""
 $MappingPath = "android/app/build/outputs/mapping/release/mapping.txt"
 if (Test-Path $MappingPath) {

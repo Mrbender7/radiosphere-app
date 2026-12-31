@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Contrôler et nettoyer `radiosphere_v1_8_5.ps1` (historique retiré, conservé dans `VERSIONS.md`), archiver 1.8.2 à 1.8.4 : seul le script actif reste à la racine, règle vérifiée par un test ; version inchangée
 - [x] Préparer la 1.8.5 (48) : rotation continue des bobines de la cassette, correction des flashs TimeBack/lecteur plein écran, nouveau PS1, bienvenue et métadonnées synchronisées, notes 17 locales
 - [x] Préparer la 1.8.4 (47) : nouveau PS1, bienvenue et métadonnées vérifiées dans l’aperçu, notes 17 locales (227 caractères maximum), documentation, 244 tests réussis
 - [x] Refaire la cassette de la TimeBack Machine avec un visuel détaillé et un bandeau grand public ; aperçu téléphone/tablette/TV/RTL et états Standard/Premium vérifiés, 244 tests réussis, version inchangée

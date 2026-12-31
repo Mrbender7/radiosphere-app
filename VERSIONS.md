@@ -6,11 +6,12 @@
 
 **Statut :** En préparation — incrémentation confirmée par Franck
 **Package :** `com.fhm.radiosphere` — VersionCode **48**
-**Script :** `radiosphere_v1_8_5.ps1` (1.8.2, 1.8.3 et 1.8.4 conservés à la racine)
+**Script :** `radiosphere_v1_8_5.ps1` — seul script à la racine ; tous les précédents sont dans `archives/`
 
 - Les deux bobines de la cassette TimeBack Machine tournent désormais dès que la lecture est active (direct, retour arrière et plus vite en enregistrement), avec des durées stables sans à-coups et un arrêt sur place en pause.
 - Fin des flashs entre la TimeBack Machine et le lecteur plein écran sur Android : le lecteur sous-jacent et sa vidéo décorative sont mis en pause et masqués tant que la TimeBack Machine est ouverte, et l’ombre portée est isolée sur la coque statique.
 - Bienvenue et mise à jour synchronisées sur **1.8.5** ; notes Google Play dans 17 locales (`docs/release-notes/1.8.5.txt`).
+- Script de build nettoyé (31 décembre 2026) : l’historique des versions ne figure plus dans le script, il reste ici ; en-tête, étapes et liste de tests décrivent uniquement le build courant ; arrêt net si le clonage ou la synchronisation Capacitor échoue ; étape inutile du pied de page de bienvenue retirée. Aucun changement dans l’application.
 
 ---
 
@@ -18,7 +19,7 @@
 
 **Statut :** Publiée — confirmé par Franck le 28 décembre 2026
 **Package :** `com.fhm.radiosphere` — VersionCode **47**
-**Script :** `radiosphere_v1_8_4.ps1` (1.8.2 et 1.8.3 conservés à la racine)
+**Script :** `archives/radiosphere_v1_8_4.ps1`
 
 - Nouvelle cassette détaillée graphite/cuivre : étiquette avec nom de station, bobines animées et logo dynamique.
 - Un seul bandeau grand public remplace les informations debug et leur doublon : direct, pause, différé, préparation et enregistrement.
@@ -33,7 +34,7 @@
 
 **Statut :** En ligne — confirmé par Franck le 28 décembre 2026
 **Package :** `com.fhm.radiosphere` — VersionCode **46**
-**Script :** `radiosphere_v1_8_3.ps1` (`radiosphere_v1_8_2.ps1` intact)
+**Script :** `archives/radiosphere_v1_8_3.ps1`
 
 - Nouvelle sphère simplifiée, recadrée avec une fine marge noire, pour les stations sans artwork : cartes, mini-lecteur, plein écran, historique, TimeBack Machine et Google TV.
 - Même ressource native optimisée dans Android Auto, les notifications Android et le widget Lecture ; les logos réels et la lecture restent inchangés.
@@ -49,7 +50,7 @@
 
 **Statut :** En préparation — incrémentation confirmée par Franck
 **Package :** `com.fhm.radiosphere` — VersionCode **45**
-**Script :** `radiosphere_v1_8_2.ps1` (`radiosphere_v1_8_1.ps1` intact)
+**Script :** `archives/radiosphere_v1_8_2.ps1`
 
 - Widget Lecture : bouton relié directement à l’activité Android ; action avec station complète conservée jusqu’à l’installation du lecteur, même après fermeture de l’app. À chaud, le bouton conserve la lecture/pause sans recharger la station déjà sélectionnée.
 - Dernière station sauvegardée dès la transmission au natif, sans attendre le service ; repli sur l’ancien état de lecture pour les installations existantes.

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("approved Play Store release", () => {
@@ -17,6 +17,20 @@ describe("approved Play Store release", () => {
     const welcome = readFileSync("src/pages/WelcomePage.tsx", "utf8");
     expect(welcome).toContain("Radio Sphere v{CURRENT_APP_VERSION}");
     expect(welcome).not.toMatch(/Radio Sphere v\d/);
+  });
+
+  it("keeps only the active build script at the project root, older ones in archives", () => {
+    const rootScripts = readdirSync(".").filter((name) => /^radiosphere_v.*\.ps1$/.test(name));
+    expect(rootScripts).toEqual(["radiosphere_v1_8_5.ps1"]);
+    for (const previous of ["radiosphere_v1_8_2.ps1", "radiosphere_v1_8_3.ps1", "radiosphere_v1_8_4.ps1"]) {
+      expect(readdirSync("archives")).toContain(previous);
+    }
+  });
+
+  it("leaves the version history to VERSIONS.md, not the script header", () => {
+    const header = script.slice(0, script.indexOf("$VersionCode = "));
+    expect(header).toContain("VERSIONS.md");
+    expect(header.match(/\bv?\d+\.\d+\.\d+\b/g)).toEqual(["1.8.5"]);
   });
 
   it("keeps the previous phone-only script untouched as the way back", () => {

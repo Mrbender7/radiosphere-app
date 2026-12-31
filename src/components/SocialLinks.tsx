@@ -1,10 +1,11 @@
-import { Facebook, Instagram } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
 
 const SOCIALS = [
   { href: "https://www.facebook.com/profile.php?id=61575475057830", icon: Facebook, label: "Facebook" },
   { href: "https://www.instagram.com/radiosphere.be/", icon: Instagram, label: "Instagram" },
   { href: "https://bsky.app/profile/radiospherebe.bsky.social", icon: BlueskyIcon, label: "Bluesky" },
   { href: "https://www.tiktok.com/@radiosphere.be", icon: TikTokIcon, label: "TikTok" },
+  { href: "https://www.youtube.com/@Radio_Sphere", icon: Youtube, label: "YouTube" },
 ] as const;
 
 function TikTokIcon({ className }: { className?: string }) {

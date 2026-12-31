@@ -8,7 +8,18 @@ Kit réutilisable pour les annonces **Radio Sphere** sur Facebook, Instagram Ree
 - `outro-radio-sphere.mp4` — Outro animée officielle complète (5 s, rendue muette au montage avec fondu rapide en entrée ~0,35 s et en sortie ~0,40 s).
 - `assemble.py` — Script d'assemblage (sous-titres PIL dans la zone de sécurité, normalisation voix `-14 LUFS`, outro complète muette avec fondus rapides début/fin, export `.mp4` + `.srt` UTF-8).
 
+## Personnages de la marque (toujours identiques)
+Hiro et Hira (sa compagne) sont les représentants officiels de Radio Sphere : ils doivent rester strictement fidèles à leurs planches (visage, pelage, sourcils, cheveux de Hira, casque lumineux, sweat noir à radio néon, bracelets) dans chaque image et chaque vidéo.
+- `characters/hiro-character-sheet.png` — Planche de personnage de Hiro.
+- `characters/hira-character-sheet.png` — Planche de personnage de Hira.
+- `characters/hiro-hira-duo-reference.jpg` — Référence du duo (proportions et tenue côte à côte).
+- `characters/hiro-2027-glasses.jpg` — Hiro avec les lunettes dorées 2027 (Nouvel An).
+- `characters/hiro-hira-eiffel-night-2027.png` — Image de départ du duo devant la tour Eiffel de nuit (vidéo Happy New Year 2027).
+
+Pour un nouveau décor : créer d'abord une image de départ 9:16 avec `lovable image generate` en passant la référence du duo et les planches en `--image`, la contrôler face aux planches, puis la donner à la vidéo avec `--image`.
+
 ## Règles permanentes
+- **Voix officielle de Hira** : ElevenLabs `Jessica - Playful, Bright, Warm` (`voice_id: cgSgspJ2msm6clMCkdW9`). Pour une réplique dite à deux, enregistrer chaque voix séparément (modèle `eleven_v3` pour les balises comme `[excited]`), les superposer avec ffmpeg et passer la piste unique en `reference_audios`.
 - **Voix officielle de Hiro** : ElevenLabs `Haseeb - Social Media & App` (`voice_id: DfyC3OvvfERKzYGchkdL`, modèle `eleven_multilingual_v2`).
 - **Jamais de musique de fond** : toujours livrer uniquement la voix (et du silence sur la carte de fin) afin d'ajouter la piste libre de droits au montage final.
 - **Aucune frame noire au démarrage** : Hiro est visible dès `00:00`.

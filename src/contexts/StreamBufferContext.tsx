@@ -11,6 +11,11 @@ interface TimestampedChunk {
   byteOffset: number;
 }
 
+interface RecordingResult {
+  blob: Blob;
+  fileName: string;
+}
+
 interface StreamBufferContextType {
   bufferSeconds: number;
   isRecording: boolean;
@@ -22,6 +27,8 @@ interface StreamBufferContextType {
   currentSeekOffsetSeconds: number;
   maxSeekSeconds: number;
   maxRecordingSeconds: number;
+  completedRecording: RecordingResult | null;
+  consumeRecording: () => void;
   startRecording: () => void;
   stopRecording: () => Promise<{ blob: Blob; fileName: string } | null>;
   seekBack: (seconds: number) => void;
@@ -42,6 +49,8 @@ const PREMIUM_SEEK_LIMIT = 300;
 const PREMIUM_RECORDING_LIMIT = 1800;
 const STANDARD_BUFFER_BYTES = 60 * 20 * 1024;
 const PREMIUM_BUFFER_BYTES = 5 * 60 * 20 * 1024;
+// Bound recording memory independently of the rolling rewind buffer.
+const MAX_RECORDING_BYTES = 128 * 1024 * 1024;
 
 export function StreamBufferProvider({ children }: { children: React.ReactNode }) {
   const { currentStation, isPlaying } = usePlayer();
@@ -56,7 +65,10 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   const chunksRef = useRef<TimestampedChunk[]>([]);
   const totalBytesRef = useRef(0);
   const cumulativeBytesRef = useRef(0);
-  const recordingStartIdxRef = useRef(-1);
+  const recordingChunksRef = useRef<Uint8Array[]>([]);
+  const recordingBytesRef = useRef(0);
+  const recordingDeadlineRef = useRef<number | null>(null);
+  const finishRecordingRef = useRef<() => void>(() => {});
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const seekBlobUrlRef = useRef<string | null>(null);
   const stationIdRef = useRef<string | null>(null);
@@ -64,6 +76,8 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   const bufferAvailableRef = useRef(false);
   const detectedMimeRef = useRef("audio/mpeg");
 
+  const [completedRecording, setCompletedRecording] = useState<RecordingResult | null>(null);
+  const consumeRecording = useCallback(() => setCompletedRecording(null), []);
   const [bufferSeconds, setBufferSeconds] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
@@ -82,7 +96,9 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     setIsLive(true);
     setCurrentSeekOffsetSeconds(0);
     setBufferAvailable(false);
-    recordingStartIdxRef.current = -1;
+    recordingChunksRef.current = [];
+    recordingBytesRef.current = 0;
+    recordingDeadlineRef.current = null;
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
@@ -98,11 +114,6 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     while (totalBytesRef.current > maxBufferBytes && chunksRef.current.length > 0) {
       const removed = chunksRef.current.shift()!;
       totalBytesRef.current -= removed.data.byteLength;
-      if (recordingStartIdxRef.current > 0) {
-        recordingStartIdxRef.current--;
-      } else if (recordingStartIdxRef.current === 0) {
-        recordingStartIdxRef.current = 0;
-      }
     }
   }, [maxBufferBytes]);
 
@@ -153,7 +164,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
         try {
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done || controller.signal.aborted) break;
             if (!value || value.byteLength === 0) continue;
 
             const chunk: TimestampedChunk = {
@@ -161,6 +172,14 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
               time: Date.now(),
               byteOffset: cumulativeBytesRef.current,
             };
+            if (recordingDeadlineRef.current !== null) {
+              if (Date.now() >= recordingDeadlineRef.current || recordingBytesRef.current + value.byteLength > MAX_RECORDING_BYTES) {
+                finishRecordingRef.current();
+              } else {
+                recordingChunksRef.current.push(value);
+                recordingBytesRef.current += value.byteLength;
+              }
+            }
             cumulativeBytesRef.current += value.byteLength;
             chunksRef.current.push(chunk);
             totalBytesRef.current += value.byteLength;
@@ -210,25 +229,30 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     return () => {
       if (seekBlobUrlRef.current) URL.revokeObjectURL(seekBlobUrlRef.current);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      stopFetch();
+      recordingChunksRef.current = [];
     };
-  }, []);
+  }, [stopFetch]);
 
   const startRecording = useCallback(() => {
-    if (!bufferAvailable || chunksRef.current.length === 0) return;
+    if (!bufferAvailable || chunksRef.current.length === 0 || recordingDeadlineRef.current !== null) return;
+    let startIdx = chunksRef.current.length - 1;
     if (!isLive && currentSeekOffsetSeconds > 0) {
       const now = Date.now();
       const targetTime = now - currentSeekOffsetSeconds * 1000;
-      let startIdx = 0;
+      startIdx = 0;
       for (let i = 0; i < chunksRef.current.length; i++) {
         if (chunksRef.current[i].time >= targetTime) {
           startIdx = i;
           break;
         }
       }
-      recordingStartIdxRef.current = startIdx;
-    } else {
-      recordingStartIdxRef.current = chunksRef.current.length - 1;
     }
+    const initialChunks = chunksRef.current.slice(startIdx).map(chunk => chunk.data);
+    recordingChunksRef.current = initialChunks;
+    recordingBytesRef.current = initialChunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+    recordingDeadlineRef.current = Date.now() + maxRecordingSeconds * 1000;
+    setCompletedRecording(null);
     setIsRecording(true);
     setRecordingDuration(0);
     const startTime = Date.now();
@@ -236,24 +260,22 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       setRecordingDuration(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
     toast.success(t("player.recordingStarted"));
-  }, [t, bufferAvailable, isLive, currentSeekOffsetSeconds]);
+  }, [t, bufferAvailable, isLive, currentSeekOffsetSeconds, maxRecordingSeconds]);
 
   const stopRecording = useCallback(async (): Promise<{ blob: Blob; fileName: string } | null> => {
-    if (!isRecording) return null;
+    if (recordingDeadlineRef.current === null) return null;
     setIsRecording(false);
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
     }
-    if (recordingStartIdxRef.current < 0) return null;
-    const chunks = chunksRef.current;
-    const startIdx = Math.max(0, recordingStartIdxRef.current);
-    const recordedChunks = chunks.slice(startIdx);
-    recordingStartIdxRef.current = -1;
+    const recordedChunks = recordingChunksRef.current;
+    recordingChunksRef.current = [];
+    recordingBytesRef.current = 0;
+    recordingDeadlineRef.current = null;
     if (recordedChunks.length === 0) return null;
 
-    const parts: BlobPart[] = [];
-    for (const c of recordedChunks) parts.push(new Uint8Array(c.data));
+    const parts: BlobPart[] = recordedChunks as BlobPart[];
     const mime = detectedMimeRef.current;
     const blob = new Blob(parts, { type: mime });
     let ext = 'mp3';
@@ -269,7 +291,12 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     toast.success(t("player.recordingStopped"));
     setRecordingDuration(0);
     return { blob, fileName };
-  }, [isRecording, currentStation?.name, t]);
+  }, [currentStation?.name, t]);
+
+  finishRecordingRef.current = () => {
+    stopRecording().then(result => { if (result) setCompletedRecording(result); });
+    toast.info(t("player.recordingMaxReached"));
+  };
 
   const returnToLiveInternal = useCallback(() => {
     if (seekBlobUrlRef.current) {
@@ -338,10 +365,8 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     if (!isRecording) return;
     if (recordingDuration >= maxRecordingSeconds) {
       // Auto-stop
-      stopRecording().then((result) => {
-        if (result) {
-          // The result will be handled by the component via onRecordingResult
-        }
+      stopRecording().then(result => {
+        if (result) setCompletedRecording(result);
       });
       if (!isPremium) {
         toast(t("player.standardRecordingLimit"), {
@@ -378,7 +403,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       bufferSeconds, isRecording, recordingDuration, isLive, canSeekBack,
       bufferAvailable, recordingAvailable, currentSeekOffsetSeconds,
       maxSeekSeconds, maxRecordingSeconds,
-      startRecording, stopRecording, seekBack, returnToLive,
+      completedRecording, consumeRecording, startRecording, stopRecording, seekBack, returnToLive,
     }}>
       {children}
     </StreamBufferContext.Provider>

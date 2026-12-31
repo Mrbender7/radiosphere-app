@@ -26,3 +26,5 @@
 - The current Android PS1 downloads the full-player CDN media into its clone's `public/player-animation` and rewrites pointer URLs before the web build — why: Capacitor localhost cannot serve Lovable's relative CDN endpoints.
 
 - Favorite section expansion stays in LibraryPage with a mode-default sentinel and explicit user overrides, so asynchronously loaded A-Z groups open without resetting manual actions.
+
+- Recording retention is independent of the rolling rewind buffer; completed automatic recordings remain available until the full player consumes them, with a bounded byte budget — why: rewind eviction must never erase the recording start or discard the file at its deadline.

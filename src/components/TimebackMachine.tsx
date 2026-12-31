@@ -224,6 +224,8 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
           {/* Record */}
           <button
             onClick={handleRecToggle}
+            aria-label={t("player.recording")}
+            aria-pressed={isRecording}
             className={`tv:hidden transport-btn w-12 h-12 rounded-lg flex items-center justify-center border transition-all active:translate-y-0.5 ${
               isRecording
                 ? "bg-gradient-to-b from-red-600 to-red-800 border-red-500 shadow-[0_4px_12px_rgba(239,68,68,0.4),inset_0_1px_0_rgba(255,255,255,0.15)]"

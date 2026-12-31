@@ -34,7 +34,7 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   const podcast = usePodcastMatch(currentStation);
   const [showHistoryPaywall, setShowHistoryPaywall] = useState(false);
   
-  const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
+  const { isRecording, isLive, bufferAvailable, recordingAvailable, completedRecording, consumeRecording } = useStreamBuffer();
 
   const [showTimeback, setShowTimeback] = useState(false);
   const [skipPlayerEntryAnim, setSkipPlayerEntryAnim] = useState(false);
@@ -42,6 +42,13 @@ export function FullScreenPlayer({ onTagClick, onOpenHistory }: { onTagClick?: (
   const [showEqualizer, setShowEqualizer] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [lastRecording, setLastRecording] = useState<{ blob: Blob; fileName: string } | null>(null);
+
+  useEffect(() => {
+    if (!isFullScreen || !completedRecording) return;
+    setLastRecording(completedRecording);
+    setShowSaveSheet(true);
+    consumeRecording();
+  }, [isFullScreen, completedRecording, consumeRecording]);
 
   const controlsRef = useRef<HTMLDivElement>(null);
   // A shared document clock keeps both halos in phase even if buffering starts later.

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { useTranslation } from "@/contexts/LanguageContext";
 import { fetchStationDetails } from "@/services/RadioService";
 import { stationPlaceholder } from "@/lib/stationArtwork";
+import { useTvMode } from "@/hooks/useTvMode";
 import type { RadioStation } from "@/types/radio";
 
 const groups = [
@@ -17,6 +18,7 @@ const labels: Record<string, [string, string]> = {
 
 export function StationInfoModal({ station, open, onClose }: { station: RadioStation; open: boolean; onClose: () => void }) {
   const { t, language } = useTranslation();
+  const tv = useTvMode();
   const query = useQuery({ queryKey: ["station-details", station.id], queryFn: ({ signal }) => fetchStationDetails(station.id, signal), enabled: open, staleTime: 5 * 60_000, retry: false });
   const fallback = { name: station.name, country: station.country, countrycode: station.countryCode, language: station.language, tags: station.tags.join(", "), homepage: station.homepage, codec: station.codec, bitrate: station.bitrate, votes: station.votes, url_resolved: station.streamUrl, stationuuid: station.id };
   const record: Record<string, unknown> = query.data ?? fallback;
@@ -46,7 +48,7 @@ export function StationInfoModal({ station, open, onClose }: { station: RadioSta
           {sections.map(section => <section key={section.title}>
             <h3 className="flex gap-2 items-center text-sm font-semibold text-primary mb-3"><section.icon className="w-4 h-4" />{t(`stationInfo.${section.title}`)}</h3>
             <dl className="rounded-2xl border border-border bg-secondary/20 divide-y divide-border overflow-hidden">
-              {section.keys.filter(key => key in record).map(key => <div key={key} className="px-3 py-2.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3 text-xs">
+              {section.keys.filter(key => key in record).map(key => <div key={key} {...(tv ? { tabIndex: 0 } : {})} className="px-3 py-2.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3 text-xs">
                 <dt className="text-muted-foreground">{labels[key]?.[language === "fr" ? 0 : 1] ?? key.replace(/_/g, " ")}</dt>
                 <dd className="text-foreground font-medium break-words min-w-0 select-text [overflow-wrap:anywhere]">{valueText(key, record[key])}</dd>
               </div>)}

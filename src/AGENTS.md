@@ -8,3 +8,5 @@
 
 - Page watermark backgrounds use the transparent logo asset pointer, preserving their opacity, grayscale filter and layout; include that asset in the current Android script’s local media download — why: opaque corners show against theme backgrounds and relative CDN paths cannot load in Capacitor.
 - Every missing/broken station image uses `stationPlaceholder` from `src/lib/stationArtwork.ts`; external Cast/desktop metadata uses `stationPlaceholderPublicUrl`, and the Android script preserves that public URL when bundling the local WebP — why: one consistent simplified artwork everywhere, while a television cannot load Capacitor localhost.
+
+- A panel the remote has to scroll gives every information line a `tabIndex` in TV mode (`useTvMode`), never a bare `overflow-y-auto` box — why: with nothing focusable inside the scroll area, the selection stays stuck on the close button and the panel never moves.

@@ -1,5 +1,5 @@
 {
-  "latestVersion": "1.8.6",
-  "releaseNotes": "Nouvelle fiche infos station Radio Browser, égaliseur en modale opaque, nouveaux boutons et halos synchronisés, lecteur et logos harmonisés.",
+  "latestVersion": "1.8.7",
+  "releaseNotes": "Optimisation R8 du build Android et libération du cache de pochettes sur demande mémoire du système.",
   "forceUpdate": false
 }

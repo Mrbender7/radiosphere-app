@@ -1,0 +1,51 @@
+<en-US>
+Android performance improvements: corrected build optimization and artwork cache cleanup when Android requests memory. Playback, Chromecast and Premium features are unchanged.
+</en-US>
+<en-GB>
+Android performance improvements: corrected build optimisation and artwork cache cleanup when Android requests memory. Playback, Chromecast and Premium features are unchanged.
+</en-GB>
+<fr-FR>
+Améliorations Android : correction de l’optimisation de l’application et libération du cache de pochettes lorsque le système demande de la mémoire. Lecture, Chromecast et fonctionnalités Premium inchangés.
+</fr-FR>
+<de-DE>
+Android-Verbesserungen: korrigierte App-Optimierung und Freigabe des Cover-Caches, wenn Android Speicher benötigt. Wiedergabe, Chromecast und Premium-Funktionen bleiben unverändert.
+</de-DE>
+<es-ES>
+Mejoras en Android: optimización de la app corregida y liberación de la caché de imágenes cuando el sistema necesita memoria. Reproducción, Chromecast y funciones Premium sin cambios.
+</es-ES>
+<ar>
+تحسينات Android: تصحيح تحسين التطبيق وتحرير ذاكرة التخزين المؤقت للصور عندما يطلب النظام ذاكرة. التشغيل وChromecast وميزات Premium دون تغيير.
+</ar>
+<zh-CN>
+Android改进：修正应用优化，并在系统请求内存时释放封面缓存。播放、Chromecast和Premium功能保持不变。
+</zh-CN>
+<zh-TW>
+Android改善：修正應用程式最佳化，並在系統要求記憶體時釋放封面快取。播放、Chromecast與Premium功能維持不變。
+</zh-TW>
+<hi-IN>
+Android में सुधार: ऐप ऑप्टिमाइज़ेशन ठीक किया गया और सिस्टम द्वारा मेमोरी मांगे जाने पर कवर इमेज कैश खाली होता है। प्लेबैक, Chromecast और Premium सुविधाओं में कोई बदलाव नहीं है।
+</hi-IN>
+<ja-JP>
+Android向けの改善：アプリの最適化を修正し、システムがメモリを必要とする際に画像キャッシュを解放します。再生、Chromecast、Premium機能に変更はありません。
+</ja-JP>
+<nl-NL>
+Android-verbeteringen: appoptimalisatie gecorrigeerd en de afbeeldingscache wordt vrijgegeven wanneer het systeem geheugen nodig heeft. Afspelen, Chromecast en Premium-functies blijven ongewijzigd.
+</nl-NL>
+<pl-PL>
+Ulepszenia Androida: poprawiona optymalizacja aplikacji i czyszczenie pamięci podręcznej okładek, gdy system potrzebuje pamięci. Odtwarzanie, Chromecast i funkcje Premium pozostają bez zmian.
+</pl-PL>
+<pt-BR>
+Melhorias no Android: otimização do app corrigida e liberação do cache de imagens quando o sistema solicita memória. Reprodução, Chromecast e recursos Premium permanecem iguais.
+</pt-BR>
+<ru-RU>
+Улучшения Android: исправлена оптимизация приложения, кэш обложек очищается по запросу памяти системой. Воспроизведение, Chromecast и функции Premium не изменены.
+</ru-RU>
+<sv-SE>
+Android-förbättringar: korrigerad appoptimering och rensning av bildcache när systemet begär minne. Uppspelning, Chromecast och Premium-funktioner är oförändrade.
+</sv-SE>
+<tr-TR>
+Android iyileştirmeleri: uygulama optimizasyonu düzeltildi ve sistem bellek istediğinde görsel önbelleği temizleniyor. Oynatma, Chromecast ve Premium özellikleri değişmedi.
+</tr-TR>
+<uk>
+Покращення Android: виправлено оптимізацію застосунку, кеш обкладинок очищується, коли система потребує пам’яті. Відтворення, Chromecast і функції Premium без змін.
+</uk>

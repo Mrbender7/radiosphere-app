@@ -2,11 +2,24 @@
 
 ---
 
+## v1.8.7 — 2 janvier 2027 — *Optimisation Android et mémoire*
+
+**Statut :** En préparation — incrémentation confirmée par Franck ; aucun upload immédiat prévu
+**Package :** `com.fhm.radiosphere` — VersionCode **50**
+**Script :** `radiosphere_v1_8_7.ps1` — seul script actif ; 1.8.6 archivé sans modification
+
+- Remplacement explicite du fichier ProGuard Android sans optimisation par `proguard-android-optimize.txt`, même lorsque Capacitor référence déjà les règles du projet ; arrêt si le fichier final reste sans optimisation.
+- Protections existantes de Capacitor, lecture, Chromecast et achats conservées ; aucune migration Android Gradle ni assouplissement global des règles `-keep`.
+- Cache réutilisable de pochettes natives libéré sur les signaux Android de pression mémoire / interface masquée ; image courante des notifications, widgets et session conservée, sans recyclage forcé ni arrêt audio.
+- Bienvenue et métadonnées synchronisées, notes Google Play dans 17 locales. Pourcentages R8 réels et lecture/Cast/achats/Android Auto à confirmer après compilation Android et analyse du nouvel AAB.
+
+---
+
 ## v1.8.6 — 31 décembre 2026 — *Informations station et lecteurs harmonisés*
 
-**Statut :** En préparation — incrémentation explicitement confirmée par Franck ; 1.8.5 encore en cours d’approbation
+**Statut :** En ligne en tests internes — confirmé par Franck le 2 janvier 2027
 **Package :** `com.fhm.radiosphere` — VersionCode **49**
-**Script :** `radiosphere_v1_8_6.ps1` — seul script de version à la racine ; 1.8.5 archivé sans modification
+**Script :** `archives/radiosphere_v1_8_6.ps1` — conservé sans modification
 
 - Bouton « i » en haut à gauche de l’artwork du lecteur plein écran : fiche Radio Browser chargée à la demande par UUID, données regroupées en présentation, qualité audio, activité/contrôles et détails techniques ; repli explicite sur les infos connues en cas de panne.
 - Égaliseur centré en modale opaque, y compris avec le thème Premium ; contrôles, fermeture et réglages conservés.

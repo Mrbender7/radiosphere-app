@@ -53,7 +53,7 @@ describe("simplified station artwork", () => {
   });
 
   it("keeps a public Cast URL when the Android script bundles the local Web image", () => {
-    const script = readFileSync("radiosphere_v1_8_6.ps1", "utf8");
+    const script = readFileSync("radiosphere_v1_8_7.ps1", "utf8");
     expect(script).toContain('"station-placeholder.webp"');
     expect(script).toContain('-Name publicUrl -Value $MediaUrl -Force');
     expect(script).toContain('$Pointer.url = "/player-animation/$MediaName"');

@@ -2260,4 +2260,8 @@ Avant de builder l'APK :
 
 ### Station details & opaque equalizer — v1.8.6 (49)
 
-`StationInfoModal` uses an on-demand TanStack Query and `fetchStationDetails` with existing Radio Browser mirror failover, fetching the full UUID record. All returned fields remain available in four readable sections; network failure retains known station details with an explicit notice. `EqualizerModal` now uses Radix Dialog with a solid theme-token surface, excluding Premium glass transparency. Playback logic and equalizer gains are unchanged. Active Android packaging: `radiosphere_v1_8_6.ps1`; 1.8.5 is archived unchanged.
+`StationInfoModal` uses an on-demand TanStack Query and `fetchStationDetails` with existing Radio Browser mirror failover, fetching the full UUID record. All returned fields remain available in four readable sections; network failure retains known station details with an explicit notice. `EqualizerModal` now uses Radix Dialog with a solid theme-token surface, excluding Premium glass transparency. Playback logic and equalizer gains are unchanged. Release packaging for that version: `archives/radiosphere_v1_8_6.ps1`, preserved unchanged.
+
+### Android optimization — v1.8.7 (50)
+
+Active packaging: `radiosphere_v1_8_7.ps1`. The Gradle patch replaces `proguard-android.txt` even when the generated release block already references `proguard-rules.pro`, then validates the optimized default file. Existing reflection keep rules and AGP version remain unchanged. `RadioBrowserService` evicts only reusable artwork cache entries on memory-trim / low-memory callbacks; it does not recycle images still used by the notification, widget or media session, nor stop audio. Android compilation and actual Play Console optimization percentages remain device/AAB checks. Release is prepared without immediate upload.

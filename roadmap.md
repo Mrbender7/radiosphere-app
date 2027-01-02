@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Demandes actuelles
+- [x] Préparer 1.8.7 (50) : fichier R8 optimisé garanti, cache natif libéré sur demande mémoire, script 1.8.6 archivé intact, versions et 17 notes synchronisées ; 266 tests, syntaxe PS1, 4 fixtures Gradle et bienvenue vérifiés
+- [ ] Valider 1.8.7 sur Android (lecture, Cast, achats, Android Auto), puis pourcentages R8 du nouvel AAB — attend compilation Windows et essai de Franck ; aucun upload immédiat prévu
 - [x] 24 visuels Play Store 1.8.6 en anglais (téléphone, tablettes 7" et 10", Google TV) avec les nouveaux écrans et 18 radios autorisées, sans Disney/Dpark/anime ; gabarit enregistré dans `scripts/store-screenshots/` (une commande, une langue par fichier de textes)
 - [ ] Visuels Play Store dans les autres langues — plus tard, à la demande de Franck
 - [x] Séparer l’enregistrement du tampon glissant, préserver le début et proposer la sauvegarde après arrêt automatique ; 260 tests et sauvegarde web simulée validés, version inchangée

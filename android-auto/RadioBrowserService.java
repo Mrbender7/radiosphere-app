@@ -951,6 +951,22 @@ public class RadioBrowserService extends MediaBrowserServiceCompat {
     }
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            // Drop only reusable entries. The current notification/session/widget
+            // may still own a bitmap: never recycle it or interrupt playback.
+            artworkCache.evictAll();
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        artworkCache.evictAll();
+    }
+
+    @Override
     public void onDestroy() {
         RadioWidgetProvider.updateWidget(this,
             currentStation != null ? currentStation.name : "Radio Sphere", false, cachedMirrorArtwork);
